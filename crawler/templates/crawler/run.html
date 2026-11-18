@@ -17,8 +17,9 @@
   .stat.errors .value { color: var(--bad); }
   .big-bar .bar { height: 14px; }
   #stage { font-size: 15px; margin: 10px 0 2px; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  /* minmax(0, …): a plain 1fr column grows to fit its longest one-line title. */
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr); } }
   .feed { list-style: none; margin: 0; padding: 0; max-height: 520px; overflow-y: auto; }
   .feed li { padding: 8px 0; border-bottom: 1px solid var(--border); }
   .feed li:last-child { border-bottom: 0; }
@@ -26,6 +27,8 @@
                  white-space: nowrap; }
   .feed .meta { font-size: 12px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap;
                 align-items: center; }
+  /* A long link error is cut short here; the pill's tooltip has all of it. */
+  .feed .meta .pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .feed li.new { animation: flash 1.5s ease-out; }
   @keyframes flash { from { background: var(--accent-soft); } to { background: transparent; } }
   .events { font-family: var(--mono); font-size: 12px; max-height: 260px; overflow-y: auto;
