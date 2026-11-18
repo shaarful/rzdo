@@ -32,6 +32,16 @@
   .field .errors { font-size: 12px; color: var(--bad); margin-top: 3px; }
   .note { padding: 8px 12px; border-radius: 8px; background: var(--warn-soft); color: var(--warn);
           margin-bottom: 12px; font-size: 13px; }
+  .llm-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .llm-stat { display: block; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+              color: var(--text); text-decoration: none; }
+  a.llm-stat:hover { border-color: var(--accent); text-decoration: none; }
+  .llm-stat .label { display: block; font-size: 12px; color: var(--muted); }
+  .llm-stat .value { display: block; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .llm-stat .sub { display: block; font-size: 12px; color: var(--muted); }
+  .llm-stat.processed .value { color: var(--ok); }
+  .llm-stat.disease_events .value { color: var(--warn); }
+  .llm-stat.failed .value { color: var(--bad); }
 </style>
 {% endblock %}
 {% block content %}
@@ -63,6 +73,19 @@
     </table>
   </div>
 </section>
+
+{# Empty when the llm app is not installed: the crawler works without it. #}
+{% url 'llm:summary' as llm_summary_url %}
+{% if llm_summary_url %}
+<section class="panel" id="llm" data-url="{{ llm_summary_url }}">
+  <div class="row" style="margin-bottom:12px">
+    <h2 style="margin:0">LLM extraction</h2>
+    <div class="spacer"></div>
+    <span class="muted small" id="llm-updated"></span>
+  </div>
+  <div class="llm-stats" id="llm-stats"><div class="muted">Loading…</div></div>
+</section>
+{% endif %}
 
 <section class="panel">
   <details class="add" {% if eios_form.is_bound %}open{% endif %}>
@@ -202,5 +225,37 @@
     }
   }
   refresh();
+
+  // Separate from the crawl refresh, so the LLM totals failing never stops it.
+  const LLM_STATS = [
+    ["processed", "Processed by LLM", d => `${fmt(d.recent)} in the last 24 h`],
+    ["disease_events", "Disease events", d => `${fmt(d.events)} events extracted`],
+    ["not_disease_events", "Not a disease event"],
+    ["waiting", "Waiting in queue", () => "sent, not processed yet"],
+    ["retrying", "Retrying"],
+    ["failed", "Failed", () => "gave up after retries"],
+  ];
+
+  async function refreshLlm(panel) {
+    const updated = document.getElementById("llm-updated");
+    try {
+      const res = await fetch(panel.dataset.url, {headers: {Accept: "application/json"}});
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      document.getElementById("llm-stats").replaceChildren(...LLM_STATS.map(([key, label, sub]) => {
+        const link = data.links[key];
+        return el(link ? "a" : "div", {class: "llm-stat " + key, href: link || null},
+          el("span", {class: "label"}, label),
+          el("span", {class: "value"}, fmt(data[key])),
+          sub ? el("span", {class: "sub"}, sub(data)) : null);
+      }));
+      updated.textContent = "Updated " + new Date().toLocaleTimeString();
+    } catch (e) {
+      updated.textContent = `Could not load the LLM totals (${e.message}) — retrying…`;
+    }
+    setTimeout(() => refreshLlm(panel), 10000);
+  }
+  const llmPanel = document.getElementById("llm");
+  if (llmPanel) refreshLlm(llmPanel);
 </script>
 {% endblock %}

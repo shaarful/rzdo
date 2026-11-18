@@ -1,4 +1,4 @@
-"""Staff action: send one stored article to the LLM now and show the result."""
+"""Staff views: send one stored article to the LLM now, and the dashboard's LLM totals."""
 from __future__ import annotations
 
 from django.contrib import messages
@@ -13,7 +13,14 @@ from django.views.decorators.http import require_POST
 from llm.gemini import ArticleError, ServiceError
 from llm.models import ArticleExtraction
 from llm.services import process_article
+from llm.stats import summary
 from raw_content.models import RawArticle
+
+
+@staff_member_required
+def llm_summary(request):
+    """Totals for the LLM panel on the crawl dashboard."""
+    return JsonResponse(summary())
 
 
 def _summary(extraction: ArticleExtraction) -> str:

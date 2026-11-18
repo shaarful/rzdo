@@ -6,4 +6,5 @@ app_name = "llm"
 
 urlpatterns = [
     path("articles/<int:article_id>/process/", views.article_process, name="article-process"),
+    path("summary.json", views.llm_summary, name="summary"),
 ]
