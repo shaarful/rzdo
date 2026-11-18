@@ -19,7 +19,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from crawler.forms import EIOSBoardForm
 from crawler.models import CrawlRun
 from crawler.refetch import refetch_article
-from crawler.run_summary import TILES, run_articles, summarize
+from crawler.run_summary import SITE_TILES, TILES, run_articles, sites, summarize
 from crawler.runs import (
     AlreadyRunning,
     delete_articles_and_recrawl,
@@ -271,6 +271,20 @@ def run_summary(request, run_id: int, tile: str):
         raise Http404
     run = get_object_or_404(CrawlRun.objects.select_related("source"), pk=run_id)
     return JsonResponse(summarize(run, tile))
+
+
+@staff_member_required
+def run_summary_sites(request, run_id: int, tile: str):
+    """One page of the sites in a row of that table, loaded when the row is opened."""
+    name = request.GET.get("type", "")
+    try:
+        page = int(request.GET.get("page", "1"))
+    except ValueError:
+        page = 0
+    if tile not in SITE_TILES or not name or page < 1:
+        raise Http404
+    run = get_object_or_404(CrawlRun.objects.select_related("source"), pk=run_id)
+    return JsonResponse(sites(run, tile, name, page))
 
 
 @staff_member_required

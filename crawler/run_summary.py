@@ -2,14 +2,16 @@
 
 The database does the counting, so the cost of a table depends on how many articles the run
 has only inside the database. The result has one row per type of site, however many sites.
+The sites of one type are listed separately, a page at a time, when that row is opened.
 """
 from __future__ import annotations
 
 from collections import Counter, defaultdict
 
-from django.db.models import BooleanField, Case, Count, Q, Value, When
+from django.db.models import BooleanField, Case, Count, Max, Q, Value, When
+from django.db.models.fields.json import KT
 
-from crawler.site_types import GPHIN_SOURCE_IDS, site_type
+from crawler.site_types import GPHIN, GPHIN_SOURCE_IDS, site_type
 from raw_content.models import RawArticle
 from sources.models import Source
 
@@ -25,6 +27,9 @@ _STORED_ARTICLES = {
     "duplicates": Q(is_duplicate=True),
 }
 TILES = frozenset({*_STORED_ARTICLES, "skipped", "errors"})
+# Only stored articles say which site they came from.
+SITE_TILES = frozenset(_STORED_ARTICLES)
+SITES_PAGE_SIZE = 20
 
 _DUPLICATE_REASONS = dict(RawArticle.SuppressionReason.choices)
 
@@ -47,18 +52,20 @@ def _reason_list(reasons: Counter) -> list[dict]:
     ]
 
 
+def _tile_articles(run, tile: str):
+    return run_articles(run).filter(_STORED_ARTICLES[tile]).annotate(is_gphin=Case(
+        When(metadata__eios__source__id__in=GPHIN_SOURCE_IDS, then=Value(True)),
+        default=Value(False),
+        output_field=BooleanField(),
+    ))
+
+
 def _stored_rows(run, tile: str) -> list[dict]:
     rows: dict[str, dict] = defaultdict(lambda: {
         "articles": 0, "our_crawl": 0, "eios_text": 0, "snippet": 0, "reasons": Counter(),
     })
     groups = (
-        run_articles(run)
-        .filter(_STORED_ARTICLES[tile])
-        .annotate(is_gphin=Case(
-            When(metadata__eios__source__id__in=GPHIN_SOURCE_IDS, then=Value(True)),
-            default=Value(False),
-            output_field=BooleanField(),
-        ))
+        _tile_articles(run, tile)
         .order_by()
         .values(
             "source_type", "is_gphin", "metadata__body_source", "metadata__link_error",
@@ -126,4 +133,53 @@ def summarize(run, tile: str) -> dict:
         "recorded": recorded,
         "reason_label": reason_label,
         "show_text_sources": show_text_sources,
+        "has_sites": tile in SITE_TILES,
+    }
+
+
+def _of_site_type(articles, name: str):
+    """The articles shown in the row called `name`.
+
+    The row name is worked out in Python, so the stored types that give that name are
+    looked up first, from the few distinct types in the run.
+    """
+    types = articles.order_by().values_list("source_type", "is_gphin").distinct()
+    matching = [
+        source_type for source_type, is_gphin in types if site_type(source_type, is_gphin) == name
+    ]
+    if name == GPHIN:
+        return articles.filter(is_gphin=True)
+    return articles.filter(is_gphin=False, source_type__in=matching)
+
+
+def sites(run, tile: str, name: str, page: int) -> dict:
+    """One page of the sites in the row `name` of the table for `tile`, busiest first.
+
+    EIOS articles name their site. Articles from any other source come from that source.
+    `tile` must be in SITE_TILES.
+    """
+    groups = (
+        _of_site_type(_tile_articles(run, tile), name)
+        .order_by()
+        .values(site_url=KT("metadata__eios__source__url"))
+        .annotate(
+            site_name=Max(KT("metadata__eios__source__name")),
+            articles=Count("id"),
+            our_crawl=Count("id", filter=Q(metadata__body_source="original_link")),
+            eios_text=Count("id", filter=Q(metadata__body_source="eios_fulltext")),
+            snippet=Count("id", filter=Q(metadata__body_source="eios_snippet")),
+        )
+        .order_by("-articles", "site_url")
+    )
+    start = (page - 1) * SITES_PAGE_SIZE
+    found = list(groups[start:start + SITES_PAGE_SIZE + 1])  # one extra says if there is more
+    is_eios = run.source.content_type == Source.ContentType.EIOS
+    for site in found:
+        if not site["site_url"] and not is_eios:
+            site["site_url"], site["site_name"] = run.source.url, run.source.name
+    return {
+        "sites": found[:SITES_PAGE_SIZE],
+        "page": page,
+        "has_more": len(found) > SITES_PAGE_SIZE,
+        "total_sites": groups.count() if page == 1 else None,
     }

@@ -31,10 +31,13 @@ def run(db):
 
 
 def _article(run, source_type="webnews", body_source="original_link", link_error="",
-             source_id="news", **fields):
+             source_id="news", site=None, **fields):
     number = RawArticle.objects.count()
     url = f"https://example.com/{number}"
-    metadata = {"body_source": body_source, "eios": {"source": {"id": source_id}}}
+    eios_source = {"id": source_id}
+    if site:
+        eios_source.update(url=f"https://{site}/", name=site.title())
+    metadata = {"body_source": body_source, "eios": {"source": eios_source}}
     if link_error:
         metadata["link_error"] = link_error
     return RawArticle.objects.create(
@@ -220,6 +223,101 @@ def test_an_older_run_says_its_types_were_not_recorded(admin_client, run):
 
     assert _summary(admin_client, run, "skipped")["recorded"] is False
     assert _summary(admin_client, run, "errors")["recorded"] is True  # none happened
+
+
+# ---------------------------------------------------------------------------
+# The sites of one type, loaded when its row is opened
+# ---------------------------------------------------------------------------
+
+def _sites(client, run, tile, site_type, page=1):
+    url = reverse("crawler:run-summary-sites", args=[run.pk, tile])
+    return client.get(url, {"type": site_type, "page": page})
+
+
+def test_sites_of_a_type_are_listed_busiest_first(admin_client, run):
+    _article(run, "webnews", "original_link", site="b.example")
+    _article(run, "webnews", "eios_snippet", "HTTP 403", site="b.example")
+    _article(run, "webnews", "eios_fulltext", site="a.example")
+    _article(run, "wire", site="wire.example")
+
+    data = _sites(admin_client, run, "processed", "Web news").json()
+
+    assert data["sites"] == [
+        {"site_url": "https://b.example/", "site_name": "B.Example", "articles": 2,
+         "our_crawl": 1, "eios_text": 0, "snippet": 1},
+        {"site_url": "https://a.example/", "site_name": "A.Example", "articles": 1,
+         "our_crawl": 0, "eios_text": 1, "snippet": 0},
+    ]
+    assert data["total_sites"] == 2
+    assert data["has_more"] is False
+    assert _summary(admin_client, run, "processed")["has_sites"] is True
+
+
+def test_sites_follow_the_tile_and_the_row_name(admin_client, run):
+    _article(run, "Medical", "eios_snippet", source_id="gphin", site="gphin.example")
+    _article(run, "Medical", site="journal.example", is_keyword_matched=True)
+    _article(run, "socialmedia-facebook", "eios_snippet", site="facebook.example")
+    _article(run, "socialmedia-telegram", "eios_snippet", site="telegram.example")
+
+    def urls(tile, name):
+        return [s["site_url"] for s in _sites(admin_client, run, tile, name).json()["sites"]]
+
+    assert urls("processed", "GPHIN") == ["https://gphin.example/"]
+    assert urls("processed", "Medical") == ["https://journal.example/"]
+    assert urls("matched", "Medical") == ["https://journal.example/"]
+    assert urls("matched", "GPHIN") == []
+    assert sorted(urls("processed", "Social media")) == [
+        "https://facebook.example/", "https://telegram.example/",
+    ]
+
+
+def test_sites_come_a_page_at_a_time(admin_client, run):
+    with patch("crawler.run_summary.SITES_PAGE_SIZE", 2):
+        for n in range(5):
+            _article(run, "webnews", site=f"site{n}.example")
+
+        first = _sites(admin_client, run, "processed", "Web news").json()
+        last = _sites(admin_client, run, "processed", "Web news", page=3).json()
+
+    assert len(first["sites"]) == 2
+    assert (first["has_more"], first["total_sites"]) == (True, 5)
+    assert len(last["sites"]) == 1
+    assert (last["has_more"], last["total_sites"]) == (False, None)
+
+
+def test_articles_without_a_named_site_come_from_the_source(admin_client, db):
+    source = Source.objects.create(name="Health news", url="https://health.example/",
+                                   content_type=Source.ContentType.HTML)
+    started = timezone.now()
+    html_run = CrawlRun.objects.create(source=source, started_at=started, fetched_at=started)
+    RawArticle.objects.create(
+        source=source, url="https://health.example/a", http_status=200, fetched_at=started,
+        body="Text", url_fingerprint="a", content_hash="a", source_type="html",
+    )
+
+    sites = _sites(admin_client, html_run, "processed", "Website").json()["sites"]
+
+    assert [(s["site_url"], s["site_name"], s["articles"]) for s in sites] == [
+        ("https://health.example/", "Health news", 1),
+    ]
+
+
+@pytest.mark.parametrize(("tile", "params"), [
+    ("skipped", {"type": "Web news"}),
+    ("errors", {"type": "Web news"}),
+    ("nope", {"type": "Web news"}),
+    ("processed", {}),
+    ("processed", {"type": "Web news", "page": "0"}),
+    ("processed", {"type": "Web news", "page": "x"}),
+])
+def test_sites_need_a_stored_tile_a_type_and_a_page(admin_client, run, tile, params):
+    url = reverse("crawler:run-summary-sites", args=[run.pk, tile])
+
+    assert admin_client.get(url, params).status_code == 404
+
+
+def test_sites_are_staff_only(client, run):
+    assert _sites(client, run, "processed", "Web news").status_code == 302
 
 
 def test_unknown_tile_is_not_found(admin_client, run):

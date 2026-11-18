@@ -12,6 +12,19 @@
   .stat .value { display: block; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
   #summary .table-wrap { max-height: 420px; overflow-y: auto; }
   #summary thead th { position: sticky; top: 0; background: var(--panel); }
+  #summary .sites thead th { position: static; }
+  .site-toggle { border: 0; background: none; padding: 0; font: inherit; color: var(--accent);
+                 cursor: pointer; text-align: left; }
+  .site-toggle::before { content: "▸"; display: inline-block; width: 1.1em; }
+  .site-toggle[aria-expanded="true"]::before { content: "▾"; }
+  #summary tr.sites-row > td { padding: 2px 10px 14px 28px; }
+  .sites { border-left: 2px solid var(--accent-soft); padding-left: 12px; }
+  .sites table th, .sites table td { padding: 5px 8px; font-size: 13px; }
+  .sites .site-url { display: block; font-family: var(--mono); font-size: 12px;
+                     overflow-wrap: anywhere; }
+  .sites .more { border: 0; background: none; padding: 8px 0 0; font: inherit; font-size: 13px;
+                 color: var(--accent); cursor: pointer; }
+  .sites .more:hover { text-decoration: underline; }
   .stat.matched .value { color: var(--warn); }
   .stat.published .value { color: var(--ok); }
   .stat.errors .value { color: var(--bad); }
@@ -109,9 +122,13 @@
 <script>
   const STATUS_URL = "{% url 'crawler:run-status' run.pk %}";
   const SUMMARY_URL = "{% url 'crawler:run-summary' run.pk 'TILE' %}";
+  const SITES_URL = "{% url 'crawler:run-summary-sites' run.pk 'TILE' %}";
   const SUMMARY_REFRESH_MS = 5000;
   const seen = new Set();
   let openTile = null;
+  // The open rows of that table, by type of site. They are kept when the table refreshes
+  // during a crawl, so an open site list and the pages loaded into it stay where they are.
+  const openSites = new Map();
   let summaryLoadedAt = 0;
   let first = true;
   let polling = true;
@@ -183,6 +200,7 @@
 
   function toggleSummary(key, label) {
     openTile = openTile === key ? null : key;
+    openSites.clear();
     for (const tile of document.getElementById("stats").children) {
       tile.setAttribute("aria-expanded", String(tile.dataset.key === openTile));
     }
@@ -241,8 +259,85 @@
         "so articles that failed, were refetched, sent or deleted can make it differ.") : "",
       el("div", {class: "table-wrap"}, el("table", {},
         el("thead", {}, el("tr", {}, columns.map(([title, , numeric]) => cell("th", numeric, title)))),
-        el("tbody", {}, data.rows.map(row =>
-          el("tr", {}, columns.map(([, value, numeric]) => cell("td", numeric, value(row)))))))));
+        el("tbody", {}, data.rows.flatMap(row => {
+          const tr = el("tr", {}, columns.map(([, value, numeric], i) => cell("td", numeric,
+            i === 0 && data.has_sites
+              ? siteToggle(row.site_type, columns.length, data.show_text_sources)
+              : value(row))));
+          const open = openSites.get(row.site_type);
+          return open ? [tr, open] : [tr];
+        })))));
+  }
+
+  // The sites of one type are fetched only when its row is opened, a page at a time.
+  function siteToggle(name, span, showTextSources) {
+    const btn = el("button", {type: "button", class: "site-toggle", title: "Show the sites",
+                              "aria-expanded": String(openSites.has(name))}, name);
+    btn.addEventListener("click", () => {
+      const open = openSites.get(name);
+      if (open) {
+        open.remove();
+        openSites.delete(name);
+        btn.setAttribute("aria-expanded", "false");
+        return;
+      }
+      const box = el("div", {class: "sites"});
+      const detail = el("tr", {class: "sites-row"}, el("td", {colspan: span}, box));
+      btn.closest("tr").after(detail);
+      openSites.set(name, detail);
+      btn.setAttribute("aria-expanded", "true");
+      loadSites(openTile, name, 1, box, showTextSources);
+    });
+    return btn;
+  }
+
+  async function loadSites(tile, name, page, box, showTextSources) {
+    const status = el("div", {class: "muted small"}, "Loading…");
+    const more = box.querySelector(".more");
+    if (more) more.replaceWith(status); else box.append(status);
+    try {
+      const params = new URLSearchParams({type: name, page});
+      const res = await fetch(`${SITES_URL.replace("TILE", tile)}?${params}`,
+                              {headers: {Accept: "application/json"}});
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      status.remove();
+      if (page === 1) {
+        const columns = ["Site", "Articles",
+                         ...(showTextSources ? ["Our crawl", "EIOS text", "Snippet only"] : [])];
+        box.append(
+          el("div", {class: "muted small", style: "margin:6px 0"},
+             `${fmt(data.total_sites)} site${data.total_sites === 1 ? "" : "s"}, most articles first`),
+          el("table", {}, el("thead", {}, el("tr", {}, columns.map((title, i) =>
+            el("th", {class: i ? "num" : null}, title)))), el("tbody")));
+      }
+      box.querySelector("tbody").append(...data.sites.map(site => siteRow(site, showTextSources)));
+      if (data.has_more) box.append(moreButton(tile, name, page + 1, box, showTextSources));
+    } catch (e) {
+      status.replaceWith(el("div", {class: "errbox"}, `Could not load the sites (${e.message}).`));
+      if (page > 1) box.append(moreButton(tile, name, page, box, showTextSources));
+    }
+  }
+
+  function moreButton(tile, name, page, box, showTextSources) {
+    const btn = el("button", {type: "button", class: "more"}, "Show more sites");
+    btn.addEventListener("click", () => {
+      box.querySelector(".errbox")?.remove();
+      loadSites(tile, name, page, box, showTextSources);
+    });
+    return btn;
+  }
+
+  function siteRow(site, showTextSources) {
+    // Only web links: this URL comes from an outside source.
+    const url = site.site_url && /^https?:\/\//i.test(site.site_url)
+      ? el("a", {class: "site-url", href: site.site_url, target: "_blank", rel: "noopener"}, site.site_url)
+      : el("span", {class: "site-url muted"}, site.site_url || "No site given");
+    const num = n => el("td", {class: "num"}, fmt(n));
+    return el("tr", {},
+      el("td", {}, site.site_name ? el("div", {}, site.site_name) : null, url),
+      num(site.articles),
+      showTextSources ? [num(site.our_crawl), num(site.eios_text), num(site.snippet)] : []);
   }
 
   function bodyInfo(a) {
