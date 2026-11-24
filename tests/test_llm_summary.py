@@ -94,5 +94,5 @@ def test_summary_is_staff_only(client):
 def test_dashboard_shows_the_llm_panel(admin_client):
     page = admin_client.get(reverse("crawler:dashboard")).content.decode()
 
-    assert 'id="llm"' in page
+    assert 'id="llm-totals"' in page
     assert f'data-url="{reverse("llm:summary")}"' in page

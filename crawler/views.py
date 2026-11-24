@@ -5,6 +5,8 @@ once a second while a crawl is running.
 """
 from __future__ import annotations
 
+from datetime import timedelta
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
@@ -13,6 +15,7 @@ from django.db.models import CASCADE, Count, Q
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
 
@@ -120,10 +123,21 @@ def eios_board_add(request):
 @staff_member_required
 def dashboard_status(request):
     mark_stale_runs()
-    sources = Source.objects.annotate(
+    status = RawArticle.ProcessingStatus
+
+    def count(**lookups):
+        lookups = {f"raw_articles__{name}": value for name, value in lookups.items()}
+        return Count("raw_articles", filter=Q(**lookups))
+
+    # The totals are counted with the sources and added up, so they cost no extra query.
+    sources = list(Source.objects.annotate(
         article_count=Count("raw_articles"),
-        matched_count=Count("raw_articles", filter=Q(raw_articles__is_keyword_matched=True)),
-    )
+        matched_count=count(is_keyword_matched=True),
+        recent_count=count(created_at__gte=timezone.now() - timedelta(hours=24)),
+        duplicate_count=count(is_duplicate=True),
+        sent_count=count(processing_status=status.PUBLISHED),
+        not_sent_count=count(processing_status=status.MATCHED),
+    ))
     runs = list(CrawlRun.objects.select_related("source")[:RECENT_RUNS])
     latest: dict[int, CrawlRun] = {}
     for run in CrawlRun.objects.select_related("source").filter(
@@ -160,7 +174,33 @@ def dashboard_status(request):
             for s in sources
         ],
         "runs": [_run_json(run) for run in runs],
+        "totals": _totals(sources),
     })
+
+
+def _totals(sources: list[Source]) -> dict:
+    """Every source's articles added up, each number with its list in the admin."""
+    articles = sum(s.article_count for s in sources)
+    duplicates = sum(s.duplicate_count for s in sources)
+    status = RawArticle.ProcessingStatus
+    admin_list = reverse("admin:raw_content_rawarticle_changelist")
+    return {
+        "articles": articles,
+        "recent": sum(s.recent_count for s in sources),
+        "new": articles - duplicates,
+        "duplicates": duplicates,
+        "matched": sum(s.matched_count for s in sources),
+        "sent": sum(s.sent_count for s in sources),
+        "not_sent": sum(s.not_sent_count for s in sources),
+        "links": {
+            "articles": admin_list,
+            "new": f"{admin_list}?is_duplicate__exact=0",
+            "duplicates": f"{admin_list}?is_duplicate__exact=1",
+            "matched": f"{admin_list}?is_keyword_matched__exact=1",
+            "sent": f"{admin_list}?processing_status__exact={status.PUBLISHED}",
+            "not_sent": f"{admin_list}?processing_status__exact={status.MATCHED}",
+        },
+    }
 
 
 @staff_member_required

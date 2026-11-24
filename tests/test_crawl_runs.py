@@ -306,6 +306,44 @@ def test_dashboard_and_status(admin_client):
 
 
 @pytest.mark.django_db
+def test_dashboard_totals_add_up_every_source(admin_client):
+    from raw_content.models import RawArticle
+
+    status = RawArticle.ProcessingStatus
+    rss = Source.objects.create(name="Feed", url="https://feed.example/rss",
+                                content_type=Source.ContentType.RSS)
+
+    def article(source, created_days_ago=0, **fields):
+        n = RawArticle.objects.count()
+        a = RawArticle.objects.create(
+            source=source, url=f"https://example.com/{n}", http_status=200,
+            fetched_at=timezone.now(), body="Text", url_fingerprint=str(n),
+            content_hash=str(n), **fields,
+        )
+        if created_days_ago:
+            RawArticle.objects.filter(pk=a.pk).update(
+                created_at=timezone.now() - timedelta(days=created_days_ago),
+            )
+
+    eios = _source()
+    article(eios, is_keyword_matched=True, processing_status=status.PUBLISHED)
+    article(eios, is_keyword_matched=True, processing_status=status.MATCHED)
+    article(eios, created_days_ago=3)
+    article(rss, is_keyword_matched=True, is_duplicate=True, processing_status=status.SUPPRESSED)
+    article(rss, is_keyword_matched=True, processing_status=status.PUBLISHED)
+
+    totals = admin_client.get(reverse("crawler:dashboard-status")).json()["totals"]
+
+    assert {key: value for key, value in totals.items() if key != "links"} == {
+        "articles": 5, "recent": 4, "new": 4, "duplicates": 1, "matched": 4,
+        "sent": 2, "not_sent": 1,
+    }
+    # The admin redirects a filter it does not accept to ?e=1 instead.
+    for url in totals["links"].values():
+        assert admin_client.get(url).status_code == 200, url
+
+
+@pytest.mark.django_db
 def test_dashboard_links_to_source_list_and_add_form(admin_client):
     content = admin_client.get(reverse("crawler:dashboard")).content.decode()
 
