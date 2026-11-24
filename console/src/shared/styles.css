@@ -1,0 +1,57 @@
+:root {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #1f2933;
+  background: #f7f8fa;
+}
+
+body {
+  margin: 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 0.75rem 1.5rem;
+  background: #0b3d5c;
+  color: #fff;
+}
+
+.topbar a {
+  color: #d6e9f5;
+  text-decoration: none;
+}
+
+.topbar a.active,
+.topbar a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.brand {
+  font-weight: 600;
+}
+
+.topbar nav,
+.account {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.account {
+  margin-left: auto;
+}
+
+main {
+  padding: 1.5rem;
+}
+
+.event-map {
+  height: 70vh;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+}
+
+.muted {
+  color: #6b7785;
+}

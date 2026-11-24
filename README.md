@@ -1,8 +1,44 @@
-# RZDO — Universal Web Crawler Service
+# RZDO-EWS — Regional Zoonotic Disease Observatory and Early Warning System
 
-This service is the autonomous ingestion component of the **Regional Zoonotic Disease Observatory and Early Warning System (RZDO-EWS)**. It crawls administrator-configured open-source URLs — news portals, RSS feeds, and government health bulletins — filters content against an active disease keyword list, and hands matched articles to a downstream LLM extraction pipeline within 60 seconds.
+This repository holds the whole RZDO-EWS system described in `srs/RZDO_EWS_SRS_v1.13.docx`: crawler, LLM extraction, moderation, dashboard, email alerts and user management.
 
-This service covers the crawler requirements of the RZDO-EWS SRS, plus LLM extraction in the `llm` app, which runs as its own worker process. All other microservices (validation/moderation, analytics, dashboard) are out of scope here.
+## Repository layout
+
+| Folder | What it is | Built as |
+|---|---|---|
+| `engine/` | Django 6 + DRF. All backend logic: crawler, LLM worker, moderation, analytics API, alerts, reports, users. One Django project, one app per module, run as separate processes (web, Celery worker, Celery beat, LLM worker). | `rzdo-engine` image |
+| `console/` | React 19 + Vite + TypeScript + OpenLayers. Public dashboard and moderator screens. Talks to the engine only through `/api/v1/`. | `rzdo-console` image (nginx serving the build, proxying Django's paths) |
+| `ops/` | Docker Compose, nginx configs, deployment env template; later Kubernetes manifests. | — |
+| `srs/` | The SRS. | — |
+
+How the parts communicate: crawler → LLM worker through a Redis stream; LLM → moderation → approved events → dashboard, alerts and reports through the shared PostgreSQL/PostGIS database; console ↔ engine through the REST API on the same domain, using Django's session cookie.
+
+User management is entirely Django: sign-up, sign-in, email verification and password reset are django-allauth pages under `/accounts/`; users and roles (Admin, Moderator, User groups) are managed in Django admin. The console only calls `GET /api/v1/me/` to learn who is signed in.
+
+### Quick start (local)
+
+```powershell
+# Engine (terminal 1)
+cd engine
+pipenv install --dev
+Copy-Item .env.example .env
+pipenv run python manage.py migrate
+pipenv run python manage.py runserver        # http://localhost:8000
+
+# Console (terminal 2)
+cd console
+npm install
+npm run dev                                  # http://localhost:5173
+```
+
+Open `http://localhost:5173/`. Vite passes `/api`, `/admin`, `/accounts`, `/crawl`, `/llm`, `/health` and `/static` to Django, so everything works from that one address. After changing an API, regenerate the console's TypeScript types:
+
+```powershell
+cd engine; pipenv run python manage.py spectacular --file ../console/src/api/schema.yaml
+cd ../console; npm run gen:api
+```
+
+The sections below describe the crawler and LLM extraction in detail. Run every `manage.py`, `pipenv` and `celery` command from `engine/`.
 
 ---
 
@@ -476,7 +512,7 @@ ExtractedEvent (only disease is required)
 
 ## Configuration Reference
 
-Settings live in `core/settings/`, and `DJANGO_SETTINGS_MODULE` picks which file is used:
+Settings live in `engine/config/settings/`, and `DJANGO_SETTINGS_MODULE` picks which file is used:
 
 | File | Used for | Behaviour |
 |---|---|---|
@@ -550,7 +586,7 @@ All settings are environment-variable-driven via `django-environ`. Copy `.env.ex
 
 ```powershell
 git clone https://github.com/shaarful/UniCrawl.git
-cd UniCrawl
+cd UniCrawl/engine
 
 # Install all dependencies (app + dev tools)
 pipenv install --dev
@@ -623,7 +659,7 @@ pipenv run python manage.py runserver
 
 | URL | What you'll find |
 |---|---|
-| `http://127.0.0.1:8000/` | **Crawl dashboard** — start crawls and watch them live (log in with your superuser) |
+| `http://127.0.0.1:8000/crawl/` | **Crawl dashboard** — start crawls and watch them live (log in with your superuser) |
 | `http://127.0.0.1:8000/health/` | Liveness check — `{"status": "ok"}` |
 | `http://127.0.0.1:8000/admin/` | Django admin — browse articles, sources, keywords |
 | `http://127.0.0.1:8000/admin/raw_content/rawarticle/` | All crawled articles with status and matched diseases |
@@ -633,7 +669,7 @@ pipenv run python manage.py runserver
 
 ### Crawl dashboard (live progress)
 
-Open `http://127.0.0.1:8000/` (staff login required). Only `runserver` is needed — no Celery or Redis.
+Open `http://127.0.0.1:8000/crawl/` (staff login required). Only `runserver` is needed — no Celery or Redis.
 
 - **Sources** lists every source with its article counts, last crawl, and a **▶ Run now** button.
   Sources already being crawled show a live progress bar instead.
@@ -694,10 +730,10 @@ docker run -d -p 6379:6379 --name rzdo-redis redis:7-alpine
 pipenv run python manage.py runserver
 
 # Terminal 2 — Celery worker (processes crawl_source tasks)
-pipenv run celery -A core worker -l info
+pipenv run celery -A config worker -l info
 
 # Terminal 3 — Celery beat (fires the scheduler tick every 30 s)
-pipenv run celery -A core beat -l info
+pipenv run celery -A config beat -l info
 ```
 
 With all three running, Beat automatically enqueues any source whose `next_crawl_at ≤ now` every 30 seconds. The worker picks them up and runs the full pipeline. Keyword-matched articles are pushed onto the `rzdo.matched_articles` Redis Stream for the LLM worker.
@@ -722,25 +758,25 @@ The worker needs Redis 6.2+ (for `XAUTOCLAIM`). Each article sent to Gemini cost
 
 ## Docker Deployment (Dev Server)
 
-`docker compose up` starts only PostgreSQL, the web app and nginx. Nothing crawls or calls the LLM by itself: Redis, Celery and the LLM worker are defined in `compose.yml` but stay off until their profile is switched on.
+Run every `docker compose` command from `ops/`. `docker compose up` starts only PostgreSQL, the engine and the console. Nothing crawls or calls the LLM by itself: Redis, Celery and the LLM worker are defined in `compose.yml` but stay off until their profile is switched on.
 
-The server's own nginx holds ports 80 and 443 and handles HTTPS, then forwards to the nginx container on a local port:
+The server's own nginx holds ports 80 and 443 and handles HTTPS, then forwards to the console container on a local port. Its nginx serves the React app and passes Django's paths to the engine:
 
 ```
-browser → server nginx :443 → 127.0.0.1:8100 → nginx container → rzdo:8000 (gunicorn)
+browser → server nginx :443 → 127.0.0.1:8100 → rzdo-console (nginx) → engine:8000 (gunicorn)
 ```
 
 **First deployment**, on a server with Docker and Compose v2:
 
 ```bash
 git clone https://github.com/shaarful/UniCrawl.git
-cd UniCrawl
-cp .env.docker.example .env
+cd UniCrawl/ops
+cp .env.example .env
 nano .env   # set DJANGO_SECRET_KEY, POSTGRES_PASSWORD and the EIOS_* values
 
 docker compose up -d --build
-docker compose exec rzdo python manage.py createsuperuser
-docker compose exec rzdo python manage.py seed_dev
+docker compose exec engine python manage.py createsuperuser
+docker compose exec engine python manage.py seed_dev
 ```
 
 **Then connect the server's nginx and add HTTPS.** This is needed only once:
@@ -755,11 +791,11 @@ sudo certbot --nginx -d rzdo.sharful.com --redirect
 
 Certbot adds the HTTPS settings and the HTTP redirect to `/etc/nginx/sites-available/rzdo`, and renews the certificate by itself.
 
-The dashboard is at `https://rzdo.sharful.com/`. Migrations run on every start. To deploy a new version, `git pull` and run `docker compose up -d --build` again.
+The console is at `https://rzdo.sharful.com/`, and the crawl dashboard at `/crawl/`. Migrations run on every start. To deploy a new version, `git pull` and run `docker compose up -d --build` again.
 
-For LLM extraction, put the service account key at `secrets/gcp-key.json` and make it readable by the container user (`chown 1000 secrets/gcp-key.json`). `RZDO_GCP_CREDENTIALS` in `.env` holds its path inside the container, `/secrets/gcp-key.json`. Plain `docker compose up -d` does not start any extraction; this only enables the options below.
+For LLM extraction, put the service account key at `ops/secrets/gcp-key.json` and make it readable by the container user (`chown 1000 secrets/gcp-key.json`). `RZDO_GCP_CREDENTIALS` in `.env` holds its path inside the container, `/secrets/gcp-key.json`. Plain `docker compose up -d` does not start any extraction; this only enables the options below.
 
-**What works with Redis off** (`LLM_QUEUE_ENABLED=False`, the default in `.env.docker.example`):
+**What works with Redis off** (`LLM_QUEUE_ENABLED=False`, the default in `ops/.env.example`):
 
 | Action | With Redis off |
 |---|---|
@@ -783,25 +819,25 @@ docker compose run --rm llm-worker python manage.py run_llm_worker --once
 docker compose --profile scheduler --profile llm stop redis celery-worker celery-beat llm-worker
 ```
 
-For crawled articles to reach the queue by themselves, also set `LLM_QUEUE_ENABLED=True` in `.env` and run `docker compose up -d` so the `rzdo` container picks it up. Add the same `--profile` flags you are using to that command, so the workers pick it up too. With it off, only the admin action sends articles to the queue.
+For crawled articles to reach the queue by themselves, also set `LLM_QUEUE_ENABLED=True` in `.env` and run `docker compose up -d` so the `engine` container picks it up. Add the same `--profile` flags you are using to that command, so the workers pick it up too. With it off, only the admin action sends articles to the queue.
 
 **Other useful commands:**
 
 ```bash
 docker compose ps                  # what is running
-docker compose logs -f rzdo        # follow the app logs
+docker compose logs -f engine      # follow the engine logs
 docker compose exec rzdodb psql -U rzdo rzdo
 ```
 
-Restarting `rzdo` interrupts any manual crawl in progress. The run is marked *interrupted*, and the next run picks up from the source's last completed crawl.
+Restarting `engine` interrupts any manual crawl in progress. The run is marked *interrupted*, and the next run picks up from the source's last completed crawl.
 
 **Resetting the database.** This permanently deletes all data, including admin users, then runs the migrations. It asks you to type the database name first:
 
 ```bash
-docker compose exec rzdo python manage.py reset_db
-docker compose exec rzdo python manage.py createsuperuser
-docker compose exec rzdo python manage.py seed_dev
-docker compose restart rzdo
+docker compose exec engine python manage.py reset_db
+docker compose exec engine python manage.py createsuperuser
+docker compose exec engine python manage.py seed_dev
+docker compose restart engine
 ```
 
 Wait for any running crawl to finish first. `reset_db` does not touch Redis. To also clear its queue, delete all the volumes instead with `docker compose --profile "*" down -v --remove-orphans`, then `docker compose up -d`.
@@ -821,7 +857,7 @@ pipenv run pytest tests/test_pipeline.py -v
 pipenv run pytest --cov=crawler --cov=sources --cov=raw_content
 ```
 
-**Current suite: 175 tests, 0 failures.**
+**Current suite: 633 tests, 0 failures** (run from `engine/`).
 
 | Test file | What it covers |
 |---|---|
@@ -840,6 +876,7 @@ pipenv run pytest --cov=crawler --cov=sources --cov=raw_content
 | `test_llm_gemini.py` | Gemini response mapping, schema config, truncation, article-error vs. outage classification |
 | `test_llm_worker.py` | Storing results, redelivery, retries, dead-lettering, outage back-off, consumer group recovery |
 | `test_llm_admin.py` | Process with LLM button, result display, failure handling, bulk send to the queue |
+| `test_accounts.py` | Role groups, role ranking, DRF role permissions, `/api/v1/me/`, sign-up with email verification |
 | `test_html_crawl.py` | Empty-shell detection, browser rendering (one test uses a real browser), link selection, robots.txt, crawl depth, refetch |
 
 ---

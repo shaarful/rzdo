@@ -1,0 +1,395 @@
+openapi: 3.0.3
+info:
+  title: RZDO-EWS API
+  version: 1.0.0
+paths:
+  /api/v1/me/:
+    get:
+      operationId: me_retrieve
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+  /api/v1/sources/:
+    get:
+      operationId: sources_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - sources
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSourceList'
+          description: ''
+    post:
+      operationId: sources_create
+      tags:
+      - sources
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Source'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Source'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Source'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Source'
+          description: ''
+  /api/v1/sources/{id}/:
+    get:
+      operationId: sources_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this source.
+        required: true
+      tags:
+      - sources
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Source'
+          description: ''
+    put:
+      operationId: sources_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this source.
+        required: true
+      tags:
+      - sources
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Source'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Source'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Source'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Source'
+          description: ''
+    patch:
+      operationId: sources_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this source.
+        required: true
+      tags:
+      - sources
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSource'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSource'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSource'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Source'
+          description: ''
+    delete:
+      operationId: sources_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this source.
+        required: true
+      tags:
+      - sources
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    ContentTypeEnum:
+      enum:
+      - html
+      - rss
+      - eios
+      type: string
+      description: |-
+        * `html` - News / HTML bulletin
+        * `rss` - RSS / Atom feed
+        * `eios` - WHO-EIOS authenticated feed
+    Me:
+      type: object
+      properties:
+        authenticated:
+          type: boolean
+        email:
+          type: string
+          format: email
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        role:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          - $ref: '#/components/schemas/NullEnum'
+      required:
+      - authenticated
+      - email
+      - name
+      - role
+    NullEnum:
+      enum:
+      - null
+    PaginatedSourceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Source'
+    PatchedSource:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 255
+        url:
+          type: string
+          format: uri
+          maxLength: 2048
+        content_type:
+          $ref: '#/components/schemas/ContentTypeEnum'
+        language_hint:
+          type: string
+          description: BCP-47 language tag (e.g. 'en', 'hi', 'bn'). Leave blank to
+            auto-detect.
+          maxLength: 10
+        crawl_interval_seconds:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: How often to crawl this source. Defaults to CRAWLER_DEFAULT_INTERVAL_SECONDS.
+        crawl_depth:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: 1 = this URL is a single article. 2 = this URL is a list of
+            articles, so follow its links. 3 = also follow links found on those pages.
+        keyword_filter_overrides:
+          nullable: true
+          description: List of disease keywords specific to this source. Null = use
+            the global active disease list (TBD-02).
+        is_active:
+          type: boolean
+          description: Only active sources are scheduled. Set to True after a successful
+            test-crawl.
+        notes:
+          type: string
+        last_crawled_at:
+          type: string
+          format: date-time
+          nullable: true
+        next_crawl_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Computed by scheduler after each run.
+        consecutive_failures:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_temporarily_unavailable:
+          type: boolean
+        unavailable_until:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        added_by:
+          type: integer
+          nullable: true
+    RoleEnum:
+      enum:
+      - Admin
+      - Moderator
+      - User
+      type: string
+      description: |-
+        * `Admin` - Admin
+        * `Moderator` - Moderator
+        * `User` - User
+    Source:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 255
+        url:
+          type: string
+          format: uri
+          maxLength: 2048
+        content_type:
+          $ref: '#/components/schemas/ContentTypeEnum'
+        language_hint:
+          type: string
+          description: BCP-47 language tag (e.g. 'en', 'hi', 'bn'). Leave blank to
+            auto-detect.
+          maxLength: 10
+        crawl_interval_seconds:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: How often to crawl this source. Defaults to CRAWLER_DEFAULT_INTERVAL_SECONDS.
+        crawl_depth:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: 1 = this URL is a single article. 2 = this URL is a list of
+            articles, so follow its links. 3 = also follow links found on those pages.
+        keyword_filter_overrides:
+          nullable: true
+          description: List of disease keywords specific to this source. Null = use
+            the global active disease list (TBD-02).
+        is_active:
+          type: boolean
+          description: Only active sources are scheduled. Set to True after a successful
+            test-crawl.
+        notes:
+          type: string
+        last_crawled_at:
+          type: string
+          format: date-time
+          nullable: true
+        next_crawl_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Computed by scheduler after each run.
+        consecutive_failures:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        is_temporarily_unavailable:
+          type: boolean
+        unavailable_until:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        added_by:
+          type: integer
+          nullable: true
+      required:
+      - created_at
+      - id
+      - name
+      - updated_at
+      - url
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid

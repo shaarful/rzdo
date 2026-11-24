@@ -4,15 +4,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This repository is the **universal web crawler** component of the **Regional Zoonotic Disease Observatory and Early Warning System (RZDO-EWS)** described in `srs/RZDO_EWS_SRS_v1.13.docx`. It autonomously collects disease-related content from administrator-defined open-source URLs (news portals, RSS feeds, government health bulletins) and forwards keyword-matched content to a downstream LLM extraction pipeline.
+This repository is the **whole Regional Zoonotic Disease Observatory and Early Warning System (RZDO-EWS)** described in `srs/RZDO_EWS_SRS_v1.13.docx`. It is built in-house by one developer (no vendor). The five parts are the crawler, LLM extraction, moderation, the dashboard and email alerts, plus user management and content management.
 
-The Crawler Service is one of five microservices in the broader RZDO-EWS architecture. **In scope here are the crawler and LLM extraction** — validation/moderation, analytics, and the dashboard are separate services and not implemented in this repo.
-
-LLM extraction lives in the `llm` app by deliberate choice (the SRS lists it as a separate service, and the SRS is to be updated to match). Keep it easy to split out later: it runs as its own process (`manage.py run_llm_worker`), gets articles only through the Redis stream, and the dependency stays one-way, so `crawler` must never import `llm`.
-
-The SRS is the authoritative requirements document. Read it (`srs/RZDO_EWS_SRS_v1.13.docx`) before making architectural decisions. The crawler requirements are FR-03 to FR-06 in §3.2; the LLM requirements are FR-07 to FR-10 in §3.3.
+The SRS is the authoritative requirements document. Read it before making architectural decisions. Crawler: FR-03 to FR-06 (§3.2). LLM: FR-07 to FR-10 (§3.3). Dashboard: FR-11 to FR-15 (§3.4). Moderation: FR-16 to FR-19 (§3.5). Email alerts: FR-20, FR-21 (§3.6). Users: FR-01, FR-02 (§3.1). Content: §3.7.
 
 **Scope boundaries (SRS v1.13):** alerts go out by email (Daily Digest) and newsletter only — no SMS or WhatsApp. Social media is not ingested: for EIOS items whose source is social media, only the text EIOS supplies is kept and the original link is never fetched. Predictive modelling and disease risk scoring are out of scope.
+
+## Repository Layout
+
+- `engine/` — Django 6 + DRF. One Django project (`engine/config/`: settings, urls, celery), one app per module: `accounts`, `sources`, `disease_keywords`, `crawler`, `raw_content`, `llm`, `health`; still to come: `moderation`, `events`, `analytics`, `reports`, `alerts`, `cms`. Run every `manage.py`, `pipenv` and `celery -A config` command from `engine/`.
+- `console/` — React 19 + Vite + TypeScript + OpenLayers + TanStack Query + React Router. Public dashboard and moderator screens, organized by feature under `src/features/`. It talks to the engine only through `/api/v1/` (`src/api/client.ts`); API types are generated from the engine's OpenAPI schema (`npm run gen:api`).
+- `ops/` — `compose.yml` (run from `ops/`), `nginx/console.conf` (the console container: serves the React build, proxies `/api`, `/admin`, `/accounts`, `/crawl`, `/llm`, `/health`, `/static` to the engine), `nginx/host-rzdo.conf` (the server's own nginx), `.env.example`.
+
+**Modular monolith.** The SRS lists five microservices; they are built as Django apps in one codebase and deployed as separate processes from one image (gunicorn, Celery worker, Celery beat, LLM worker). Keep each app splittable: dependencies go one way only — accounts → sources/disease_keywords → crawler → raw_content → llm → moderation → events → analytics/alerts/reports. `crawler` must never import `llm`; the LLM worker gets articles only through the Redis stream. Later stages hand work on through database status fields (pending → approved), not HTTP calls between apps.
+
+**Users (FR-01, FR-02).** Entirely Django: django-allauth pages under `/accounts/` (email sign-in, mandatory email verification, password reset) and Django admin for user and role management. Roles are the `Admin`, `Moderator` and `User` groups (`accounts/roles.py`; DRF permissions in `accounts/permissions.py`). The console never handles passwords: it calls `GET /api/v1/me/` and links to `/accounts/login/?next=...`. The user model is Django's default `auth.User` (existing migrations already reference it); role data lives in groups.
 
 ## Crawler Scope and Responsibilities
 
@@ -41,7 +47,7 @@ Hand-off contract: keyword-matched raw content must reach the LLM processing pip
 ## Tech Stack (per SRS §2.4)
 
 - **Runtime:** Python 3.14+ on Linux (Ubuntu 26.04 LTS) in the production target. The local `Pipfile` currently pins **3.13.3** — confirm with the user before bumping to 3.14 since CPython 3.14 may not be released yet on their dev machine.
-- **Framework:** Django 6.x + Django REST Framework (the SRS prescribes this stack project-wide; for a standalone crawler service a lighter framework may also be reasonable — flag the trade-off rather than silently choosing).
+- **Framework:** Django 6.x + Django REST Framework + django-allauth (engine); React 19 + Vite + TypeScript + OpenLayers (console).
 - **Database:** PostgreSQL 18+ with PostGIS 3.x (raw-content store lives here; geospatial fields are populated downstream by LLM extraction).
 - **Message queue:** Redis Streams (in use) or Apache Kafka (at-least-once delivery) for handing matched content to the LLM service. The SRS does not fix the queue technology.
 - **LLM:** Gemini on Vertex AI (decided Nov 2026, SRS §3.3 Option 2). The SRS keeps the on-prem fine-tuned option selectable at deployment, so keep the provider behind `llm/gemini.py`.
@@ -50,12 +56,13 @@ Hand-off contract: keyword-matched raw content must reach the LLM processing pip
 ## Environment Setup
 
 ```powershell
+cd engine
 pipenv install          # Install dependencies
 pipenv install --dev    # Install dev dependencies
 pipenv shell            # Activate virtual environment
 ```
 
-Dependencies are declared in the `Pipfile`; add new ones there.
+Dependencies are declared in `engine/Pipfile`; add new ones there. Console dependencies are in `console/package.json` (`cd console; npm install; npm run dev`).
 
 ## Architecture Notes for Future Work
 
