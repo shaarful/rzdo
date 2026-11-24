@@ -7,8 +7,8 @@ This repository holds the whole RZDO-EWS system described in `srs/RZDO_EWS_SRS_v
 | Folder | What it is | Built as |
 |---|---|---|
 | `engine/` | Django 6 + DRF. All backend logic: crawler, LLM worker, moderation, analytics API, alerts, reports, users. One Django project, one app per module, run as separate processes (web, Celery worker, Celery beat, LLM worker). | `rzdo-engine` image |
-| `console/` | React 19 + Vite + TypeScript + OpenLayers. Public dashboard and moderator screens. Talks to the engine only through `/api/v1/`. | `rzdo-console` image (nginx serving the build, proxying Django's paths) |
-| `ops/` | Docker Compose, nginx configs, deployment env template; later Kubernetes manifests. | — |
+| `console/` | React 19 + Vite + TypeScript + OpenLayers. Public dashboard and moderator screens. Talks to the engine only through `/api/v1/`. See [`console/README.md`](console/README.md). | `rzdo-console` image (nginx serving the build, proxying Django's paths) |
+| `ops/` | Docker Compose, nginx configs, deployment env template; later Kubernetes manifests. See [`ops/README.md`](ops/README.md). | — |
 | `srs/` | The SRS. | — |
 
 How the parts communicate: crawler → LLM worker through a Redis stream; LLM → moderation → approved events → dashboard, alerts and reports through the shared PostgreSQL/PostGIS database; console ↔ engine through the REST API on the same domain, using Django's session cookie.
@@ -40,6 +40,53 @@ cd ../console; npm run gen:api
 
 The sections below describe the crawler and LLM extraction in detail. Run every `manage.py`, `pipenv` and `celery` command from `engine/`.
 
+### Build status (SRS v1.13 milestones)
+
+| Milestone | Part | Where | Status |
+|---|---|---|---|
+| M1 | User management (FR-01, FR-02) | `engine/accounts`, Django admin | Sign-up, sign-in, email verification, password reset, roles, `/api/v1/me/` done. Styled allauth pages, admin MFA to do |
+| M2–M3 | EIOS feed, crawler, source management (FR-03–FR-06) | `engine/crawler`, `sources`, `raw_content`, `disease_keywords` | Done |
+| M4 | LLM service (FR-07–FR-10) | `engine/llm` | Done |
+| M5 | Moderation (FR-16–FR-19) | `engine/moderation`, `engine/events`, console `features/moderation` | Not started (console page is a placeholder) |
+| M6 | Email alerts and newsletters (FR-20, FR-21) | `engine/alerts` | Not started |
+| M7 | Dashboard and geospatial (FR-11–FR-14) | `engine/analytics`, console `features/dashboard` | Map frame only |
+| M8 | Situation reports (FR-15) | `engine/reports` | Not started |
+| M9 | Content management (§3.7) | `engine/cms` | Not started |
+
+### Moving to the new layout (one time, Nov 2026)
+
+The repo used to be the crawler alone, with the Django code at the top level. If you have an older checkout:
+
+**Local (Windows):**
+
+```powershell
+git pull
+cd engine
+pipenv lock                 # Pipfile gained django-allauth and drf-spectacular; lock on Windows
+pipenv install --dev
+# Your old .env is now engine/.env. Check it says DJANGO_SETTINGS_MODULE=config.settings.dev
+# (the settings package is now config, not core) and add CONSOLE_URL=http://localhost:5173/
+pipenv run python manage.py migrate     # creates the Admin, Moderator and User groups
+cd ../console
+npm install
+```
+
+Lock on Windows, not in Linux or WSL: a Linux lock lists the NVIDIA libraries the engine `Dockerfile` deliberately leaves out of the image.
+
+**Dev server:**
+
+```bash
+docker compose --profile "*" down        # first, while the old compose.yml is still at the top
+git pull
+mv .env ops/.env            # docker settings now live next to compose.yml
+mv secrets ops/secrets
+# In ops/.env: DJANGO_SETTINGS_MODULE=config.settings.prod
+cd ops
+docker compose up -d --build --remove-orphans
+```
+
+The database volume keeps its data: the compose project is still named `rzdo`. The server's own nginx (`host-rzdo.conf`) needs no change; port 8100 now leads to the console container. Commands that used `docker compose exec rzdo` now use `docker compose exec engine`.
+
 ---
 
 ## Table of Contents
@@ -48,13 +95,14 @@ The sections below describe the crawler and LLM extraction in detail. Run every 
 2. [Component Reference](#component-reference)
 3. [Full Crawl Workflow](#full-crawl-workflow)
 4. [Data Models](#data-models)
-5. [Tech Stack](#tech-stack)
-6. [Configuration Reference](#configuration-reference)
-7. [Development Setup](#development-setup)
-8. [Running the Service](#running-the-service)
-9. [Docker Deployment (Dev Server)](#docker-deployment-dev-server)
-10. [Running Tests](#running-tests)
-11. [Open Questions (TBD)](#open-questions-tbd)
+5. [User Management](#user-management)
+6. [Tech Stack](#tech-stack)
+7. [Configuration Reference](#configuration-reference)
+8. [Development Setup](#development-setup)
+9. [Running the Full Stack](#running-the-full-stack-automated-scheduling)
+10. [Docker Deployment (Dev Server)](#docker-deployment-dev-server)
+11. [Running Tests](#running-tests)
+12. [Open Questions (TBD)](#open-questions-tbd)
 
 ---
 
@@ -490,12 +538,55 @@ ExtractedEvent (only disease is required)
 
 ---
 
+## User Management
+
+FR-01 and FR-02 are handled entirely by Django (`engine/accounts`). The console never handles passwords.
+
+**Roles** are three Django groups, created by the migration `accounts/0001_role_groups.py`:
+
+| Role | Who (SRS user classes) | Can |
+|---|---|---|
+| `Admin` | System Administrator | Everything, including Django admin. Superusers always count as `Admin`. |
+| `Moderator` | Epidemiologist / public health expert | Moderation screens and APIs (from M5), plus everything a `User` can |
+| `User` | Health and veterinary authorities, researchers, journalists, the public | Dashboard, exports, subscriptions |
+
+A user's role is their highest group (`accounts/roles.py`). Everyone who signs up gets `User`. To make someone a moderator, open their account in Django admin (`/admin/auth/user/`) and add the `Moderator` group. API views protect themselves with `accounts.permissions.IsModerator` or `IsSystemAdmin`, which return HTTP 403 outside the role.
+
+**Pages** (django-allauth, Django templates):
+
+| URL | Page |
+|---|---|
+| `/accounts/signup/` | Register with email and password |
+| `/accounts/login/` | Sign in with email. `?next=/some/page` returns there afterwards |
+| `/accounts/logout/` | Sign out |
+| `/accounts/confirm-email/<key>/` | Link from the verification email. Sign-in is blocked until the email is verified |
+| `/accounts/password/reset/` | Forgotten password |
+| `/accounts/email/`, `/accounts/password/change/` | Manage email address and password |
+
+Staff still sign in to Django admin with a username at `/admin/login/`.
+
+**`GET /api/v1/me/`** tells the console who is signed in. It answers visitors too:
+
+```json
+{"authenticated": true, "email": "mod@example.org", "name": "mod", "role": "Moderator"}
+{"authenticated": false, "email": null, "name": null, "role": null}
+```
+
+**Emails** go out through `EMAIL_URL` (Django 6.1 `MAILERS`). The default, `consolemail://`, prints them in the `runserver` terminal, which is where to find the verification link during local work.
+
+---
+
 ## Tech Stack
 
 | Layer | Technology |
 |---|---|
 | Language | Python 3.13 (prod target: 3.14 on Ubuntu 26.04 LTS) |
-| Web framework | Django 6.x + Django REST Framework |
+| Web framework | Django 6.1 + Django REST Framework 3.18 |
+| Users and sign-in | django-allauth 65 (email sign-in, mandatory verification) |
+| API schema | drf-spectacular (OpenAPI 3, feeds the console's TypeScript types) |
+| Console | React 19, Vite 8, TypeScript 6, React Router 8, TanStack Query 5 |
+| Maps | OpenLayers 10 |
+| Web server | nginx (serves the console build, proxies the engine) + gunicorn |
 | Task queue | Celery 5.x with Redis broker |
 | Beat scheduler | Celery beat (polls for due sources every 30 s) |
 | HTTP client | httpx with HTTP/2 support |
@@ -507,6 +598,8 @@ ExtractedEvent (only disease is required)
 | Message queue | Redis Streams (at-least-once delivery) |
 | Structured logging | structlog |
 | Deployment | Docker + Kubernetes 1.28+, on-prem |
+
+TypeScript 7 is out, but typescript-eslint and openapi-typescript do not support it yet, so the console stays on 6.0 for now.
 
 ---
 
@@ -524,7 +617,7 @@ Celery has no default, so `DJANGO_SETTINGS_MODULE` must be set for it: `.env.exa
 
 `prod.py` also reads `DJANGO_BEHIND_HTTPS_PROXY` (set to `True` behind a proxy that handles HTTPS and overwrites `X-Forwarded-Proto`) and `DJANGO_SECURE_HSTS_SECONDS` (default `0`).
 
-All settings are environment-variable-driven via `django-environ`. Copy `.env.example` to `.env` and adjust.
+All settings are environment-variable-driven via `django-environ`. For local work copy `engine/.env.example` to `engine/.env`; for Docker copy `ops/.env.example` to `ops/.env`.
 
 | Variable | Default | Description |
 |---|---|---|
@@ -535,6 +628,9 @@ All settings are environment-variable-driven via `django-environ`. Copy `.env.ex
 | `REDIS_URL` | `redis://localhost:6379/0` | Redis for publisher + Django cache |
 | `CELERY_BROKER_URL` | `memory://` | Celery message broker |
 | `CELERY_RESULT_BACKEND` | `cache+memory://` | Celery result store |
+| `CONSOLE_URL` | `/` | Where users land after signing in or out. Locally `http://localhost:5173/` |
+| `EMAIL_URL` | `consolemail://` | Mail server for verification and password-reset emails, e.g. `smtp+tls://user:password@smtp.example.org:587`. The default prints emails to the console |
+| `DEFAULT_FROM_EMAIL` | `RZDO-EWS <no-reply@localhost>` | Sender of those emails |
 | `LLM_QUEUE_ENABLED` | `True` | `False`: crawls keep matched articles as `matched` and do not contact Redis |
 | `LLM_QUEUE_NAME` | `rzdo.matched_articles` | Redis Stream key for LLM handoff |
 | `LLM_DEAD_LETTER_QUEUE_NAME` | `<LLM_QUEUE_NAME>.dead` | Stream for messages that could not be extracted |
@@ -578,6 +674,7 @@ All settings are environment-variable-driven via `django-environ`. Copy `.env.ex
 |---|---|---|
 | Python | 3.13 | `python --version` to confirm |
 | pipenv | latest | `pip install pipenv` |
+| Node.js | 22.12+ | For the console (`node --version`) |
 | Git | any | |
 | Redis | 7+ | Only needed for automated scheduling and publisher. See below. |
 | PostgreSQL | 18+ | Optional — SQLite is the default fallback for local dev. |
@@ -659,13 +756,16 @@ pipenv run python manage.py runserver
 
 | URL | What you'll find |
 |---|---|
+| `http://localhost:5173/` | **Console** (needs `npm run dev` in `console/`): dashboard map, moderation link for moderators |
+| `http://127.0.0.1:8000/accounts/login/` | Sign-in page for console users (email) |
+| `http://127.0.0.1:8000/api/v1/me/` | Who is signed in, as JSON |
 | `http://127.0.0.1:8000/crawl/` | **Crawl dashboard** — start crawls and watch them live (log in with your superuser) |
 | `http://127.0.0.1:8000/health/` | Liveness check — `{"status": "ok"}` |
 | `http://127.0.0.1:8000/admin/` | Django admin — browse articles, sources, keywords |
 | `http://127.0.0.1:8000/admin/raw_content/rawarticle/` | All crawled articles with status and matched diseases |
 | `http://127.0.0.1:8000/admin/sources/source/` | Configured sources with last-crawl timestamps |
 | `http://127.0.0.1:8000/admin/disease_keywords/diseasekeyword/` | Active keyword list |
-| `http://127.0.0.1:8000/sources/` | REST API for source CRUD |
+| `http://127.0.0.1:8000/api/v1/sources/` | REST API for source CRUD |
 
 ### Crawl dashboard (live progress)
 
@@ -752,7 +852,7 @@ The worker needs Redis 6.2+ (for `XAUTOCLAIM`). Each article sent to Gemini cost
 
 **Health check endpoint:** `GET /health/` returns `{"status": "ok"}` — used by Kubernetes liveness/readiness probes.
 
-**Source management API:** `GET / POST / PUT / DELETE /sources/` — DRF endpoints for Source CRUD. New sources default to `is_active=False`; activate them after a successful test-crawl.
+**Source management API:** `GET / POST / PUT / DELETE /api/v1/sources/` — DRF endpoints for Source CRUD. New sources default to `is_active=False`; activate them after a successful test-crawl.
 
 ---
 
@@ -891,3 +991,13 @@ SRS v1.13 no longer carries a TBD list. Status of the earlier TBD items:
 | **TBD-02** | **Resolved** | Disease list stored in `DiseaseKeyword` DB table, managed via Django admin / DRF API |
 | **TBD-03** | **Resolved** | Extraction fields fixed by SRS FR-09 (20 fields, null when not found) |
 | **TBD-04** | **Resolved** | Gemini on Vertex AI (SRS §3.3 Option 2); the on-prem option stays selectable at deployment |
+
+Other open points:
+
+| Topic | Status |
+|---|---|
+| SRS wording | The SRS lists five microservices. They are built as apps of one Django project, deployed as separate processes. The SRS needs a note saying so, together with the note on `llm` |
+| Django admin security | Add MFA for staff and, if possible, restrict `/admin/` to the FAO network or VPN in nginx |
+| Sign-in pages | allauth's pages still have its default look; style them to match the console |
+| Kubernetes | `ops/nginx/console.conf` uses Docker's DNS (`resolver 127.0.0.11`). Kubernetes manifests will need the cluster's DNS instead |
+| Python 3.14 | Production target per SRS; the Pipfile stays on 3.13 until 3.14 is on the dev machines |
