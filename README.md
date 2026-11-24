@@ -145,7 +145,7 @@ Boards are stored as sources in the database — add them from the dashboard's
     - **`metadata.crawled_text`:** our crawled page text, whenever the page yielded any. This is stored even if it is not used as the body, and is still fetched when EIOS supplies `fullText`.
   - **Which version becomes `body`:** EIOS `fullText` if returned. Otherwise the crawled text, if it is longer than the snippet. Otherwise the EIOS snippet.
   - **Keyword matching:** runs on that full body plus the English translation. A disease mentioned only deep in an article is still caught.
-  - **Retries:** timeouts and HTTP 429/5xx get one retry. Sites that refuse the crawler (403) are not worked around (SRS §2.5).
+  - **Retries:** timeouts and HTTP 429/5xx get one retry. Sites that refuse the crawler (403) are not worked around (only publicly accessible sources, SRS F-01).
   - **Not fetched:** GPHIN (subscription) and social-media links.
   - **Recorded per article:** `metadata.body_source` (`eios_fulltext` / `original_link` / `eios_snippet`), and `metadata.link_error` for why a snippet was kept (e.g. `HTTP 403`, `timeout`).
   - **Live sample:** about 75–80% of articles get the full body, typically about 3,000 characters.
@@ -846,11 +846,11 @@ pipenv run pytest --cov=crawler --cov=sources --cov=raw_content
 
 ## Open Questions (TBD)
 
-These items from SRS §7.3 are deliberately unresolved upstream and must be answered before the corresponding components can be finalized:
+SRS v1.13 no longer carries a TBD list. Status of the earlier TBD items:
 
 | ID | Status | Question |
 |---|---|---|
-| **TBD-01** | Open | Final regional language list beyond the initial South Asian set (blocks full multilingual coverage) |
+| **TBD-01** | Open | Final regional language list beyond the initial South Asian set (SRS FR-07: "common South Asian languages") |
 | **TBD-02** | **Resolved** | Disease list stored in `DiseaseKeyword` DB table, managed via Django admin / DRF API |
-| **TBD-03** | Open | Final extraction-field list for the LLM service (affects publisher payload schema) |
-| **TBD-04** | Open | LLM deployment option — in-house fine-tuned model vs. third-party API (affects queue payload) |
+| **TBD-03** | **Resolved** | Extraction fields fixed by SRS FR-09 (20 fields, null when not found) |
+| **TBD-04** | **Resolved** | Gemini on Vertex AI (SRS §3.3 Option 2); the on-prem option stays selectable at deployment |
