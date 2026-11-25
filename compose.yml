@@ -1,4 +1,4 @@
-# Run from this folder (ops/), with .env next to this file: cp .env.example .env
+# Run from the repository root, with .env next to this file: cp .env.example .env
 #
 # `docker compose up -d` starts the database, the engine (Django) and the console (React served
 # by nginx, which also proxies to the engine). Crawls and LLM extraction then run only when
@@ -13,7 +13,7 @@ name: rzdo
 
 x-app: &app
   image: rzdo-engine:dev
-  build: ../engine
+  build: ./engine
   init: true # reaps the browser processes Playwright leaves behind
   restart: unless-stopped
   env_file: .env
@@ -69,10 +69,10 @@ services:
     image: rzdo-console:dev
     container_name: rzdo-console
     build:
-      context: ../console
-      # The nginx config lives in ops/, so the console image is built with it as a second context.
+      context: ./console
+      # The nginx config lives in nginx/, so the console image is built with it as a second context.
       additional_contexts:
-        ops: .
+        nginx-conf: ./nginx
     restart: unless-stopped
     ports:
       # Local only: the server's own nginx forwards to this. Without 127.0.0.1, Docker can

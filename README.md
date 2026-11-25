@@ -8,7 +8,9 @@ This repository holds the whole RZDO-EWS system described in `srs/RZDO_EWS_SRS_v
 |---|---|---|
 | `engine/` | Django 6 + DRF. All backend logic: crawler, LLM worker, moderation, analytics API, alerts, reports, users. One Django project, one app per module, run as separate processes (web, Celery worker, Celery beat, LLM worker). | `rzdo-engine` image |
 | `console/` | React 19 + Vite + TypeScript + OpenLayers. Public dashboard and moderator screens. Talks to the engine only through `/api/v1/`. See [`console/README.md`](console/README.md). | `rzdo-console` image (nginx serving the build, proxying Django's paths) |
-| `ops/` | Docker Compose, nginx configs, deployment env template; later Kubernetes manifests. See [`ops/README.md`](ops/README.md). | — |
+| `nginx/` | `console.conf` (nginx inside the console image) and `host-rzdo.conf` (the server's own nginx, HTTPS). | — |
+| `compose.yml`, `.env.example` | Docker Compose stack and its settings, run from the repository root. Copy `.env.example` to `.env` here. `secrets/` (not committed) holds `gcp-key.json`. | — |
+| `k8s/` | Later: Kubernetes manifests for the on-prem target. | — |
 | `srs/` | The SRS. | — |
 
 How the parts communicate: crawler → LLM worker through a Redis stream; LLM → moderation → approved events → dashboard, alerts and reports through the shared PostgreSQL/PostGIS database; console ↔ engine through the REST API on the same domain, using Django's session cookie.
@@ -76,12 +78,10 @@ Lock on Windows, not in Linux or WSL: a Linux lock lists the NVIDIA libraries th
 **Dev server:**
 
 ```bash
-docker compose --profile "*" down        # first, while the old compose.yml is still at the top
+docker compose --profile "*" down        # stop the old rzdo and nginx containers first
 git pull
-mv .env ops/.env            # docker settings now live next to compose.yml
-mv secrets ops/secrets
-# In ops/.env: DJANGO_SETTINGS_MODULE=config.settings.prod
-cd ops
+# .env and secrets/ stay where they are, next to compose.yml.
+# In .env: DJANGO_SETTINGS_MODULE=config.settings.prod (the settings package is now config)
 docker compose up -d --build --remove-orphans
 ```
 
@@ -617,7 +617,7 @@ Celery has no default, so `DJANGO_SETTINGS_MODULE` must be set for it: `.env.exa
 
 `prod.py` also reads `DJANGO_BEHIND_HTTPS_PROXY` (set to `True` behind a proxy that handles HTTPS and overwrites `X-Forwarded-Proto`) and `DJANGO_SECURE_HSTS_SECONDS` (default `0`).
 
-All settings are environment-variable-driven via `django-environ`. For local work copy `engine/.env.example` to `engine/.env`; for Docker copy `ops/.env.example` to `ops/.env`.
+All settings are environment-variable-driven via `django-environ`. For local work copy `engine/.env.example` to `engine/.env`; for Docker copy the root `.env.example` to `.env` in the root.
 
 | Variable | Default | Description |
 |---|---|---|
@@ -858,7 +858,7 @@ The worker needs Redis 6.2+ (for `XAUTOCLAIM`). Each article sent to Gemini cost
 
 ## Docker Deployment (Dev Server)
 
-Run every `docker compose` command from `ops/`. `docker compose up` starts only PostgreSQL, the engine and the console. Nothing crawls or calls the LLM by itself: Redis, Celery and the LLM worker are defined in `compose.yml` but stay off until their profile is switched on.
+Run every `docker compose` command from the repository root. `docker compose up` starts only PostgreSQL (`rzdodb`), the engine and the console. Nothing crawls or calls the LLM by itself: Redis, Celery and the LLM worker are defined in `compose.yml` but stay off until their profile is switched on.
 
 The server's own nginx holds ports 80 and 443 and handles HTTPS, then forwards to the console container on a local port. Its nginx serves the React app and passes Django's paths to the engine:
 
@@ -866,11 +866,21 @@ The server's own nginx holds ports 80 and 443 and handles HTTPS, then forwards t
 browser → server nginx :443 → 127.0.0.1:8100 → rzdo-console (nginx) → engine:8000 (gunicorn)
 ```
 
+| Path | Served by |
+|---|---|
+| `/api/`, `/admin/`, `/accounts/`, `/crawl/`, `/llm/`, `/health/`, `/static/` | Django (engine), proxied by `nginx/console.conf` |
+| `/assets/` | React build files, cached for a year (their names change on every build) |
+| anything else | React's `index.html`, never cached; React Router picks the page |
+
+When adding a Django path that the browser opens directly, add it to `nginx/console.conf` and to `ENGINE_PATHS` in `console/vite.config.ts`.
+
+The console image is built from `console/` with `nginx/` passed in as a second build context named `nginx-conf`. Without compose: `docker build --build-context nginx-conf=../nginx -t rzdo-console .` from `console/`.
+
 **First deployment**, on a server with Docker and Compose v2:
 
 ```bash
 git clone https://github.com/shaarful/UniCrawl.git
-cd UniCrawl/ops
+cd UniCrawl
 cp .env.example .env
 nano .env   # set DJANGO_SECRET_KEY, POSTGRES_PASSWORD and the EIOS_* values
 
@@ -893,9 +903,9 @@ Certbot adds the HTTPS settings and the HTTP redirect to `/etc/nginx/sites-avail
 
 The console is at `https://rzdo.sharful.com/`, and the crawl dashboard at `/crawl/`. Migrations run on every start. To deploy a new version, `git pull` and run `docker compose up -d --build` again.
 
-For LLM extraction, put the service account key at `ops/secrets/gcp-key.json` and make it readable by the container user (`chown 1000 secrets/gcp-key.json`). `RZDO_GCP_CREDENTIALS` in `.env` holds its path inside the container, `/secrets/gcp-key.json`. Plain `docker compose up -d` does not start any extraction; this only enables the options below.
+For LLM extraction, put the service account key at `secrets/gcp-key.json` and make it readable by the container user (`chown 1000 secrets/gcp-key.json`). `RZDO_GCP_CREDENTIALS` in `.env` holds its path inside the container, `/secrets/gcp-key.json`. Plain `docker compose up -d` does not start any extraction; this only enables the options below.
 
-**What works with Redis off** (`LLM_QUEUE_ENABLED=False`, the default in `ops/.env.example`):
+**What works with Redis off** (`LLM_QUEUE_ENABLED=False`, the default in `.env.example`):
 
 | Action | With Redis off |
 |---|---|
@@ -920,6 +930,19 @@ docker compose --profile scheduler --profile llm stop redis celery-worker celery
 ```
 
 For crawled articles to reach the queue by themselves, also set `LLM_QUEUE_ENABLED=True` in `.env` and run `docker compose up -d` so the `engine` container picks it up. Add the same `--profile` flags you are using to that command, so the workers pick it up too. With it off, only the admin action sends articles to the queue.
+
+**Running the Docker stack on your own PC** (Docker Desktop). Run `pipenv lock` in `engine/` first if the Pipfile changed, because the image installs exactly what `Pipfile.lock` lists. Then copy `.env.example` to `.env` and change these lines, since the prod settings force HTTPS:
+
+```
+DJANGO_SETTINGS_MODULE=config.settings.dev
+DJANGO_BEHIND_HTTPS_PROXY=False
+DJANGO_SECRET_KEY=any-long-random-text
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+DJANGO_CSRF_TRUSTED_ORIGINS=http://localhost:8100
+POSTGRES_PASSWORD=rzdolocal123
+```
+
+`docker compose up -d --build`, then open `http://localhost:8100/`. The first build takes 10–20 minutes (PyTorch CPU, Chromium, Node packages). The Docker database is separate from `engine/db.sqlite3` and starts empty.
 
 **Other useful commands:**
 
@@ -999,5 +1022,5 @@ Other open points:
 | SRS wording | The SRS lists five microservices. They are built as apps of one Django project, deployed as separate processes. The SRS needs a note saying so, together with the note on `llm` |
 | Django admin security | Add MFA for staff and, if possible, restrict `/admin/` to the FAO network or VPN in nginx |
 | Sign-in pages | allauth's pages still have its default look; style them to match the console |
-| Kubernetes | `ops/nginx/console.conf` uses Docker's DNS (`resolver 127.0.0.11`). Kubernetes manifests will need the cluster's DNS instead |
+| Kubernetes | `nginx/console.conf` uses Docker's DNS (`resolver 127.0.0.11`). Kubernetes manifests will need the cluster's DNS instead |
 | Python 3.14 | Production target per SRS; the Pipfile stays on 3.13 until 3.14 is on the dev machines |

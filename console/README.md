@@ -61,8 +61,8 @@ Use them as `components['schemas']['Me']` (see `features/auth/useMe.ts`). Commit
 
 ## Production
 
-`Dockerfile` builds the app with Node, then copies `dist/` into an nginx image together with `../ops/nginx/console.conf`. That nginx serves the React files, sends unknown paths to `index.html` so React Router can handle them, and proxies Django's paths to the engine. Build it through compose from `ops/`, or by hand:
+`Dockerfile` builds the app with Node, then copies `dist/` into an nginx image together with `../nginx/console.conf`. That nginx serves the React files, sends unknown paths to `index.html` so React Router can handle them, and proxies Django's paths to the engine. Build it through compose from the repository root, or by hand:
 
 ```bash
-docker build --build-context ops=../ops -t rzdo-console .
+docker build --build-context nginx-conf=../nginx -t rzdo-console .
 ```
