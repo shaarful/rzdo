@@ -12,6 +12,8 @@ The SRS is the authoritative requirements document. Read it before making archit
 
 ## Repository Layout
 
+`docs/architecture-decisions.md` records how the system is built and why. Read it before changing the structure, and update it when a decision changes.
+
 - `engine/` — Django 6 + DRF. One Django project (`engine/config/`: settings, urls, celery), one app per module: `accounts`, `sources`, `disease_keywords`, `crawler`, `raw_content`, `llm`, `health`; still to come: `moderation`, `events`, `analytics`, `reports`, `alerts`, `cms`. Run every `manage.py`, `pipenv` and `celery -A config` command from `engine/`.
 - `console/` — React 19 + Vite + TypeScript + OpenLayers + TanStack Query + React Router. Public dashboard and moderator screens, organized by feature under `src/features/`. It talks to the engine only through `/api/v1/` (`src/api/client.ts`); API types are generated from the engine's OpenAPI schema (`npm run gen:api`).
 - Root deployment files — `compose.yml` (run from the repository root), `.env.example` (Docker settings; copy to `.env` at the root; `engine/.env` is separate, for local `runserver`), `secrets/` (not committed), `nginx/console.conf` (the console container: serves the React build, proxies `/api`, `/admin`, `/accounts`, `/crawl`, `/llm`, `/health`, `/static` to the engine), `nginx/host-rzdo.conf` (the server's own nginx). Kubernetes manifests will go in `k8s/`. When adding a Django path the browser opens directly, add it to `nginx/console.conf` and to `ENGINE_PATHS` in `console/vite.config.ts`.
