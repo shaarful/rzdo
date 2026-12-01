@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This repository is the **whole Regional Zoonotic Disease Observatory and Early Warning System (RZDO-EWS)** described in `srs/RZDO_EWS_SRS_v1.13.docx`. It is built in-house by one developer (no vendor). The five parts are the crawler, LLM extraction, moderation, the dashboard and email alerts, plus user management and content management.
+This repository is the **whole Regional Zoonotic Disease Observatory and Early Warning System (RZDO-EWS)** described in the SRS, `RZDO_EWS_SRS_v1.13.docx`. It is built in-house by one developer (no vendor). The five parts are the crawler, LLM extraction, moderation, the dashboard and email alerts, plus user management and content management. The SRS is not in the repository; on the development machine it is in `D:\Documents\RZDO\`, which is set up as an extra working directory.
 
 The SRS is the authoritative requirements document. Read it before making architectural decisions. Crawler: FR-03 to FR-06 (§3.2). LLM: FR-07 to FR-10 (§3.3). Dashboard: FR-11 to FR-15 (§3.4). Moderation: FR-16 to FR-19 (§3.5). Email alerts: FR-20, FR-21 (§3.6). Users: FR-01, FR-02 (§3.1). Content: §3.7.
 

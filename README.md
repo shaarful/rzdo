@@ -1,6 +1,6 @@
 # RZDO-EWS — Regional Zoonotic Disease Observatory and Early Warning System
 
-This repository holds the whole RZDO-EWS system described in `srs/RZDO_EWS_SRS_v1.13.docx`: crawler, LLM extraction, moderation, dashboard, email alerts and user management.
+This repository holds the whole RZDO-EWS system described in the SRS, `RZDO_EWS_SRS_v1.13.docx` (kept outside the repository with the other project documents): crawler, LLM extraction, moderation, dashboard, email alerts and user management.
 
 ## Repository layout
 
@@ -12,7 +12,6 @@ This repository holds the whole RZDO-EWS system described in `srs/RZDO_EWS_SRS_v
 | `compose.yml`, `.env.example` | Docker Compose stack and its settings, run from the repository root. Copy `.env.example` to `.env` here. `secrets/` (not committed) holds `gcp-key.json`. | — |
 | `k8s/` | Later: Kubernetes manifests for the on-prem target. | — |
 | `docs/` | Design documents. Start with [`docs/architecture-decisions.md`](docs/architecture-decisions.md): how the system is built and why. | — |
-| `srs/` | The SRS. | — |
 
 How the parts communicate: crawler → LLM worker through a Redis stream; LLM → moderation → approved events → dashboard, alerts and reports through the shared PostgreSQL/PostGIS database; console ↔ engine through the REST API on the same domain, using Django's session cookie.
 
