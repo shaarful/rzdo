@@ -257,9 +257,9 @@ def test_buttons_are_hidden_from_users_who_cannot_delete(client, django_user_mod
 
     listing = client.get(reverse("admin:sources_source_changelist")).content.decode()
     change = client.get(reverse("admin:sources_source_change", args=[source.pk])).content.decode()
-    status = client.get(reverse("crawler:dashboard-status")).json()
 
     assert url not in listing
     assert "Run now" in listing
     assert url not in change
-    assert status["sources"][0]["recrawl_url"] is None
+    # The crawl dashboard is for the Admin role, which holds every permission.
+    assert client.get(reverse("crawler:dashboard-status")).status_code == 403

@@ -1,4 +1,4 @@
-"""Crawl dashboard: start crawls and watch their progress live (staff only).
+"""Crawl dashboard: start crawls and watch their progress live (Admin role only).
 
 The pages render a shell; the browser polls the *_status JSON endpoints about
 once a second while a crawl is running.
@@ -9,7 +9,6 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import CASCADE, Count, Q
 from django.http import Http404, JsonResponse
@@ -19,6 +18,8 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
 
+from accounts.decorators import role_required
+from accounts.roles import ADMIN
 from crawler.forms import EIOSBoardForm
 from crawler.models import CrawlRun
 from crawler.refetch import refetch_article
@@ -94,12 +95,12 @@ def _render_dashboard(request, eios_form: EIOSBoardForm, status: int = 200):
     }, status=status)
 
 
-@staff_member_required
+@role_required(ADMIN)
 def dashboard(request):
     return _render_dashboard(request, EIOSBoardForm())
 
 
-@staff_member_required
+@role_required(ADMIN)
 @require_POST
 def eios_board_add(request):
     """Add a WHO-EIOS board as a new source (dashboard form)."""
@@ -120,7 +121,7 @@ def eios_board_add(request):
     return redirect("crawler:dashboard")
 
 
-@staff_member_required
+@role_required(ADMIN)
 def dashboard_status(request):
     mark_stale_runs()
     status = RawArticle.ProcessingStatus
@@ -203,7 +204,7 @@ def _totals(sources: list[Source]) -> dict:
     }
 
 
-@staff_member_required
+@role_required(ADMIN)
 @require_POST
 def start(request, source_id: int):
     source = get_object_or_404(Source, pk=source_id)
@@ -254,7 +255,7 @@ def _recrawl_limit(source: Source) -> str:
     )
 
 
-@staff_member_required
+@role_required(ADMIN)
 @require_http_methods(["GET", "POST"])
 def source_recrawl(request, source_id: int):
     """Delete all of a source's articles and crawl it again, after a confirmation page."""
@@ -286,13 +287,13 @@ def source_recrawl(request, source_id: int):
     })
 
 
-@staff_member_required
+@role_required(ADMIN)
 def run_detail(request, run_id: int):
     run = get_object_or_404(CrawlRun.objects.select_related("source"), pk=run_id)
     return render(request, "crawler/run.html", {"run": run})
 
 
-@staff_member_required
+@role_required(ADMIN)
 def run_status(request, run_id: int):
     mark_stale_runs()
     run = get_object_or_404(CrawlRun.objects.select_related("source"), pk=run_id)
@@ -304,7 +305,7 @@ def run_status(request, run_id: int):
     })
 
 
-@staff_member_required
+@role_required(ADMIN)
 def run_summary(request, run_id: int, tile: str):
     """The per-site table shown when a number on the run page is clicked."""
     if tile not in TILES:
@@ -313,7 +314,7 @@ def run_summary(request, run_id: int, tile: str):
     return JsonResponse(summarize(run, tile))
 
 
-@staff_member_required
+@role_required(ADMIN)
 def run_summary_sites(request, run_id: int, tile: str):
     """One page of the sites in a row of that table, loaded when the row is opened."""
     name = request.GET.get("type", "")
@@ -327,7 +328,7 @@ def run_summary_sites(request, run_id: int, tile: str):
     return JsonResponse(sites(run, tile, name, page))
 
 
-@staff_member_required
+@role_required(ADMIN)
 @require_POST
 def article_refetch(request, article_id: int):
     """Refetch one article from its original link (admin page / run page button)."""
@@ -344,7 +345,7 @@ def article_refetch(request, article_id: int):
     return redirect(next_url)
 
 
-@staff_member_required
+@role_required(ADMIN)
 @require_POST
 def run_stop(request, run_id: int):
     run = get_object_or_404(CrawlRun, pk=run_id)

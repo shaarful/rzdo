@@ -107,3 +107,163 @@ def test_sign_in_page_asks_for_email(client):
 
     assert 'name="login"' in content
     assert 'type="email"' in content
+
+
+# --- FR-02: outside their role, users get HTTP 403 ---------------------------------------
+
+SOURCES_URL = "/api/v1/sources/"
+ROLE_PAGES = ("/crawl/", "/crawl/status.json", "/llm/summary.json")
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("groups", [(USER,), (MODERATOR,)])
+def test_sources_api_refuses_users_and_moderators(client, make_user, groups):
+    client.force_login(make_user("someone", *groups))
+
+    assert client.get(SOURCES_URL).status_code == 403
+    response = client.post(SOURCES_URL, {"name": "X", "url": "https://example.org/x"})
+    assert response.status_code == 403
+
+
+@pytest.mark.django_db
+def test_sources_api_refuses_visitors_with_403(client):
+    assert client.get(SOURCES_URL).status_code == 403
+
+
+@pytest.mark.django_db
+def test_sources_api_is_open_to_admins(client, make_user):
+    client.force_login(make_user("adm", ADMIN))
+
+    assert client.get(SOURCES_URL).status_code == 200
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("groups", [(USER,), (MODERATOR,)])
+@pytest.mark.parametrize("url", ROLE_PAGES)
+def test_crawl_and_llm_pages_refuse_other_roles_with_403(client, make_user, groups, url):
+    client.force_login(make_user("someone", *groups))
+
+    assert client.get(url).status_code == 403
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("url", ROLE_PAGES)
+def test_crawl_and_llm_pages_send_visitors_to_sign_in(client, url):
+    response = client.get(url)
+
+    assert response.status_code == 302
+    assert response["Location"].startswith("/admin/login/")
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("url", ROLE_PAGES)
+def test_crawl_and_llm_pages_open_for_admin_group_members(client, make_user, url):
+    client.force_login(make_user("adm", ADMIN))
+
+    assert client.get(url).status_code == 200
+
+
+@pytest.mark.django_db
+def test_staff_flag_alone_is_not_the_admin_role(client, make_user):
+    client.force_login(make_user("clerk", is_staff=True))
+
+    assert client.get("/crawl/").status_code == 403
+    assert client.get(ME_URL).json()["role"] == USER
+
+
+@pytest.mark.django_db
+def test_a_disabled_admin_is_refused(client, make_user):
+    user = make_user("adm", ADMIN)
+    client.force_login(user)
+    user.is_active = False
+    user.save()
+
+    # Django signs inactive users out, so the page asks them to sign in.
+    assert client.get("/crawl/").status_code == 302
+    assert not user.has_perm("sources.delete_source")
+
+
+# --- The Admin group, Django staff and Django permissions --------------------------------
+
+@pytest.mark.django_db
+def test_joining_and_leaving_the_admin_group_sets_staff(make_user):
+    user = make_user("someone", USER)
+    admin_group = Group.objects.get(name=ADMIN)
+
+    user.groups.add(admin_group)
+    user.refresh_from_db()
+    assert user.is_staff
+
+    user.groups.remove(admin_group)
+    user.refresh_from_db()
+    assert not user.is_staff
+
+
+@pytest.mark.django_db
+def test_adding_users_from_the_group_side_sets_staff(make_user):
+    user = make_user("someone")
+    admin_group = Group.objects.get(name=ADMIN)
+
+    admin_group.user_set.add(user)
+    user.refresh_from_db()
+    assert user.is_staff
+
+    admin_group.user_set.clear()
+    user.refresh_from_db()
+    assert not user.is_staff
+
+
+@pytest.mark.django_db
+def test_clearing_groups_takes_staff_away_but_not_from_superusers(make_user, django_user_model):
+    user = make_user("someone", ADMIN)
+    root = django_user_model.objects.create_superuser("root", password="x")
+    root.groups.add(Group.objects.get(name=ADMIN))
+
+    user.groups.clear()
+    root.groups.clear()
+
+    user.refresh_from_db()
+    root.refresh_from_db()
+    assert not user.is_staff
+    assert root.is_staff
+
+
+@pytest.mark.django_db
+def test_other_groups_leave_staff_alone(make_user):
+    clerk = make_user("clerk", is_staff=True)
+
+    clerk.groups.add(Group.objects.get(name=MODERATOR))
+    clerk.groups.remove(Group.objects.get(name=MODERATOR))
+
+    clerk.refresh_from_db()
+    assert clerk.is_staff
+
+
+@pytest.mark.django_db
+def test_an_admin_cannot_be_unticked_from_staff(make_user):
+    user = make_user("adm", ADMIN)
+
+    user.is_staff = False
+    user.save()
+
+    user.refresh_from_db()
+    assert user.is_staff
+
+
+@pytest.mark.django_db
+def test_admin_group_members_hold_every_permission(make_user):
+    admin = make_user("adm", ADMIN)
+    moderator = make_user("mod", MODERATOR)
+
+    assert admin.has_perm("sources.delete_source")
+    assert admin.has_module_perms("auth")
+    assert not moderator.has_perm("sources.delete_source")
+    assert not moderator.has_module_perms("auth")
+
+
+@pytest.mark.django_db
+def test_admin_group_members_can_use_django_admin(client, make_user):
+    client.force_login(make_user("adm", ADMIN))
+
+    assert client.get("/admin/").status_code == 200
+    assert client.get("/admin/auth/user/").status_code == 200

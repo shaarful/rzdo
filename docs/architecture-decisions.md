@@ -71,7 +71,9 @@ Only approved events reach the dashboard, Daily Digest and situation reports. No
 - **Self-service pages** (sign-up, sign-in, sign-out, email verification, password reset) are django-allauth template pages under `/accounts/`. Sign-in is by email; email verification is mandatory. These pages still need styling to match the console.
 - **Roles** are the `Admin`, `Moderator` and `User` Django groups, created by a migration. A user's role is their highest group, and superusers count as `Admin`. Everyone who signs up gets `User`. Admins promote moderators in Django admin.
 - **User model:** Django's default `auth.User` is kept, because existing migrations already reference it. Switching to a custom user model would mean resetting the database.
-- **API permissions:** `accounts.permissions.IsModerator` and `IsSystemAdmin` return HTTP 403 outside the role (FR-02).
+- **API permissions:** `accounts.permissions.IsModerator` and `IsSystemAdmin` return HTTP 403 outside the role (FR-02). Every API view names its role; `IsAuthenticated` (the DRF default) is not enough, because anyone can sign up. `/api/v1/sources/` is `IsSystemAdmin`.
+- **Django pages** (`/crawl/`, `/llm/`) use `accounts.decorators.role_required(ADMIN)`: visitors go to the sign-in page, signed-in users outside the role get 403.
+- **The groups drive Django's own flags.** Joining the `Admin` group makes a user staff, and leaving it takes staff away (superusers keep it) (`accounts/signals.py`). `accounts.backends.AdminRoleBackend` gives the `Admin` role every Django permission, so the group itself carries no permission list. A user ticked as staff by hand but outside the `Admin` group keeps only the Django admin permissions given to them; their role is still `User` and they cannot open `/crawl/` or `/llm/`.
 - **The console** only calls `GET /api/v1/me/`, which returns `authenticated`, `email`, `name` and `role` (also for visitors, with `authenticated: false`), and links to `/accounts/login/?next=...`. It never handles passwords.
 - **Email** goes through Django 6.1 `MAILERS`, built from `EMAIL_URL`. The default prints emails to the console.
 - **Django admin** (`/admin/`) is for staff only and keeps its own username sign-in. MFA and a restriction to the FAO network or VPN are still to be added.
@@ -84,7 +86,7 @@ Only approved events reach the dashboard, Daily Digest and situation reports. No
 | `/` | public users, moderators | the console: dashboard, moderation |
 | `/accounts/` | everyone | sign-up, sign-in, passwords |
 | `/admin/` | System Administrator | users and roles, sources, keywords, digest schedule, content, audit trail (read-only) |
-| `/crawl/`, `/llm/` | staff | existing crawl and LLM monitoring dashboards |
+| `/crawl/`, `/llm/` | System Administrator (`Admin` role) | existing crawl and LLM monitoring dashboards |
 
 ## Versions (Nov 2026)
 

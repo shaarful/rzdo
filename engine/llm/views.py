@@ -1,8 +1,7 @@
-"""Staff views: send one stored article to the LLM now, and the dashboard's LLM totals."""
+"""Admin views: send one stored article to the LLM now, and the dashboard's LLM totals."""
 from __future__ import annotations
 
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
 from django.core.exceptions import ImproperlyConfigured
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
@@ -10,6 +9,8 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from accounts.decorators import role_required
+from accounts.roles import ADMIN
 from llm.gemini import ArticleError, ServiceError
 from llm.models import ArticleExtraction
 from llm.services import process_article
@@ -17,7 +18,7 @@ from llm.stats import summary
 from raw_content.models import RawArticle
 
 
-@staff_member_required
+@role_required(ADMIN)
 def llm_summary(request):
     """Totals for the LLM panel on the crawl dashboard."""
     return JsonResponse(summary())
@@ -33,7 +34,7 @@ def _summary(extraction: ArticleExtraction) -> str:
     return f"Processed by the LLM: {outcome}{translated}."
 
 
-@staff_member_required
+@role_required(ADMIN)
 @require_POST
 def article_process(request, article_id: int):
     """Extract one article (article admin page / run page button)."""

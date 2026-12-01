@@ -139,10 +139,12 @@ EIOS_LINK_FETCH_WORKERS = env.int("EIOS_LINK_FETCH_WORKERS", default=16)
 # --- Users (SRS v1.13 FR-01, FR-02) ---
 # Sign-up, sign-in, email verification and password reset are allauth's pages under /accounts/.
 # Roles are the Admin, Moderator and User groups (accounts/roles.py). Django admin keeps its own
-# username sign-in page for staff.
+# username sign-in page for staff. Admin-group members are staff and hold every permission
+# (accounts/signals.py, accounts/backends.py).
 AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
     "allauth.account.auth_backends.AuthenticationBackend",
+    "accounts.backends.AdminRoleBackend",
 ]
 ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
