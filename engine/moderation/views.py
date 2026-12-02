@@ -21,7 +21,6 @@ from events.diseases import disease_names
 from events.models import Event, EventSource
 
 from . import services
-from .duplicates import OPEN_STATUSES
 from .models import DuplicateCandidate
 from .serializers import (
     ActionSerializer,
@@ -260,8 +259,10 @@ def summary(request: Request) -> Response:
         "pending": Event.objects.filter(status=Status.PENDING).count(),
         "escalated": Event.objects.filter(status=Status.ESCALATED).count(),
         "flagged": flagged(active).count(),
+        # Only pairs a moderator can still act on: at least one side not yet decided.
         "duplicates": DuplicateCandidate.objects.filter(
-            status=DuplicateCandidate.Status.OPEN, event__status__in=OPEN_STATUSES,
+            Q(event__status__in=ACTIVE) | Q(candidate__status__in=ACTIVE),
+            status=DuplicateCandidate.Status.OPEN,
         ).count(),
     })
 

@@ -975,6 +975,7 @@ label.check input {
   border-radius: 6px;
   color: inherit;
   text-decoration: none;
+  white-space: normal;
 }
 
 .news-card.status {
