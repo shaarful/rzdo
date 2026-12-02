@@ -6,8 +6,11 @@ location_type, source_type (each repeatable or comma-separated), date_from, date
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 
+from django.conf import settings
+from django.core.cache import cache
 from django.db.models import Prefetch
 from django.http import HttpResponse, StreamingHttpResponse
 from django.utils import timezone
@@ -49,6 +52,24 @@ EXPORT_COLUMNS = [
     "reporter_author", "author_affiliation", "corroborating_sources_count", "response_action",
     "responding_authority", "summary",
 ]
+
+
+def cached(request, name: str, compute):
+    """Keep a computed answer for ANALYTICS_CACHE_SECONDS, keyed by the query string.
+
+    Approved events reach the dashboard within that time; the speed targets (map in 3 s,
+    epi curve in 2 s) hold however busy the dashboard is.
+    """
+    seconds = settings.ANALYTICS_CACHE_SECONDS
+    if not seconds:
+        return compute()
+    query = request.META.get("QUERY_STRING", "")
+    key = f"analytics:{name}:{hashlib.sha256(query.encode()).hexdigest()}"
+    value = cache.get(key)
+    if value is None:
+        value = compute()
+        cache.set(key, value, seconds)
+    return value
 
 
 def public_events(filters: queries.EventFilters):
@@ -96,7 +117,8 @@ class EventDetailView(generics.RetrieveAPIView):
 @permission_classes([AllowAny])
 def summary(request: Request) -> Response:
     filters = queries.EventFilters.from_params(request.query_params)
-    return Response(DashboardSummarySerializer(queries.summary(filters)).data)
+    return Response(cached(request, "summary",
+                           lambda: DashboardSummarySerializer(queries.summary(filters)).data))
 
 
 @extend_schema(
@@ -109,7 +131,8 @@ def summary(request: Request) -> Response:
 def epi_curve(request: Request) -> Response:
     filters = queries.EventFilters.from_params(request.query_params)
     interval = request.query_params.get("interval", "week")
-    return Response(EpiCurveSerializer(queries.epi_curve(filters, interval)).data)
+    return Response(cached(request, "epicurve", lambda: EpiCurveSerializer(
+        queries.epi_curve(filters, interval)).data))
 
 
 @extend_schema(parameters=FILTER_PARAMETERS, responses=MapPointSerializer(many=True))
@@ -117,14 +140,16 @@ def epi_curve(request: Request) -> Response:
 @permission_classes([AllowAny])
 def map_points(request: Request) -> Response:
     filters = queries.EventFilters.from_params(request.query_params)
-    return Response(MapPointSerializer(queries.map_points(filters), many=True).data)
+    return Response(cached(request, "map", lambda: MapPointSerializer(
+        queries.map_points(filters), many=True).data))
 
 
 @extend_schema(responses=FilterOptionsSerializer)
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def filter_options(request: Request) -> Response:
-    return Response(FilterOptionsSerializer(queries.filter_options()).data)
+    return Response(cached(request, "options",
+                           lambda: FilterOptionsSerializer(queries.filter_options()).data))
 
 
 def _export_rows(filters: queries.EventFilters):

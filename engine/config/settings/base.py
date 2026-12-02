@@ -5,6 +5,8 @@ from pathlib import Path
 
 import environ
 
+from config import log_setup
+
 # config/settings/base.py -> the engine folder
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -225,6 +227,11 @@ USE_TZ = True
 MEDIA_URL = "/media/"
 MEDIA_ROOT = env.path("MEDIA_ROOT", default=BASE_DIR / "media")
 
+# Monitoring: /health/metrics answers only with "Authorization: Bearer <METRICS_TOKEN>".
+METRICS_TOKEN = env("METRICS_TOKEN", default="")
+# Seconds the public dashboard API keeps a computed answer (0: no caching).
+ANALYTICS_CACHE_SECONDS = env.int("ANALYTICS_CACHE_SECONDS", default=60)
+
 # The address people reach the console at, for links in emails.
 PUBLIC_BASE_URL = env("PUBLIC_BASE_URL", default="http://localhost:5173")
 # Send the Daily Digest even to subscribers with no new events (default: skip them).
@@ -282,12 +289,10 @@ SPECTACULAR_SETTINGS = {
     },
 }
 
-# Structured JSON logs (NFR §4.2.2). Replace with structlog config when wiring up.
-LOGGING = {
-    "version": 1,
-    "disable_existing_loggers": False,
-    "handlers": {
-        "console": {"class": "logging.StreamHandler"},
-    },
-    "root": {"handlers": ["console"], "level": "INFO"},
-}
+# Structured logs: JSON lines in production (timestamp, level, service, event, error code,
+# stack trace), readable lines locally. SERVICE_NAME tells the processes apart.
+LOGGING = log_setup.configure(
+    log_format=env("LOG_FORMAT", default="console"),
+    level=env("LOG_LEVEL", default="INFO"),
+    service=env("SERVICE_NAME", default=log_setup.guess_service()),
+)

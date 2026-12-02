@@ -5,4 +5,5 @@ from . import views
 urlpatterns = [
     path("", views.liveness, name="health-liveness"),
     path("ready/", views.readiness, name="health-readiness"),
+    path("metrics", views.metrics, name="health-metrics"),
 ]

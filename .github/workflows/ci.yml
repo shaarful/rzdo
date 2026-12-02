@@ -72,3 +72,5 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+      - name: Known vulnerabilities in dependencies
+        run: npm audit --omit=dev --audit-level=high
