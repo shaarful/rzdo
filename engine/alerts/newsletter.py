@@ -69,8 +69,13 @@ def context(newsletter: Newsletter, base_url: str = "") -> dict:
     return {
         "newsletter": newsletter,
         "introduction": render_markdown(newsletter.introduction),
-        "totals": summary["totals"],
-        "trends": trends,
+        "totals": {name: f"{value:,}" for name, value in summary["totals"].items()},
+        "trends": [
+            {"disease": row["disease"],
+             "now": {k: f"{v:,}" for k, v in row["now"].items() if k != "disease"},
+             "before": {k: f"{v:,}" for k, v in row["before"].items() if k != "disease"}}
+            for row in trends
+        ],
         "by_country": summary["by_country"][:10],
         "profiles": profiles,
         "top_events": top_events,

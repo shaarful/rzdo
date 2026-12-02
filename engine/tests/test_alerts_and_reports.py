@@ -266,3 +266,24 @@ def test_report_period_helper():
     schedule = ReportSchedule(name="x", frequency="monthly")
     start, end = schedule.period(datetime(2026, 12, 1, 5, tzinfo=UTC))
     assert (start, end) == (date(2026, 11, 1), date(2026, 11, 30))
+
+
+def test_newsletter_numbers_are_grouped_and_the_default_title_follows_the_period(moderator):
+    f.extract(f.article(), {**f.ANTHRAX, "confirmed_case_count": 12345})
+    Event.objects.update(status=Event.Status.APPROVED, reviewed_at=timezone.now())
+    created = moderator.post("/api/v1/alerts/newsletters/manage/", {
+        "period_start": "2026-11-02", "period_end": "2026-12-01",
+    }, content_type="application/json").json()
+    assert created["title"] == "Zoonotic disease situation, 02 Nov to 01 Dec 2026"
+
+    updated = moderator.patch(f"/api/v1/alerts/newsletters/manage/{created['id']}/", {
+        "period_start": "2026-11-01", "period_end": "2026-11-30",
+    }, content_type="application/json").json()
+    assert updated["title"] == "Zoonotic disease situation, 01 Nov to 30 Nov 2026"
+    kept = moderator.patch(f"/api/v1/alerts/newsletters/manage/{created['id']}/", {
+        "title": "November special", "period_end": "2026-11-29",
+    }, content_type="application/json").json()
+    assert kept["title"] == "November special"
+
+    html = moderator.get(f"/api/v1/alerts/newsletters/manage/{created['id']}/preview/").json()["html"]
+    assert "12,345" in html

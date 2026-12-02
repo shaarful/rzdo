@@ -101,7 +101,20 @@ function ArticlePanel({ event }: { event: EventDetail }) {
   const [index, setIndex] = useState(0)
   const [original, setOriginal] = useState(false)
   const source = event.sources[index]
-  if (!source) return <div className="panel article">No article is linked to this event.</div>
+  if (!source) {
+    return (
+      <div className="panel article">
+        {event.merged_into ? (
+          <>
+            This event was merged. Its articles are now on{' '}
+            <Link to={`/moderation/events/${event.merged_into}`}>event {event.merged_into}</Link>.
+          </>
+        ) : (
+          'No article is linked to this event.'
+        )}
+      </div>
+    )
+  }
   const article = source.article
   const translated = Boolean(article.translated_body)
   const title = !original && article.translated_title ? article.translated_title : article.title

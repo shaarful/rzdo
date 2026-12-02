@@ -10,6 +10,9 @@ import { PartnerAccess } from './PartnerAccess.tsx'
 export function AccountPage() {
   const { data: me, isPending } = useMe()
   const { data: subscription } = useSubscription(Boolean(me?.authenticated))
+  // Kept here: saving re-creates the form below (its key changes), which must not lose the
+  // "Saved." confirmation.
+  const save = useSaveSubscription()
 
   if (isPending) return <p className="muted">Loading…</p>
   if (!me?.authenticated) {
@@ -30,15 +33,24 @@ export function AccountPage() {
         Signed in as {me.email} ({me.role}). <a href="/accounts/password/change/">Change password</a> ·{' '}
         <a href="/accounts/email/">Email addresses</a> · <a href="/accounts/2fa/">Two-factor sign-in</a>
       </p>
-      {subscription ? <Preferences key={subscription.updated_at} subscription={subscription} /> : <p className="muted">Loading…</p>}
+      {subscription ? (
+        <Preferences key={subscription.updated_at} subscription={subscription} save={save} />
+      ) : (
+        <p className="muted">Loading…</p>
+      )}
       <PartnerAccess />
     </section>
   )
 }
 
-function Preferences({ subscription }: { subscription: Subscription }) {
+function Preferences({
+  subscription,
+  save,
+}: {
+  subscription: Subscription
+  save: ReturnType<typeof useSaveSubscription>
+}) {
   const { data: options } = useFilterOptions()
-  const save = useSaveSubscription()
   const [draft, setDraft] = useState(subscription)
   const changed = JSON.stringify(draft) !== JSON.stringify(subscription)
 

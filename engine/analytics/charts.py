@@ -7,7 +7,7 @@ Maps come with GeoDjango in roadmap phase 10.
 from __future__ import annotations
 
 import io
-from datetime import date
+from datetime import date, timedelta
 
 import matplotlib
 
@@ -81,7 +81,9 @@ def epi_curve_png(curve: dict, measure: str = "confirmed", all_diseases: list[st
         bottoms = [b + h for b, h in zip(bottoms, heights, strict=True)]
 
     ax.set_ylabel(MEASURE_LABELS.get(measure, measure), color=MUTED, fontsize=8)
-    ax.xaxis.set_major_locator(mdates.AutoDateLocator(maxticks=10))
+    # Only the reported periods: no extra tick (and overlapping label) past the last bar.
+    ax.set_xlim(periods[0] - timedelta(days=days / 2), periods[-1] + timedelta(days=days * 1.2))
+    ax.xaxis.set_major_locator(mdates.AutoDateLocator(maxticks=8))
     ax.xaxis.set_major_formatter(
         mdates.DateFormatter("%b %Y" if curve["interval"] == "month" else "%d %b"),
     )

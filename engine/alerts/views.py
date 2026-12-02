@@ -120,6 +120,19 @@ class NewsletterDraftSerializer(serializers.ModelSerializer):
         read_only_fields = ("id", "status", "sent_at", "recipients", "created_at",
                             "updated_at")
 
+    def update(self, instance, validated_data):
+        """A title nobody wrote follows the period when the dates change."""
+        from .newsletter import default_title
+
+        if ("title" not in validated_data
+                or validated_data["title"] == instance.title) and instance.title == default_title(
+                    instance.period_start, instance.period_end):
+            validated_data["title"] = default_title(
+                validated_data.get("period_start", instance.period_start),
+                validated_data.get("period_end", instance.period_end),
+            )
+        return super().update(instance, validated_data)
+
     def validate(self, attrs):
         start = attrs.get("period_start", getattr(self.instance, "period_start", None))
         end = attrs.get("period_end", getattr(self.instance, "period_end", None))
