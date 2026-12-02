@@ -17,5 +17,13 @@ ignore = []
 
 [tool.ruff.lint.per-file-ignores]
 "**/migrations/*.py" = ["E501"]
+# Test data (URLs, HTML, JSON) is clearer kept on one line.
+"tests/*.py" = ["E501"]
+# The Gemini prompt is sent exactly as written; rewrapping it would change the prompt.
+"llm/gemini.py" = ["E501"]
 # The dev and prod settings extend base.py with a star import, as Django projects usually do.
 "config/settings/*.py" = ["F403"]
+
+[tool.coverage.run]
+source = ["."]
+omit = ["tests/*", "*/migrations/*", "manage.py", "config/asgi.py", "config/wsgi.py"]

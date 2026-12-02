@@ -6,7 +6,6 @@ import importlib
 import pytest
 from django.test import Client
 
-
 MODULES = [
     "config.settings.dev",
     "config.urls",

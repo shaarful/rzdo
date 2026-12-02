@@ -111,7 +111,7 @@ def test_save_and_add_another_still_goes_to_the_add_page(admin_client):
 
 @pytest.mark.django_db
 def test_edit_changes_interval_and_keywords(admin_client):
-    source = _source(crawl_interval_seconds=3600)
+    source = _source(crawl_interval_seconds=3600, test_crawl_passed_at=timezone.now())
 
     response = _edit(
         admin_client, source, crawl_interval_minutes="15", keywords_text="dengue", is_active="on",
@@ -260,7 +260,7 @@ def test_run_button_on_the_list_starts_a_crawl(admin_client, monkeypatch):
 
 @pytest.mark.django_db
 def test_bulk_actions_start_and_stop_scheduling(admin_client):
-    source = _source()
+    source = _source(test_crawl_passed_at=timezone.now())
     url = reverse(LIST_URL)
 
     admin_client.post(url, {"action": "start_scheduling", "_selected_action": [source.pk]})

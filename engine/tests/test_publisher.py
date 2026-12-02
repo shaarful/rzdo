@@ -12,7 +12,6 @@ from crawler.publisher import publish_matched
 from raw_content.models import RawArticle
 from sources.models import Source
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -29,8 +28,8 @@ _UNSET = object()
 
 
 def _article(source, *, matched_diseases=_UNSET):
-    from crawler.dedup.url_fingerprint import fingerprint
     from crawler.dedup.content_hash import content_hash
+    from crawler.dedup.url_fingerprint import fingerprint
 
     if matched_diseases is _UNSET:
         matched_diseases = ["dengue"]
@@ -159,8 +158,8 @@ def test_publish_matched_encodes_missing_metadata_as_empty_object():
 def test_publish_matched_language_falls_back_to_empty_string():
     source = _source()
     body = "test body text"
-    from crawler.dedup.url_fingerprint import fingerprint
     from crawler.dedup.content_hash import content_hash
+    from crawler.dedup.url_fingerprint import fingerprint
 
     article = RawArticle.objects.create(
         source=source,

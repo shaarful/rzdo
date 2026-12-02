@@ -15,7 +15,6 @@ from crawler.dedup.semantic import compute_embedding, find_duplicate, similarity
 from raw_content.models import RawArticle
 from sources.models import Source
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -41,8 +40,8 @@ def _source():
 
 def _article(source, *, embedding: list[float] | None, url="https://example.com/a"):
     body = "article body text"
-    from crawler.dedup.url_fingerprint import fingerprint
     from crawler.dedup.content_hash import content_hash
+    from crawler.dedup.url_fingerprint import fingerprint
 
     return RawArticle.objects.create(
         source=source,
@@ -192,7 +191,7 @@ def test_find_duplicate_respects_max_candidates(settings):
     settings.CRAWLER_SEMANTIC_MAX_CANDIDATES = 1
     source = _source()
     # Two identical articles; with max_candidates=1 only the latest one is checked
-    older = _article(source, embedding=_vec(1, 0, 0), url="https://example.com/old")
+    _article(source, embedding=_vec(1, 0, 0), url="https://example.com/old")
     newer = _article(source, embedding=_vec(1, 0, 0), url="https://example.com/new")
 
     result = find_duplicate(_vec(1, 0, 0), threshold=0.85)
@@ -213,6 +212,7 @@ def test_pipeline_semantic_dedup_suppresses_when_enabled(settings):
     Layer 3 fires because the mocked model returns the same vector for both.
     """
     from unittest.mock import patch as _patch
+
     from crawler.fetchers.base import FetchResult
     from crawler.pipeline import run_for_source
 
@@ -259,6 +259,7 @@ def test_pipeline_semantic_dedup_suppresses_when_enabled(settings):
 @pytest.mark.django_db
 def test_pipeline_skips_semantic_dedup_when_disabled(settings):
     from unittest.mock import patch as _patch
+
     from crawler.fetchers.base import FetchResult
     from crawler.pipeline import run_for_source
 

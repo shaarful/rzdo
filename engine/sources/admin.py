@@ -39,7 +39,8 @@ class SourceAdmin(admin.ModelAdmin):
     list_filter = ("content_type", "is_active", "is_temporarily_unavailable")
     search_fields = ("name", "url")
     actions = ("start_scheduling", "stop_scheduling")
-    readonly_fields = ("last_crawled_at", "next_crawl_at", "consecutive_failures",
+    readonly_fields = ("test_crawl_passed_at", "last_crawled_at", "next_crawl_at",
+                       "consecutive_failures",
                        "is_temporarily_unavailable", "unavailable_until",
                        "added_by", "created_at", "updated_at")
 
@@ -54,7 +55,8 @@ class SourceAdmin(admin.ModelAdmin):
         return (
             (None, {"fields": ("name", "url", "content_type", "language_hint", "notes")}),
             ("Crawling", {"fields": [*crawling, "is_active"]}),
-            ("Status", {"fields": ("last_crawled_at", "next_crawl_at", "consecutive_failures",
+            ("Status", {"fields": ("test_crawl_passed_at", "last_crawled_at", "next_crawl_at",
+                                   "consecutive_failures",
                                    "is_temporarily_unavailable", "unavailable_until")}),
             ("History", {"classes": ("collapse",),
                          "fields": ("added_by", "created_at", "updated_at")}),
@@ -155,8 +157,20 @@ class SourceAdmin(admin.ModelAdmin):
 
     @admin.action(description="Start scheduled crawls for selected sources", permissions=["change"])
     def start_scheduling(self, request, queryset):
-        count = queryset.update(is_active=True, updated_at=timezone.now())
+        untested = list(
+            queryset.filter(is_active=False, test_crawl_passed_at=None).values_list("name", flat=True)
+        )
+        count = queryset.exclude(is_active=False, test_crawl_passed_at=None).update(
+            is_active=True, updated_at=timezone.now(),
+        )
         self.message_user(request, f"{count} sources will now crawl on schedule.", messages.SUCCESS)
+        if untested:
+            self.message_user(
+                request,
+                "Not scheduled, because they have not passed a test crawl yet (FR-04): "
+                + ", ".join(untested) + ". Press Run now on each first.",
+                messages.WARNING,
+            )
 
     @admin.action(description="Stop scheduled crawls for selected sources", permissions=["change"])
     def stop_scheduling(self, request, queryset):

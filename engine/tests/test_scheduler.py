@@ -10,7 +10,6 @@ from django.utils import timezone
 from crawler.scheduler import record_failure, schedule_due_sources
 from sources.models import Source
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------

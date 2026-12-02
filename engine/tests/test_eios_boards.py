@@ -49,7 +49,7 @@ def test_add_board_by_id(admin_client):
 
 
 @pytest.mark.django_db
-def test_add_board_by_url_with_name_and_activation(admin_client):
+def test_add_board_by_url_with_name_starts_unscheduled_until_tested(admin_client):
     other_api = "https://eios.other.org/api"
     _post(admin_client, board=f"{board_url(other_api, '2.0', 'abc-9')}/?x=1#top",
           name="Regional board", interval_minutes=15, is_active="on")
@@ -58,7 +58,7 @@ def test_add_board_by_url_with_name_and_activation(admin_client):
     assert source.url == board_url(other_api, "2.0", "abc-9")
     assert source.name == "Regional board"
     assert source.crawl_interval_seconds == 900
-    assert source.is_active is True
+    assert source.is_active is False  # FR-04: only after a test crawl
 
 
 @pytest.mark.django_db

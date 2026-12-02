@@ -6,7 +6,6 @@ import pytest
 from crawler.filters.keyword import matches_active_diseases
 from disease_keywords.models import DiseaseKeyword
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------

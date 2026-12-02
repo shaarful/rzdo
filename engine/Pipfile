@@ -6,7 +6,6 @@ name = "pypi"
 [packages]
 django = ">=6.1,<7.0"
 djangorestframework = "*"
-django-allauth = "*"
 drf-spectacular = "*"
 django-environ = "*"
 psycopg = {extras = ["binary"], version = "*"}
@@ -25,11 +24,18 @@ google-genai = "*"
 playwright = "*"
 gunicorn = "*"
 whitenoise = "*"
+reportlab = "*"
+matplotlib = "*"
+markdown = "*"
+nh3 = "*"
+pillow = "*"
+django-allauth = {extras = ["mfa"], version = "*"}
 
 [dev-packages]
 pytest = "*"
 pytest-django = "*"
 ruff = "*"
+pytest-cov = "*"
 
 [requires]
 python_version = "3.13"

@@ -1,7 +1,7 @@
 """EIOS fetcher and pipeline tests — network-free via httpx.MockTransport."""
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import MagicMock, patch
 
 import httpx
@@ -15,7 +15,7 @@ from sources.models import Source
 
 TOKEN_URL = "https://login.example.com/token"
 BOARD_URL = board_url("https://eios.example.org/portal/api", "1.0", "42")
-T0 = datetime(2026, 10, 25, 0, 0, tzinfo=timezone.utc)
+T0 = datetime(2026, 10, 25, 0, 0, tzinfo=UTC)
 
 
 def _fetcher(handler, **kwargs) -> EIOSFetcher:

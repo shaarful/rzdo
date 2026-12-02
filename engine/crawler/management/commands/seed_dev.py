@@ -146,7 +146,9 @@ class Command(BaseCommand):
                 try:
                     run_for_source(source_id)
                     count   = RawArticle.objects.filter(source=source).count()
-                    matched = RawArticle.objects.filter(source=source, is_keyword_matched=True).count()
+                    matched = RawArticle.objects.filter(
+                        source=source, is_keyword_matched=True,
+                    ).count()
                     self.stdout.write(self.style.SUCCESS(
                         f"    OK — {count} articles stored, {matched} keyword-matched."
                     ))

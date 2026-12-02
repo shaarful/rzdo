@@ -8,8 +8,9 @@ from django.db import models
 class Source(models.Model):
     """An administrator-configured ingestable URL with per-source crawl settings.
 
-    is_active defaults to False — a test-crawl must succeed before
-    the source can be activated. The scheduler only processes active sources.
+    is_active defaults to False. A crawl of the current URL must succeed before the source
+    can be activated (FR-04): the crawler stamps test_crawl_passed_at, and changing the URL
+    or the type clears it. The scheduler only processes active sources.
 
     Back-off state: after each failure consecutive_failures is incremented.
     After 3 failures is_temporarily_unavailable is set and unavailable_until is
@@ -61,6 +62,12 @@ class Source(models.Model):
                   "Set to True after a successful test-crawl.",
     )
     notes = models.TextField(blank=True)
+    test_crawl_passed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="When a crawl of the current URL and type last finished without error. "
+                  "The source can be put on the schedule only after one has (FR-04).",
+    )
 
     # --- Crawl state ---
     last_crawled_at = models.DateTimeField(null=True, blank=True)
@@ -93,4 +100,22 @@ class Source(models.Model):
 
     def __str__(self) -> str:
         return f"{self.name} ({self.get_content_type_display()})"
+
+    def activation_error(self, *, was_active: bool, target_changed: bool) -> str:
+        """Why this source cannot be saved as active, or "" when it can (FR-04).
+
+        `target_changed` is True when an existing source's URL or type is being changed:
+        the earlier test crawl no longer counts, so it is cleared here.
+        """
+        if target_changed:
+            self.test_crawl_passed_at = None
+            if self.is_active:
+                return ("The URL or type changed, so the earlier test crawl no longer counts. "
+                        "Save with scheduling off, press Run now, and turn scheduling on "
+                        "once the crawl succeeds.")
+            return ""
+        if self.is_active and not was_active and self.test_crawl_passed_at is None:
+            return ("This source has not passed a test crawl yet. Press Run now, and turn "
+                    "scheduling on once the crawl succeeds.")
+        return ""
 

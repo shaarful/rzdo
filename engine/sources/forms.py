@@ -59,7 +59,7 @@ class SourceForm(forms.ModelForm):
         help_texts = {
             "content_type": "To add a WHO-EIOS board, use Add EIOS board on the crawl dashboard.",
             "language_hint": "A code such as en, hi or bn. Leave empty to detect it automatically.",
-            "is_active": "Turn on after a good test run. "
+            "is_active": "Possible only after a test run (Run now) has succeeded. "
                          "Scheduled crawls also need the Celery worker and beat running.",
         }
         widgets = {
@@ -97,6 +97,25 @@ class SourceForm(forms.ModelForm):
             if name in self.fields:
                 self.fields[name].widget.attrs["placeholder"] = placeholder
 
+    def clean(self):
+        cleaned = super().clean()
+        instance = self.instance
+        saved = instance.pk is not None
+        target_changed = saved and any(
+            name in self.changed_data for name in ("url", "content_type")
+        )
+        candidate = Source(
+            is_active=cleaned.get("is_active", instance.is_active if saved else False),
+            test_crawl_passed_at=instance.test_crawl_passed_at,
+        )
+        error = candidate.activation_error(
+            was_active=saved and instance.is_active, target_changed=target_changed,
+        )
+        if error:
+            self.add_error("is_active" if "is_active" in self.fields else None, error)
+        self._clear_test_crawl = target_changed
+        return cleaned
+
     def clean_keywords_text(self) -> list[str]:
         keywords = []
         for line in self.cleaned_data["keywords_text"].splitlines():
@@ -115,4 +134,6 @@ class SourceForm(forms.ModelForm):
             )
         if adding or "keywords_text" in self.changed_data:
             self.instance.keyword_filter_overrides = self.cleaned_data["keywords_text"] or None
+        if getattr(self, "_clear_test_crawl", False):
+            self.instance.test_crawl_passed_at = None
         return super().save(commit=commit)

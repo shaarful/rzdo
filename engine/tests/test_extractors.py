@@ -11,7 +11,6 @@ from crawler.extractors.base import (
     extract_html,
 )
 
-
 HTML_SAMPLE = b"""<!DOCTYPE html>
 <html lang="en">
 <head>

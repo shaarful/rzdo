@@ -44,11 +44,6 @@ class EIOSBoardForm(forms.Form):
         min_value=1,
         initial=lambda: max(1, settings.CRAWLER_DEFAULT_INTERVAL_SECONDS // 60),
     )
-    is_active = forms.BooleanField(
-        label="Schedule automatically",
-        required=False,
-        help_text="Leave off until a test run from the dashboard succeeds.",
-    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -123,7 +118,8 @@ class EIOSBoardForm(forms.Form):
             url=data["board"],
             content_type=Source.ContentType.EIOS,
             crawl_interval_seconds=data["interval_minutes"] * 60,
-            is_active=data["is_active"],
+            # Scheduled only after a test run succeeds (FR-04).
+            is_active=False,
             added_by=user if user is not None and user.is_authenticated else None,
             notes=f"WHO-EIOS board {board_id} via the service-to-service API.",
         )

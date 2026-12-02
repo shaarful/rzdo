@@ -1,0 +1,74 @@
+# Engine tests and lint, console lint and build. Runs on every push to main and every pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: engine
+    services:
+      # Production runs PostgreSQL, and the audit-trail trigger only exists there.
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: rzdo
+          POSTGRES_PASSWORD: rzdo
+          POSTGRES_DB: rzdo
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rzdo" --health-interval 5s --health-timeout 5s
+          --health-retries 20
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DATABASE_URL: postgres://rzdo:rzdo@localhost:5432/rzdo
+      LLM_QUEUE_ENABLED: "False"
+      CRAWLER_BROWSER_ENABLED: "False"
+      PIPENV_VERBOSITY: "-1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: engine/Pipfile.lock
+      - name: Install dependencies
+        # As in the Dockerfile: the CPU build of torch, then the locked packages without pipenv.
+        run: |
+          pip install pipenv==2024.4.1
+          pipenv requirements --dev --hash > /tmp/requirements.txt
+          TORCH_VERSION="$(sed -n 's/^torch==\([^ ;]*\).*/\1/p' /tmp/requirements.txt)"
+          pip install --no-deps --index-url https://download.pytorch.org/whl/cpu "torch==$TORCH_VERSION"
+          sed -i '/^torch==/d' /tmp/requirements.txt
+          pip install --no-deps --require-hashes -r /tmp/requirements.txt
+      - name: Lint
+        run: ruff check .
+      - name: Check for missing migrations
+        run: python manage.py makemigrations --check --dry-run
+      - name: Tests
+        run: pytest --cov --cov-report=term-missing:skip-covered --cov-fail-under=80
+
+  console:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: console
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: console/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build

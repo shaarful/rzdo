@@ -6,15 +6,18 @@ from django.utils import timezone
 
 from crawler.dedup.content_hash import (
     content_hash,
-    find_duplicate as find_dup_by_content,
     normalize,
+)
+from crawler.dedup.content_hash import (
+    find_duplicate as find_dup_by_content,
 )
 from crawler.dedup.url_fingerprint import (
     canonicalize,
-    find_duplicate as find_dup_by_url,
     fingerprint,
 )
-
+from crawler.dedup.url_fingerprint import (
+    find_duplicate as find_dup_by_url,
+)
 
 # --- URL canonicalization (no DB) ---------------------------------------------
 

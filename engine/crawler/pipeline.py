@@ -10,10 +10,12 @@ Stage order:
     4. detect language — record source language; do not drop non-English content.
     5. keyword filter — match against the active disease list.
     6. persist raw    — write RawArticle with provenance.
-    7. publish        — push matched records onto the LLM-handoff queue (end-to-end SLA: ≤ 60 seconds).
+    7. publish        — push matched records onto the LLM-handoff queue
+                        (end-to-end SLA: ≤ 60 seconds).
 """
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import timedelta
@@ -126,6 +128,24 @@ def _unseen(source: Source, candidates: list[_Article]) -> list[_Article]:
 # ---------------------------------------------------------------------------
 
 _NON_HTML_MARKERS = ("pdf", "image/", "video/", "audio/", "zip", "msword", "officedocument")
+
+
+_FEED_RE = re.compile(rb"<(rss|feed|rdf:rdf)[\s>]")
+_HTML_RE = re.compile(rb"<(!doctype html|html)[\s>]")
+
+
+def detected_kind(result) -> str:
+    """"feed", "html" or "" (unknown), from the first bytes of a response (FR-04).
+
+    Lets a test crawl tell the administrator that the chosen source type does not match
+    what the URL serves.
+    """
+    head = (result.body or b"")[:2048].lstrip().lower()
+    if _FEED_RE.search(head):
+        return "feed"
+    if _HTML_RE.search(head):
+        return "html"
+    return ""
 
 
 def _is_html(result) -> bool:
@@ -278,6 +298,11 @@ def _html_candidates(
         if landing.status_code >= 400:
             log.warning("pipeline.fetch_error", source=source.name, status=landing.status_code)
             raise RuntimeError(f"HTTP {landing.status_code} fetching {source.url}")
+        if detected_kind(landing) == "feed":
+            raise RuntimeError(
+                f"{source.url} is an RSS or Atom feed, not a web page. "
+                "Change the source type to RSS / Atom feed and run it again."
+            )
         if source.crawl_depth <= 1:
             yield from _single_page_candidates(source, landing, progress)
         else:
@@ -657,7 +682,9 @@ def _process_article(source: Source, article: _Article, fetched_at) -> str:
         if embedding is not None:
             dup_id = semantic_find(embedding)
             if dup_id is not None:
-                _suppress(source, article, fetched_at, dup_id, RawArticle.SuppressionReason.SEMANTIC)
+                _suppress(
+                    source, article, fetched_at, dup_id, RawArticle.SuppressionReason.SEMANTIC,
+                )
                 return _progress.SUPPRESSED
 
     # Language detection
@@ -755,6 +782,11 @@ def run_for_source(source_id: int, progress: _progress.NullProgress | None = Non
             if result.status_code >= 400:
                 bound.warning("pipeline.fetch_error", status=result.status_code)
                 raise RuntimeError(f"HTTP {result.status_code} fetching {source.url}")
+            if detected_kind(result) == "html":
+                raise RuntimeError(
+                    f"{source.url} is a web page, not an RSS or Atom feed. "
+                    "Change the source type to News / HTML and run it again."
+                )
             extracted = _feed_candidates(source, result)
             candidates = _unseen(source, extracted)
             skipped = len(extracted) - len(candidates)
@@ -796,12 +828,15 @@ def run_for_source(source_id: int, progress: _progress.NullProgress | None = Non
 
     # Mark source successful and schedule next crawl
     source.last_crawled_at = fetched_at
+    # FR-04: a finished crawl is the test that lets the source be put on the schedule.
+    source.test_crawl_passed_at = fetched_at
     source.next_crawl_at = fetched_at + timedelta(seconds=source.crawl_interval_seconds)
     source.consecutive_failures = 0
     source.is_temporarily_unavailable = False
     source.unavailable_until = None
     source.save(update_fields=[
         "last_crawled_at",
+        "test_crawl_passed_at",
         "next_crawl_at",
         "consecutive_failures",
         "is_temporarily_unavailable",

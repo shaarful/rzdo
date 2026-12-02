@@ -73,6 +73,7 @@ def find_duplicate(
     Returns None if no match is found or the candidate pool is empty.
     """
     import numpy as np
+
     from raw_content.models import RawArticle
 
     t = threshold if threshold is not None else settings.CRAWLER_SEMANTIC_DEDUP_THRESHOLD
