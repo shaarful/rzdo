@@ -1,0 +1,96 @@
+# Background processes, all from the engine image.
+#   celery-worker  scheduled crawls, situation reports, digest and newsletter emails
+#   celery-beat    the clock; exactly one replica
+#   llm-worker     Gemini extraction from the Redis stream; add replicas to go faster
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: celery-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: celery-worker}
+  template:
+    metadata:
+      labels: {app: celery-worker}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000}
+      containers:
+        - name: celery-worker
+          image: rzdo-engine
+          command: [celery, -A, config, worker, -l, info]
+          envFrom:
+            - configMapRef: {name: rzdo-config}
+            - secretRef: {name: rzdo}
+          env:
+            - {name: SERVICE_NAME, value: celery-worker}
+          resources:
+            requests: {cpu: 500m, memory: 1Gi}
+            limits: {memory: 3Gi}
+          volumeMounts:
+            - {name: media, mountPath: /app/media}
+            - {name: shm, mountPath: /dev/shm}
+      volumes:
+        - name: media
+          persistentVolumeClaim: {claimName: media}
+        - name: shm
+          emptyDir: {medium: Memory, sizeLimit: 1Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: celery-beat
+spec:
+  replicas: 1
+  strategy: {type: Recreate}  # two clocks would start every job twice
+  selector:
+    matchLabels: {app: celery-beat}
+  template:
+    metadata:
+      labels: {app: celery-beat}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 1000}
+      containers:
+        - name: celery-beat
+          image: rzdo-engine
+          command: [celery, -A, config, beat, -l, info, --schedule, /tmp/celerybeat-schedule,
+                    --pidfile=]
+          envFrom:
+            - configMapRef: {name: rzdo-config}
+            - secretRef: {name: rzdo}
+          env:
+            - {name: SERVICE_NAME, value: celery-beat}
+          resources:
+            requests: {cpu: 50m, memory: 256Mi}
+            limits: {memory: 512Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llm-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: llm-worker}
+  template:
+    metadata:
+      labels: {app: llm-worker}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 1000}
+      containers:
+        - name: llm-worker
+          image: rzdo-engine
+          command: [python, manage.py, run_llm_worker]
+          envFrom:
+            - configMapRef: {name: rzdo-config}
+            - secretRef: {name: rzdo}
+          env:
+            - {name: SERVICE_NAME, value: llm-worker}
+          resources:
+            requests: {cpu: 200m, memory: 512Mi}
+            limits: {memory: 1Gi}
+          volumeMounts:
+            - {name: gcp, mountPath: /secrets, readOnly: true}
+      volumes:
+        - name: gcp
+          secret: {secretName: rzdo-gcp}

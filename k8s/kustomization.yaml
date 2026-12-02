@@ -1,0 +1,27 @@
+# RZDO-EWS on Kubernetes 1.28+ (on-premises). Apply with:
+#   kubectl apply -k k8s/
+# Before that: build and push the images (see README.md here), create the secret from
+# secret.example.yaml, and set the host name in ingress.yaml.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: rzdo
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - storage.yaml
+  - postgres.yaml
+  - redis.yaml
+  - migrate-job.yaml
+  - engine.yaml
+  - workers.yaml
+  - console.yaml
+  - ingress.yaml
+  - backup-cronjob.yaml
+images:
+  # Change to your registry and the tag you pushed.
+  - name: rzdo-engine
+    newName: registry.example.org/rzdo/engine
+    newTag: "1.0.0"
+  - name: rzdo-console
+    newName: registry.example.org/rzdo/console
+    newTag: "1.0.0"

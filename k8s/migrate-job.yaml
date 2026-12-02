@@ -1,0 +1,18 @@
+# Database migrations. Run once per release, before the new engine image starts:
+#   kubectl -n rzdo delete job migrate --ignore-not-found && kubectl apply -k k8s/
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: migrate
+          image: rzdo-engine
+          command: [python, manage.py, migrate, --noinput]
+          envFrom:
+            - configMapRef: {name: rzdo-config}
+            - secretRef: {name: rzdo}

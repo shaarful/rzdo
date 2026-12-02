@@ -1,0 +1,60 @@
+# The Django web process (gunicorn): API, Django admin, sign-in pages, crawl and LLM
+# dashboards. Manual crawls run in a background thread here, hence the shared memory.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: engine
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: engine}
+  template:
+    metadata:
+      labels: {app: engine}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: engine
+          image: rzdo-engine
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef: {name: rzdo-config}
+            - secretRef: {name: rzdo}
+          env:
+            - {name: SERVICE_NAME, value: engine}
+          readinessProbe:
+            httpGet: {path: /health/ready/, port: 8000}
+            periodSeconds: 15
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health/, port: 8000}
+            initialDelaySeconds: 20
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests: {cpu: 500m, memory: 1Gi}
+            limits: {memory: 3Gi}
+          volumeMounts:
+            - {name: media, mountPath: /app/media}
+            - {name: gcp, mountPath: /secrets, readOnly: true}
+            - {name: shm, mountPath: /dev/shm}
+      volumes:
+        - name: media
+          persistentVolumeClaim: {claimName: media}
+        - name: gcp
+          secret: {secretName: rzdo-gcp}
+        - name: shm  # Chromium crashes with the default 64 MB
+          emptyDir: {medium: Memory, sizeLimit: 1Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: engine
+spec:
+  selector: {app: engine}
+  ports:
+    - port: 8000

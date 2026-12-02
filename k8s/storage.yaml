@@ -1,0 +1,22 @@
+# Report PDFs and news images. The engine and the Celery worker both write here, so the
+# claim must be ReadWriteMany (NFS, CephFS, Longhorn RWX...). Set storageClassName to yours.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: media
+spec:
+  accessModes: [ReadWriteMany]
+  resources:
+    requests:
+      storage: 20Gi
+---
+# Database backups written by backup-cronjob.yaml. Copy them off the cluster as well.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backups
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 50Gi

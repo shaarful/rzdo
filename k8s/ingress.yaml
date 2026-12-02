@@ -1,0 +1,29 @@
+# HTTPS entry point (ingress-nginx and cert-manager assumed; adjust for your controller).
+# Django's paths go to the engine; everything else is the console.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: rzdo
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    nginx.ingress.kubernetes.io/proxy-body-size: 10m
+    # The LLM button in the admin waits for Gemini for up to 300 seconds.
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "360"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [rzdo.example.org]
+      secretName: rzdo-tls
+  rules:
+    - host: rzdo.example.org
+      http:
+        paths:
+          - {path: /api, pathType: Prefix, backend: {service: {name: engine, port: {number: 8000}}}}
+          - {path: /admin, pathType: Prefix, backend: {service: {name: engine, port: {number: 8000}}}}
+          - {path: /accounts, pathType: Prefix, backend: {service: {name: engine, port: {number: 8000}}}}
+          - {path: /crawl, pathType: Prefix, backend: {service: {name: engine, port: {number: 8000}}}}
+          - {path: /llm, pathType: Prefix, backend: {service: {name: engine, port: {number: 8000}}}}
+          - {path: /health, pathType: Prefix, backend: {service: {name: engine, port: {number: 8000}}}}
+          - {path: /static, pathType: Prefix, backend: {service: {name: engine, port: {number: 8000}}}}
+          - {path: /media, pathType: Prefix, backend: {service: {name: engine, port: {number: 8000}}}}
+          - {path: /, pathType: Prefix, backend: {service: {name: console, port: {number: 80}}}}

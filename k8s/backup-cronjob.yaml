@@ -1,0 +1,34 @@
+# Nightly database backup to the "backups" volume, keeping 14 days. Copy them off the
+# cluster too. Restore: see docs/guides/system-administrator-guide.md.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: db-backup
+spec:
+  schedule: "15 2 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: backup
+              image: postgis/postgis:18-3.6
+              envFrom:
+                - secretRef: {name: rzdo}
+              command:
+                - sh
+                - -c
+                - |
+                  set -e
+                  stamp=$(date -u +%Y%m%dT%H%M%SZ)
+                  PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -h postgres -U "$POSTGRES_USER" \
+                    -d "$POSTGRES_DB" -Fc > "/backups/rzdo-db-$stamp.dump"
+                  find /backups -name "rzdo-db-*" -mtime +14 -delete
+                  ls -l /backups | tail -3
+              volumeMounts:
+                - {name: backups, mountPath: /backups}
+          volumes:
+            - name: backups
+              persistentVolumeClaim: {claimName: backups}

@@ -1,0 +1,29 @@
+# Settings that are not secret. Secrets (keys, passwords, DATABASE_URL) are in the "rzdo"
+# Secret: see secret.example.yaml.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rzdo-config
+data:
+  DJANGO_SETTINGS_MODULE: config.settings.prod
+  DJANGO_ALLOWED_HOSTS: "rzdo.example.org,localhost"
+  DJANGO_CSRF_TRUSTED_ORIGINS: "https://rzdo.example.org"
+  DJANGO_BEHIND_HTTPS_PROXY: "True"
+  PUBLIC_BASE_URL: "https://rzdo.example.org"
+  CONSOLE_URL: "/"
+  # The ingress controller is the one proxy in front of Django.
+  TRUSTED_PROXY_COUNT: "1"
+  ADMIN_REQUIRE_MFA: "True"
+  # The FAO network and VPN ranges, comma-separated. Empty: no restriction.
+  ADMIN_ALLOWED_NETWORKS: ""
+  REDIS_URL: redis://redis:6379/0
+  CELERY_BROKER_URL: redis://redis:6379/1
+  CELERY_RESULT_BACKEND: redis://redis:6379/2
+  LLM_QUEUE_ENABLED: "True"
+  LLM_MODEL: gemini-3.5-flash-lite
+  LLM_GCP_LOCATION: global
+  RZDO_GCP_CREDENTIALS: /secrets/gcp-key.json
+  LOG_FORMAT: json
+  LOG_LEVEL: INFO
+  MEDIA_ROOT: /app/media
+  CRAWLER_BROWSER_ENABLED: "True"
