@@ -11,7 +11,7 @@ export type EventFields = Schemas['EventDetailFields']
 export type EventEdit = Schemas['PatchedEventEdit']
 export type Duplicate = Schemas['Duplicate']
 export type AuditEntry = Schemas['AuditEntry']
-export type ModerationSummary = Schemas['Summary']
+export type ModerationSummary = Schemas['ModerationSummary']
 export type EventStatus = Schemas['EventStatusEnum']
 export type EditableField = Schemas['TakeFieldsEnum']
 

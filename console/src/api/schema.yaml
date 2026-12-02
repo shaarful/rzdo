@@ -3,6 +3,384 @@ info:
   title: RZDO-EWS API
   version: 1.0.0
 paths:
+  /api/v1/analytics/epicurve/:
+    get:
+      operationId: analytics_epicurve_retrieve
+      parameters:
+      - in: query
+        name: country
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: disease
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: district
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: division
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: host
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: interval
+        schema:
+          type: string
+          enum:
+          - day
+          - month
+          - week
+      - in: query
+        name: location_type
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: source_type
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      tags:
+      - analytics
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EpiCurve'
+          description: ''
+  /api/v1/analytics/events/:
+    get:
+      operationId: analytics_events_list
+      description: Approved events, newest first, for the dashboard's event list.
+      parameters:
+      - in: query
+        name: country
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: disease
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: district
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: division
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: host
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: location_type
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: ordering
+        schema:
+          type: string
+          enum:
+          - cases
+          - date
+          - deaths
+          - updated
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: source_type
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      tags:
+      - analytics
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPublicEventList'
+          description: ''
+  /api/v1/analytics/events/{id}/:
+    get:
+      operationId: analytics_events_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - analytics
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicEvent'
+          description: ''
+  /api/v1/analytics/map/:
+    get:
+      operationId: analytics_map_list
+      parameters:
+      - in: query
+        name: country
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: disease
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: district
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: division
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: host
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: location_type
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: source_type
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      tags:
+      - analytics
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MapPoint'
+          description: ''
+  /api/v1/analytics/options/:
+    get:
+      operationId: analytics_options_retrieve
+      tags:
+      - analytics
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilterOptions'
+          description: ''
+  /api/v1/analytics/summary/:
+    get:
+      operationId: analytics_summary_retrieve
+      parameters:
+      - in: query
+        name: country
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: disease
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: district
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: division
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: host
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: location_type
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: source_type
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      tags:
+      - analytics
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardSummary'
+          description: ''
   /api/v1/me/:
     get:
       operationId: me_retrieve
@@ -491,7 +869,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Summary'
+                $ref: '#/components/schemas/ModerationSummary'
           description: ''
   /api/v1/sources/:
     get:
@@ -781,6 +1159,36 @@ components:
         * `html` - News / HTML bulletin
         * `rss` - RSS / Atom feed
         * `eios` - WHO-EIOS authenticated feed
+    DashboardSummary:
+      type: object
+      properties:
+        totals:
+          $ref: '#/components/schemas/Totals'
+        by_disease:
+          type: array
+          items:
+            $ref: '#/components/schemas/Group'
+        by_country:
+          type: array
+          items:
+            $ref: '#/components/schemas/Group'
+        by_district:
+          type: array
+          items:
+            $ref: '#/components/schemas/Group'
+        by_host:
+          type: array
+          items:
+            $ref: '#/components/schemas/Group'
+        undated:
+          type: integer
+      required:
+      - by_country
+      - by_disease
+      - by_district
+      - by_host
+      - totals
+      - undated
     Dismiss:
       type: object
       properties:
@@ -834,6 +1242,52 @@ components:
         * `merged` - Merged
         * `dismissed` - Not a duplicate
         * `closed` - Closed (one event was merged elsewhere)
+    EpiCurve:
+      type: object
+      properties:
+        interval:
+          $ref: '#/components/schemas/IntervalEnum'
+        periods:
+          type: array
+          items:
+            type: string
+            format: date
+        diseases:
+          type: array
+          items:
+            type: string
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/EpiPoint'
+      required:
+      - diseases
+      - interval
+      - periods
+      - points
+    EpiPoint:
+      type: object
+      properties:
+        period:
+          type: string
+          format: date
+        disease:
+          type: string
+        events:
+          type: integer
+        confirmed:
+          type: integer
+        suspected:
+          type: integer
+        deaths:
+          type: integer
+      required:
+      - confirmed
+      - deaths
+      - disease
+      - events
+      - period
+      - suspected
     EventDetail:
       type: object
       properties:
@@ -1312,6 +1766,83 @@ components:
         * `escalated` - Escalated
         * `merged` - Merged into another event
         * `withdrawn` - Withdrawn (no longer in the article)
+    FilterOptions:
+      type: object
+      properties:
+        diseases:
+          type: array
+          items:
+            type: string
+        hosts:
+          type: array
+          items:
+            type: string
+        countries:
+          type: array
+          items:
+            type: string
+        districts:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+        location_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/Option'
+        source_types:
+          type: array
+          items:
+            type: string
+        first_date:
+          type: string
+          format: date
+          nullable: true
+        last_date:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - countries
+      - diseases
+      - districts
+      - first_date
+      - hosts
+      - last_date
+      - location_types
+      - source_types
+    Group:
+      type: object
+      properties:
+        disease:
+          type: string
+        country:
+          type: string
+        district:
+          type: string
+        host:
+          type: string
+        events:
+          type: integer
+        confirmed:
+          type: integer
+        deaths:
+          type: integer
+      required:
+      - confirmed
+      - deaths
+      - events
+    IntervalEnum:
+      enum:
+      - day
+      - week
+      - month
+      type: string
+      description: |-
+        * `day` - day
+        * `week` - week
+        * `month` - month
     LocationTypeEnum:
       enum:
       - community
@@ -1326,6 +1857,46 @@ components:
         * `market` - Market
         * `slaughterhouse` - Slaughterhouse
         * `wildlife_habitat` - Wildlife habitat
+    MapPoint:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        disease:
+          type: string
+        country:
+          type: string
+        district:
+          type: string
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        reference_date:
+          type: string
+          format: date
+          nullable: true
+        confirmed_case_count:
+          type: integer
+          nullable: true
+        fatality_count:
+          type: integer
+          nullable: true
+      required:
+      - confirmed_case_count
+      - country
+      - disease
+      - district
+      - fatality_count
+      - id
+      - latitude
+      - longitude
+      - reference_date
+      - title
     Me:
       type: object
       properties:
@@ -1368,9 +1939,35 @@ components:
       required:
       - into
       - version
+    ModerationSummary:
+      type: object
+      properties:
+        pending:
+          type: integer
+        escalated:
+          type: integer
+        flagged:
+          type: integer
+        duplicates:
+          type: integer
+      required:
+      - duplicates
+      - escalated
+      - flagged
+      - pending
     NullEnum:
       enum:
       - null
+    Option:
+      type: object
+      properties:
+        value:
+          type: string
+        label:
+          type: string
+      required:
+      - label
+      - value
     PaginatedEventListList:
       type: object
       required:
@@ -1394,6 +1991,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/EventList'
+    PaginatedPublicEventList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicEvent'
     PaginatedSourceList:
       type: object
       required:
@@ -1580,6 +2200,148 @@ components:
           type: integer
           readOnly: true
           nullable: true
+    PublicEvent:
+      type: object
+      description: 'An approved event as the public sees it: the moderated FR-09 record.'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        disease:
+          type: string
+          readOnly: true
+          description: Canonical name from the disease keyword list; empty when the
+            extracted name matched none (flagged unknown_disease).
+        host:
+          type: string
+          readOnly: true
+        affected_population_size:
+          type: integer
+          readOnly: true
+          nullable: true
+        country:
+          type: string
+          readOnly: true
+        division:
+          type: string
+          readOnly: true
+        district:
+          type: string
+          readOnly: true
+        village:
+          type: string
+          readOnly: true
+        place:
+          type: string
+          readOnly: true
+        latitude:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+        location_type:
+          allOf:
+          - $ref: '#/components/schemas/LocationTypeEnum'
+          readOnly: true
+        event_date:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        publication_date:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        reference_date:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          description: The event date, else the publication date. Used by the epi
+            curve, the filters and duplicate detection.
+        confirmed_case_count:
+          type: integer
+          readOnly: true
+          nullable: true
+        suspected_case_count:
+          type: integer
+          readOnly: true
+          nullable: true
+        fatality_count:
+          type: integer
+          readOnly: true
+          nullable: true
+        response_action:
+          type: string
+          readOnly: true
+        responding_authority:
+          type: string
+          readOnly: true
+        summary:
+          type: string
+          readOnly: true
+          description: About 100 words, in English (FR-10).
+        source_url:
+          type: string
+          nullable: true
+          readOnly: true
+        source_name:
+          type: string
+          nullable: true
+          readOnly: true
+        source_type:
+          type: string
+          nullable: true
+          readOnly: true
+        source_language:
+          type: string
+          nullable: true
+          readOnly: true
+        corroborating_sources_count:
+          type: integer
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - affected_population_size
+      - confirmed_case_count
+      - corroborating_sources_count
+      - country
+      - disease
+      - district
+      - division
+      - event_date
+      - fatality_count
+      - host
+      - id
+      - latitude
+      - location_type
+      - longitude
+      - place
+      - publication_date
+      - reference_date
+      - responding_authority
+      - response_action
+      - source_language
+      - source_name
+      - source_type
+      - source_url
+      - summary
+      - suspected_case_count
+      - title
+      - updated_at
+      - village
     Reject:
       type: object
       properties:
@@ -1695,22 +2457,6 @@ components:
       - unavailable_until
       - updated_at
       - url
-    Summary:
-      type: object
-      properties:
-        pending:
-          type: integer
-        escalated:
-          type: integer
-        flagged:
-          type: integer
-        duplicates:
-          type: integer
-      required:
-      - duplicates
-      - escalated
-      - flagged
-      - pending
     TakeFieldsEnum:
       enum:
       - disease
@@ -1751,6 +2497,25 @@ components:
         * `response_action` - response_action
         * `responding_authority` - responding_authority
         * `summary` - summary
+    Totals:
+      type: object
+      properties:
+        events:
+          type: integer
+        confirmed:
+          type: integer
+        suspected:
+          type: integer
+        deaths:
+          type: integer
+        countries:
+          type: integer
+      required:
+      - confirmed
+      - countries
+      - deaths
+      - events
+      - suspected
   securitySchemes:
     cookieAuth:
       type: apiKey

@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "llm.apps.LlmConfig",
     "events.apps.EventsConfig",
     "moderation.apps.ModerationConfig",
+    "analytics.apps.AnalyticsConfig",
 ]
 
 MIDDLEWARE = [

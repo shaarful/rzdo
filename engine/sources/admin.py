@@ -158,7 +158,8 @@ class SourceAdmin(admin.ModelAdmin):
     @admin.action(description="Start scheduled crawls for selected sources", permissions=["change"])
     def start_scheduling(self, request, queryset):
         untested = list(
-            queryset.filter(is_active=False, test_crawl_passed_at=None).values_list("name", flat=True)
+            queryset.filter(is_active=False, test_crawl_passed_at=None)
+            .values_list("name", flat=True)
         )
         count = queryset.exclude(is_active=False, test_crawl_passed_at=None).update(
             is_active=True, updated_at=timezone.now(),

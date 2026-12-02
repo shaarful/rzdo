@@ -31,8 +31,8 @@ from .serializers import (
     EventEditSerializer,
     EventListSerializer,
     MergeSerializer,
+    ModerationSummarySerializer,
     RejectSerializer,
-    SummarySerializer,
 )
 
 Status = Event.Status
@@ -250,7 +250,7 @@ def dismiss_duplicate(request: Request, pk: int) -> Response:
     return Response(status=204)
 
 
-@extend_schema(responses=SummarySerializer)
+@extend_schema(responses=ModerationSummarySerializer)
 @api_view(["GET"])
 @permission_classes([IsModerator])
 def summary(request: Request) -> Response:

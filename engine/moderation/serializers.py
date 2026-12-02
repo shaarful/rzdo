@@ -206,7 +206,7 @@ class AuditEntrySerializer(serializers.ModelSerializer):
     changes = serializers.DictField(read_only=True)
 
 
-class SummarySerializer(serializers.Serializer):
+class ModerationSummarySerializer(serializers.Serializer):
     pending = serializers.IntegerField()
     escalated = serializers.IntegerField()
     flagged = serializers.IntegerField()

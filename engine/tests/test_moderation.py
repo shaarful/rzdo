@@ -255,7 +255,7 @@ def test_events_from_one_article_are_never_duplicates():
 
 
 def test_dismissing_a_duplicate_clears_the_flag(moderator):
-    first, second = _event(), _event()
+    first, _ = _event(), _event()
     candidate = DuplicateCandidate.objects.get()
 
     response = _post(moderator, f"/duplicates/{candidate.pk}/dismiss/", note="Two outbreaks")

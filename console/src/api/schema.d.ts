@@ -4,6 +4,103 @@
  */
 
 export interface paths {
+    "/api/v1/analytics/epicurve/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["analytics_epicurve_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/events/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Approved events, newest first, for the dashboard's event list. */
+        get: operations["analytics_events_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/events/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["analytics_events_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/map/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["analytics_map_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["analytics_options_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["analytics_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/": {
         parameters: {
             query?: never;
@@ -316,6 +413,14 @@ export interface components {
          * @enum {string}
          */
         ContentTypeEnum: "html" | "rss" | "eios";
+        DashboardSummary: {
+            totals: components["schemas"]["Totals"];
+            by_disease: components["schemas"]["Group"][];
+            by_country: components["schemas"]["Group"][];
+            by_district: components["schemas"]["Group"][];
+            by_host: components["schemas"]["Group"][];
+            undated: number;
+        };
         Dismiss: {
             /** @default  */
             note: string;
@@ -341,6 +446,21 @@ export interface components {
          * @enum {string}
          */
         DuplicateStatusEnum: "open" | "merged" | "dismissed" | "closed";
+        EpiCurve: {
+            interval: components["schemas"]["IntervalEnum"];
+            periods: string[];
+            diseases: string[];
+            points: components["schemas"]["EpiPoint"][];
+        };
+        EpiPoint: {
+            /** Format: date */
+            period: string;
+            disease: string;
+            events: number;
+            confirmed: number;
+            suspected: number;
+            deaths: number;
+        };
         EventDetail: {
             readonly id: number;
             readonly title: string;
@@ -488,6 +608,36 @@ export interface components {
          * @enum {string}
          */
         EventStatusEnum: "pending" | "approved" | "rejected" | "escalated" | "merged" | "withdrawn";
+        FilterOptions: {
+            diseases: string[];
+            hosts: string[];
+            countries: string[];
+            districts: {
+                [key: string]: string[];
+            };
+            location_types: components["schemas"]["Option"][];
+            source_types: string[];
+            /** Format: date */
+            first_date: string | null;
+            /** Format: date */
+            last_date: string | null;
+        };
+        Group: {
+            disease?: string;
+            country?: string;
+            district?: string;
+            host?: string;
+            events: number;
+            confirmed: number;
+            deaths: number;
+        };
+        /**
+         * @description * `day` - day
+         *     * `week` - week
+         *     * `month` - month
+         * @enum {string}
+         */
+        IntervalEnum: "day" | "week" | "month";
         /**
          * @description * `community` - Community
          *     * `farm` - Farm
@@ -497,6 +647,21 @@ export interface components {
          * @enum {string}
          */
         LocationTypeEnum: "community" | "farm" | "market" | "slaughterhouse" | "wildlife_habitat";
+        MapPoint: {
+            id: number;
+            title: string;
+            disease: string;
+            country: string;
+            district: string;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            /** Format: date */
+            reference_date: string | null;
+            confirmed_case_count: number | null;
+            fatality_count: number | null;
+        };
         Me: {
             authenticated: boolean;
             /** Format: email */
@@ -513,8 +678,18 @@ export interface components {
             /** @default  */
             note: string;
         };
+        ModerationSummary: {
+            pending: number;
+            escalated: number;
+            flagged: number;
+            duplicates: number;
+        };
         /** @enum {unknown} */
         NullEnum: null;
+        Option: {
+            value: string;
+            label: string;
+        };
         PaginatedEventListList: {
             /** @example 123 */
             count: number;
@@ -529,6 +704,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["EventList"][];
+        };
+        PaginatedPublicEventList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PublicEvent"][];
         };
         PaginatedSourceList: {
             /** @example 123 */
@@ -618,6 +808,48 @@ export interface components {
             readonly updated_at?: string;
             readonly added_by?: number | null;
         };
+        /** @description An approved event as the public sees it: the moderated FR-09 record. */
+        PublicEvent: {
+            readonly id: number;
+            readonly title: string;
+            /** @description Canonical name from the disease keyword list; empty when the extracted name matched none (flagged unknown_disease). */
+            readonly disease: string;
+            readonly host: string;
+            readonly affected_population_size: number | null;
+            readonly country: string;
+            readonly division: string;
+            readonly district: string;
+            readonly village: string;
+            readonly place: string;
+            /** Format: double */
+            readonly latitude: number | null;
+            /** Format: double */
+            readonly longitude: number | null;
+            readonly location_type: components["schemas"]["LocationTypeEnum"];
+            /** Format: date */
+            readonly event_date: string | null;
+            /** Format: date */
+            readonly publication_date: string | null;
+            /**
+             * Format: date
+             * @description The event date, else the publication date. Used by the epi curve, the filters and duplicate detection.
+             */
+            readonly reference_date: string | null;
+            readonly confirmed_case_count: number | null;
+            readonly suspected_case_count: number | null;
+            readonly fatality_count: number | null;
+            readonly response_action: string;
+            readonly responding_authority: string;
+            /** @description About 100 words, in English (FR-10). */
+            readonly summary: string;
+            readonly source_url: string | null;
+            readonly source_name: string | null;
+            readonly source_type: string | null;
+            readonly source_language: string | null;
+            readonly corroborating_sources_count: number;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
         Reject: {
             version: number;
             reason: string;
@@ -668,12 +900,6 @@ export interface components {
             readonly updated_at: string;
             readonly added_by: number | null;
         };
-        Summary: {
-            pending: number;
-            escalated: number;
-            flagged: number;
-            duplicates: number;
-        };
         /**
          * @description * `disease` - disease
          *     * `host` - host
@@ -696,6 +922,13 @@ export interface components {
          * @enum {string}
          */
         TakeFieldsEnum: "disease" | "host" | "affected_population_size" | "country" | "division" | "district" | "village" | "latitude" | "longitude" | "location_type" | "event_date" | "publication_date" | "confirmed_case_count" | "suspected_case_count" | "fatality_count" | "response_action" | "responding_authority" | "summary";
+        Totals: {
+            events: number;
+            confirmed: number;
+            suspected: number;
+            deaths: number;
+            countries: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -705,6 +938,170 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    analytics_epicurve_retrieve: {
+        parameters: {
+            query?: {
+                country?: string[];
+                date_from?: string;
+                date_to?: string;
+                disease?: string[];
+                district?: string[];
+                division?: string[];
+                host?: string[];
+                interval?: "day" | "month" | "week";
+                location_type?: string[];
+                q?: string;
+                source_type?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EpiCurve"];
+                };
+            };
+        };
+    };
+    analytics_events_list: {
+        parameters: {
+            query?: {
+                country?: string[];
+                date_from?: string;
+                date_to?: string;
+                disease?: string[];
+                district?: string[];
+                division?: string[];
+                host?: string[];
+                location_type?: string[];
+                ordering?: "cases" | "date" | "deaths" | "updated";
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                q?: string;
+                source_type?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPublicEventList"];
+                };
+            };
+        };
+    };
+    analytics_events_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicEvent"];
+                };
+            };
+        };
+    };
+    analytics_map_list: {
+        parameters: {
+            query?: {
+                country?: string[];
+                date_from?: string;
+                date_to?: string;
+                disease?: string[];
+                district?: string[];
+                division?: string[];
+                host?: string[];
+                location_type?: string[];
+                q?: string;
+                source_type?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapPoint"][];
+                };
+            };
+        };
+    };
+    analytics_options_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FilterOptions"];
+                };
+            };
+        };
+    };
+    analytics_summary_retrieve: {
+        parameters: {
+            query?: {
+                country?: string[];
+                date_from?: string;
+                date_to?: string;
+                disease?: string[];
+                district?: string[];
+                division?: string[];
+                host?: string[];
+                location_type?: string[];
+                q?: string;
+                source_type?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardSummary"];
+                };
+            };
+        };
+    };
     me_retrieve: {
         parameters: {
             query?: never;
@@ -1062,7 +1459,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Summary"];
+                    "application/json": components["schemas"]["ModerationSummary"];
                 };
             };
         };
