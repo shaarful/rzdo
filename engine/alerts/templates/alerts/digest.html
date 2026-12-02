@@ -1,0 +1,27 @@
+{% extends "alerts/email_base.html" %}
+{% block title %}RZDO-EWS Daily Digest{% endblock %}
+{% block heading %}Daily Digest, {{ day|date:"j F Y" }}{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">{{ count }} newly approved zoonotic disease event{{ count|pluralize }}.</p>
+{% for item in events %}
+<div style="padding:12px 0;border-top:1px solid #eaeef2;">
+  <div style="font-size:16px;font-weight:600;">{{ item.event.title }}</div>
+  <div style="font-size:13px;color:#44505c;margin:2px 0 8px;">
+    Cases: {{ item.event.confirmed_case_count|default_if_none:"not stated" }} confirmed{% if item.event.suspected_case_count %}, {{ item.event.suspected_case_count }} suspected{% endif %}
+    · Deaths: {{ item.event.fatality_count|default_if_none:"not stated" }}{% if item.event.host %} · Host: {{ item.event.host }}{% endif %}
+  </div>
+  <div>{{ item.summary }}</div>
+  <div style="font-size:13px;margin-top:6px;">
+    {% for source in item.sources %}<a href="{{ source.url }}" style="color:#0b3d5c;">{{ source.name }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}
+  </div>
+</div>
+{% empty %}
+<p>No new events matched your preferences since the last digest.</p>
+{% endfor %}
+<p style="margin:16px 0 0;"><a href="{{ dashboard_url }}" style="display:inline-block;background:#0b3d5c;color:#ffffff;padding:8px 14px;border-radius:4px;text-decoration:none;">Open the dashboard</a></p>
+{% endblock %}
+{% block footer %}
+You receive this because you subscribed to the RZDO-EWS Daily Digest.
+<a href="{{ preferences_url }}" style="color:#6b7785;">Change your preferences</a> ·
+<a href="{{ unsubscribe_url }}" style="color:#6b7785;">Unsubscribe</a>
+{% endblock %}

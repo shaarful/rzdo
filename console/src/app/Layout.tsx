@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet } from 'react-router'
 
 import { hasRole, signInUrl, signOutUrl, useMe } from '../features/auth/useMe.ts'
 import { useModerationSummary } from '../features/moderation/api.ts'
@@ -13,13 +13,17 @@ export function Layout() {
   return (
     <div className="shell">
       <header className="topbar">
-        <span className="brand">RZDO-EWS</span>
+        <Link to="/" className="brand">
+          RZDO-EWS
+        </Link>
         <nav>
           <NavLink to="/" end>
             Dashboard
           </NavLink>
+          <NavLink to="/reports">Reports</NavLink>
+          <NavLink to="/newsletters">Newsletters</NavLink>
           {isModerator && (
-            <NavLink to="/moderation">
+            <NavLink to="/moderation" end>
               Moderation
               {waiting > 0 && (
                 <span className="badge" title={`${waiting} events waiting for review`}>
@@ -28,16 +32,20 @@ export function Layout() {
               )}
             </NavLink>
           )}
+          {isModerator && <NavLink to="/moderation/newsletters">Write newsletter</NavLink>}
           {hasRole(me, 'Admin') && <a href="/admin/">Admin</a>}
         </nav>
         <div className="account">
           {me?.authenticated ? (
             <>
-              <span>{me.name}</span>
+              <NavLink to="/account">{me.name}</NavLink>
               <a href={signOutUrl()}>Sign out</a>
             </>
           ) : (
-            <a href={signInUrl()}>Sign in</a>
+            <>
+              <NavLink to="/account">Email alerts</NavLink>
+              <a href={signInUrl()}>Sign in</a>
+            </>
           )}
         </div>
       </header>

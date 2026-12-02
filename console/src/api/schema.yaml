@@ -3,6 +3,315 @@ info:
   title: RZDO-EWS API
   version: 1.0.0
 paths:
+  /api/v1/alerts/newsletters/:
+    get:
+      operationId: alerts_newsletters_list
+      description: Sent newsletters, for everyone (the "view online" link in each
+        email).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - alerts
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNewsletterListList'
+          description: ''
+  /api/v1/alerts/newsletters/{id}/:
+    get:
+      operationId: alerts_newsletters_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - alerts
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Newsletter'
+          description: ''
+  /api/v1/alerts/newsletters/manage/:
+    get:
+      operationId: alerts_newsletters_manage_list
+      description: Drafts and sent newsletters. Moderators write the introduction
+        and send.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - alerts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNewsletterDraftList'
+          description: ''
+    post:
+      operationId: alerts_newsletters_manage_create
+      description: Drafts and sent newsletters. Moderators write the introduction
+        and send.
+      tags:
+      - alerts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewsletterDraft'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NewsletterDraft'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NewsletterDraft'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewsletterDraft'
+          description: ''
+  /api/v1/alerts/newsletters/manage/{id}/:
+    get:
+      operationId: alerts_newsletters_manage_retrieve
+      description: Drafts and sent newsletters. Moderators write the introduction
+        and send.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this newsletter.
+        required: true
+      tags:
+      - alerts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewsletterDraft'
+          description: ''
+    patch:
+      operationId: alerts_newsletters_manage_partial_update
+      description: Drafts and sent newsletters. Moderators write the introduction
+        and send.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this newsletter.
+        required: true
+      tags:
+      - alerts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedNewsletterDraft'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedNewsletterDraft'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedNewsletterDraft'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewsletterDraft'
+          description: ''
+    delete:
+      operationId: alerts_newsletters_manage_destroy
+      description: Drafts and sent newsletters. Moderators write the introduction
+        and send.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this newsletter.
+        required: true
+      tags:
+      - alerts
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/alerts/newsletters/manage/{id}/preview/:
+    get:
+      operationId: alerts_newsletters_manage_preview_retrieve
+      description: Drafts and sent newsletters. Moderators write the introduction
+        and send.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this newsletter.
+        required: true
+      tags:
+      - alerts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewsletterPreview'
+          description: ''
+  /api/v1/alerts/newsletters/manage/{id}/send/:
+    post:
+      operationId: alerts_newsletters_manage_send_create
+      description: Drafts and sent newsletters. Moderators write the introduction
+        and send.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this newsletter.
+        required: true
+      tags:
+      - alerts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewsletterDraft'
+          description: ''
+  /api/v1/alerts/subscription/:
+    get:
+      operationId: alerts_subscription_retrieve
+      description: The signed-in user's own alert preferences.
+      tags:
+      - alerts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+          description: ''
+    put:
+      operationId: alerts_subscription_update
+      description: The signed-in user's own alert preferences.
+      tags:
+      - alerts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Subscription'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Subscription'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Subscription'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+          description: ''
+    patch:
+      operationId: alerts_subscription_partial_update
+      description: The signed-in user's own alert preferences.
+      tags:
+      - alerts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSubscription'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSubscription'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSubscription'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+          description: ''
+  /api/v1/alerts/unsubscribe/:
+    post:
+      operationId: alerts_unsubscribe_create
+      description: One-click unsubscribe from an email link; the token identifies
+        the subscription.
+      tags:
+      - alerts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Unsubscribe'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Unsubscribe'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Unsubscribe'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unsubscribed'
+          description: ''
   /api/v1/analytics/epicurve/:
     get:
       operationId: analytics_epicurve_retrieve
@@ -870,6 +1179,57 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ModerationSummary'
+          description: ''
+  /api/v1/reports/:
+    get:
+      operationId: reports_list
+      description: 'GET: ready reports, newest first (public). POST: generate one
+        now (moderators).'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - reports
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReportList'
+          description: ''
+    post:
+      operationId: reports_create
+      description: 'GET: ready reports, newest first (public). POST: generate one
+        now (moderators).'
+      tags:
+      - reports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Report'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Report'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Report'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
           description: ''
   /api/v1/sources/:
     get:
@@ -1843,6 +2203,16 @@ components:
         * `day` - day
         * `week` - week
         * `month` - month
+    ListEnum:
+      enum:
+      - digest
+      - newsletter
+      - all
+      type: string
+      description: |-
+        * `digest` - digest
+        * `newsletter` - newsletter
+        * `all` - all
     LocationTypeEnum:
       enum:
       - community
@@ -1955,6 +2325,144 @@ components:
       - escalated
       - flagged
       - pending
+    Newsletter:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        period_start:
+          type: string
+          format: date
+          readOnly: true
+        period_end:
+          type: string
+          format: date
+          readOnly: true
+        diseases:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        sent_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        html:
+          type: string
+          readOnly: true
+      required:
+      - diseases
+      - html
+      - id
+      - period_end
+      - period_start
+      - sent_at
+      - title
+    NewsletterDraft:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 255
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        diseases:
+          type: array
+          items:
+            type: string
+        introduction:
+          type: string
+          description: The moderator's analysis, in Markdown. Shown first.
+        status:
+          allOf:
+          - $ref: '#/components/schemas/NewsletterDraftStatusEnum'
+          readOnly: true
+        sent_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        recipients:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - period_end
+      - period_start
+      - recipients
+      - sent_at
+      - status
+      - updated_at
+    NewsletterDraftStatusEnum:
+      enum:
+      - draft
+      - sent
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `sent` - Sent
+    NewsletterList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        period_start:
+          type: string
+          format: date
+          readOnly: true
+        period_end:
+          type: string
+          format: date
+          readOnly: true
+        diseases:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        sent_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - diseases
+      - id
+      - period_end
+      - period_start
+      - sent_at
+      - title
+    NewsletterPreview:
+      type: object
+      properties:
+        html:
+          type: string
+      required:
+      - html
     NullEnum:
       enum:
       - null
@@ -1991,6 +2499,52 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/EventList'
+    PaginatedNewsletterDraftList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/NewsletterDraft'
+    PaginatedNewsletterListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/NewsletterList'
     PaginatedPublicEventList:
       type: object
       required:
@@ -2014,6 +2568,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PublicEvent'
+    PaginatedReportList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Report'
     PaginatedSourceList:
       type: object
       required:
@@ -2118,6 +2695,48 @@ components:
         note:
           type: string
           default: ''
+    PatchedNewsletterDraft:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 255
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        diseases:
+          type: array
+          items:
+            type: string
+        introduction:
+          type: string
+          description: The moderator's analysis, in Markdown. Shown first.
+        status:
+          allOf:
+          - $ref: '#/components/schemas/NewsletterDraftStatusEnum'
+          readOnly: true
+        sent_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        recipients:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
     PatchedSource:
       type: object
       properties:
@@ -2200,6 +2819,31 @@ components:
           type: integer
           readOnly: true
           nullable: true
+    PatchedSubscription:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          readOnly: true
+        digest_enabled:
+          type: boolean
+          description: Receive the Daily Digest (FR-20).
+        newsletter_enabled:
+          type: boolean
+          description: Receive the periodic newsletter (FR-21).
+        diseases:
+          type: array
+          items:
+            type: string
+        countries:
+          type: array
+          items:
+            type: string
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
     PublicEvent:
       type: object
       description: 'An approved event as the public sees it: the moderated FR-09 record.'
@@ -2352,6 +2996,76 @@ components:
       required:
       - reason
       - version
+    Report:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 255
+        diseases:
+          type: array
+          items:
+            type: string
+        countries:
+          type: array
+          items:
+            type: string
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ReportStatusEnum'
+          readOnly: true
+        size:
+          type: integer
+          readOnly: true
+        error:
+          type: string
+          readOnly: true
+        scheduled:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        generated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        download_url:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - created_at
+      - download_url
+      - error
+      - generated_at
+      - id
+      - period_end
+      - period_start
+      - scheduled
+      - size
+      - status
+    ReportStatusEnum:
+      enum:
+      - generating
+      - ready
+      - failed
+      type: string
+      description: |-
+        * `generating` - Generating
+        * `ready` - Ready
+        * `failed` - Failed
     RoleEnum:
       enum:
       - Admin
@@ -2457,6 +3171,34 @@ components:
       - unavailable_until
       - updated_at
       - url
+    Subscription:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          readOnly: true
+        digest_enabled:
+          type: boolean
+          description: Receive the Daily Digest (FR-20).
+        newsletter_enabled:
+          type: boolean
+          description: Receive the periodic newsletter (FR-21).
+        diseases:
+          type: array
+          items:
+            type: string
+        countries:
+          type: array
+          items:
+            type: string
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - email
+      - updated_at
     TakeFieldsEnum:
       enum:
       - disease
@@ -2516,6 +3258,23 @@ components:
       - deaths
       - events
       - suspected
+    Unsubscribe:
+      type: object
+      properties:
+        token:
+          type: string
+        list:
+          $ref: '#/components/schemas/ListEnum'
+      required:
+      - list
+      - token
+    Unsubscribed:
+      type: object
+      properties:
+        email:
+          type: string
+      required:
+      - email
   securitySchemes:
     cookieAuth:
       type: apiKey

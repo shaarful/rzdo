@@ -1,0 +1,12 @@
+{% extends "alerts/email_base.html" %}
+{% block title %}{{ newsletter.title }}{% endblock %}
+{% block heading %}{{ newsletter.title }}{% endblock %}
+{% block content %}
+{% include "alerts/newsletter_body.html" %}
+<p style="margin:20px 0 0;"><a href="{{ dashboard_url }}" style="display:inline-block;background:#0b3d5c;color:#ffffff;padding:8px 14px;border-radius:4px;text-decoration:none;">Explore on the dashboard</a></p>
+{% endblock %}
+{% block footer %}
+<a href="{{ web_url }}" style="color:#6b7785;">Read this newsletter online</a> ·
+<a href="{{ preferences_url }}" style="color:#6b7785;">Change your preferences</a> ·
+<a href="{{ unsubscribe_url }}" style="color:#6b7785;">Unsubscribe</a>
+{% endblock %}

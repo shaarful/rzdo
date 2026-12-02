@@ -1,0 +1,15 @@
+{% autoescape off %}RZDO-EWS Daily Digest, {{ day|date:"j F Y" }}
+
+{{ count }} newly approved zoonotic disease event{{ count|pluralize }}.
+{% for item in events %}
+{{ forloop.counter }}. {{ item.event.title }}
+   Cases: {{ item.event.confirmed_case_count|default_if_none:"not stated" }} confirmed{% if item.event.suspected_case_count %}, {{ item.event.suspected_case_count }} suspected{% endif %}. Deaths: {{ item.event.fatality_count|default_if_none:"not stated" }}.
+   {{ item.summary }}
+{% for source in item.sources %}   Source: {{ source.name }}: {{ source.url }}
+{% endfor %}{% empty %}
+No new events matched your preferences since the last digest.
+{% endfor %}
+Dashboard: {{ dashboard_url }}
+Change your alert preferences: {{ preferences_url }}
+Unsubscribe from the Daily Digest: {{ unsubscribe_url }}
+{% endautoescape %}

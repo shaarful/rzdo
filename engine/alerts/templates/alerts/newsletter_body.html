@@ -1,0 +1,51 @@
+<div class="newsletter" style="font-size:15px;line-height:1.5;color:#1f2933;">
+<p style="color:#44505c;margin:0 0 12px;">{{ newsletter.period_start|date:"j M" }} to {{ newsletter.period_end|date:"j M Y" }} · {% if newsletter.diseases %}{{ newsletter.diseases|join:", " }}{% else %}All diseases{% endif %}</p>
+{% if introduction %}<div style="margin:0 0 16px;">{{ introduction|safe }}</div>{% endif %}
+
+<h2 style="font-size:17px;color:#0b3d5c;margin:20px 0 8px;">Key figures</h2>
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">
+<tr>
+<td style="padding:6px 8px 6px 0;"><div style="font-size:22px;font-weight:600;">{{ totals.events }}</div><div style="font-size:12px;color:#6b7785;">events</div></td>
+<td style="padding:6px 8px;"><div style="font-size:22px;font-weight:600;">{{ totals.confirmed }}</div><div style="font-size:12px;color:#6b7785;">confirmed cases</div></td>
+<td style="padding:6px 8px;"><div style="font-size:22px;font-weight:600;">{{ totals.suspected }}</div><div style="font-size:12px;color:#6b7785;">suspected cases</div></td>
+<td style="padding:6px 8px;"><div style="font-size:22px;font-weight:600;">{{ totals.deaths }}</div><div style="font-size:12px;color:#6b7785;">deaths</div></td>
+<td style="padding:6px 0 6px 8px;"><div style="font-size:22px;font-weight:600;">{{ totals.countries }}</div><div style="font-size:12px;color:#6b7785;">countries</div></td>
+</tr>
+</table>
+
+{% if trends %}
+<h2 style="font-size:17px;color:#0b3d5c;margin:20px 0 8px;">Compared with the previous {{ period_days }} days</h2>
+<table cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;font-size:13px;">
+<tr style="color:#6b7785;"><th align="left" style="padding:4px 0;border-bottom:1px solid #d0d7de;">Disease</th><th align="right" style="padding:4px;border-bottom:1px solid #d0d7de;">Events</th><th align="right" style="padding:4px;border-bottom:1px solid #d0d7de;">Before</th><th align="right" style="padding:4px;border-bottom:1px solid #d0d7de;">Cases</th><th align="right" style="padding:4px 0;border-bottom:1px solid #d0d7de;">Before</th></tr>
+{% for row in trends %}
+<tr><td style="padding:4px 0;border-bottom:1px solid #eaeef2;">{{ row.disease|default:"Unknown" }}</td><td align="right" style="padding:4px;border-bottom:1px solid #eaeef2;">{{ row.now.events }}</td><td align="right" style="padding:4px;border-bottom:1px solid #eaeef2;color:#6b7785;">{{ row.before.events }}</td><td align="right" style="padding:4px;border-bottom:1px solid #eaeef2;">{{ row.now.confirmed }}</td><td align="right" style="padding:4px 0;border-bottom:1px solid #eaeef2;color:#6b7785;">{{ row.before.confirmed }}</td></tr>
+{% endfor %}
+</table>
+{% endif %}
+
+{% if has_events %}
+<h2 style="font-size:17px;color:#0b3d5c;margin:20px 0 8px;">Epidemic curve</h2>
+<img src="{{ epicurve_url }}" alt="Confirmed cases over time, by disease" width="590" style="max-width:100%;height:auto;display:block;">
+{% if by_country %}
+<h2 style="font-size:17px;color:#0b3d5c;margin:20px 0 8px;">Events by country</h2>
+<img src="{{ countries_url }}" alt="Number of events in each country" width="590" style="max-width:100%;height:auto;display:block;">
+{% endif %}
+
+<h2 style="font-size:17px;color:#0b3d5c;margin:20px 0 8px;">Largest events</h2>
+{% for event in top_events %}
+<p style="margin:0 0 10px;"><strong>{{ event.title }}</strong><br>
+<span style="font-size:13px;color:#44505c;">{{ event.confirmed_case_count|default_if_none:"—" }} confirmed cases · {{ event.fatality_count|default_if_none:"—" }} deaths</span><br>
+{{ event.summary|truncatewords:60 }}</p>
+{% endfor %}
+{% else %}
+<p>No approved events in this period.</p>
+{% endif %}
+
+{% if profiles %}
+<h2 style="font-size:17px;color:#0b3d5c;margin:20px 0 8px;">Background</h2>
+{% for profile in profiles %}
+<p style="margin:0 0 4px;"><strong>{{ profile.disease_name }}</strong></p>
+<p style="margin:0 0 12px;">{{ profile.background|linebreaksbr }}</p>
+{% endfor %}
+{% endif %}
+</div>

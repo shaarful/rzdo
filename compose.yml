@@ -25,6 +25,8 @@ x-app: &app
     CELERY_RESULT_BACKEND: redis://redis:6379/2
   volumes:
     - ./secrets:/secrets:ro
+    # Situation report PDFs and news images, shared by the engine and the Celery worker.
+    - media-data:/app/media
 
 services:
   rzdodb:
@@ -130,3 +132,4 @@ services:
 volumes:
   postgres-data:
   redis-data:
+  media-data:

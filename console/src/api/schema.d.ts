@@ -4,6 +4,146 @@
  */
 
 export interface paths {
+    "/api/v1/alerts/newsletters/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Sent newsletters, for everyone (the "view online" link in each email). */
+        get: operations["alerts_newsletters_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/newsletters/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["alerts_newsletters_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/newsletters/manage/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Drafts and sent newsletters. Moderators write the introduction and send. */
+        get: operations["alerts_newsletters_manage_list"];
+        put?: never;
+        /** @description Drafts and sent newsletters. Moderators write the introduction and send. */
+        post: operations["alerts_newsletters_manage_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/newsletters/manage/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Drafts and sent newsletters. Moderators write the introduction and send. */
+        get: operations["alerts_newsletters_manage_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Drafts and sent newsletters. Moderators write the introduction and send. */
+        delete: operations["alerts_newsletters_manage_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Drafts and sent newsletters. Moderators write the introduction and send. */
+        patch: operations["alerts_newsletters_manage_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/alerts/newsletters/manage/{id}/preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Drafts and sent newsletters. Moderators write the introduction and send. */
+        get: operations["alerts_newsletters_manage_preview_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/newsletters/manage/{id}/send/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Drafts and sent newsletters. Moderators write the introduction and send. */
+        post: operations["alerts_newsletters_manage_send_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/subscription/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The signed-in user's own alert preferences. */
+        get: operations["alerts_subscription_retrieve"];
+        /** @description The signed-in user's own alert preferences. */
+        put: operations["alerts_subscription_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description The signed-in user's own alert preferences. */
+        patch: operations["alerts_subscription_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/alerts/unsubscribe/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description One-click unsubscribe from an email link; the token identifies the subscription. */
+        post: operations["alerts_unsubscribe_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics/epicurve/": {
         parameters: {
             query?: never;
@@ -306,6 +446,24 @@ export interface paths {
         get: operations["moderation_summary_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description GET: ready reports, newest first (public). POST: generate one now (moderators). */
+        get: operations["reports_list"];
+        put?: never;
+        /** @description GET: ready reports, newest first (public). POST: generate one now (moderators). */
+        post: operations["reports_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -639,6 +797,13 @@ export interface components {
          */
         IntervalEnum: "day" | "week" | "month";
         /**
+         * @description * `digest` - digest
+         *     * `newsletter` - newsletter
+         *     * `all` - all
+         * @enum {string}
+         */
+        ListEnum: "digest" | "newsletter" | "all";
+        /**
          * @description * `community` - Community
          *     * `farm` - Farm
          *     * `market` - Market
@@ -684,6 +849,57 @@ export interface components {
             flagged: number;
             duplicates: number;
         };
+        Newsletter: {
+            readonly id: number;
+            readonly title: string;
+            /** Format: date */
+            readonly period_start: string;
+            /** Format: date */
+            readonly period_end: string;
+            readonly diseases: string[];
+            /** Format: date-time */
+            readonly sent_at: string | null;
+            readonly html: string;
+        };
+        NewsletterDraft: {
+            readonly id: number;
+            title?: string;
+            /** Format: date */
+            period_start: string;
+            /** Format: date */
+            period_end: string;
+            diseases?: string[];
+            /** @description The moderator's analysis, in Markdown. Shown first. */
+            introduction?: string;
+            readonly status: components["schemas"]["NewsletterDraftStatusEnum"];
+            /** Format: date-time */
+            readonly sent_at: string | null;
+            readonly recipients: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description * `draft` - Draft
+         *     * `sent` - Sent
+         * @enum {string}
+         */
+        NewsletterDraftStatusEnum: "draft" | "sent";
+        NewsletterList: {
+            readonly id: number;
+            readonly title: string;
+            /** Format: date */
+            readonly period_start: string;
+            /** Format: date */
+            readonly period_end: string;
+            readonly diseases: string[];
+            /** Format: date-time */
+            readonly sent_at: string | null;
+        };
+        NewsletterPreview: {
+            html: string;
+        };
         /** @enum {unknown} */
         NullEnum: null;
         Option: {
@@ -705,6 +921,36 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["EventList"][];
         };
+        PaginatedNewsletterDraftList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["NewsletterDraft"][];
+        };
+        PaginatedNewsletterListList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["NewsletterList"][];
+        };
         PaginatedPublicEventList: {
             /** @example 123 */
             count: number;
@@ -719,6 +965,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["PublicEvent"][];
+        };
+        PaginatedReportList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Report"][];
         };
         PaginatedSourceList: {
             /** @example 123 */
@@ -769,6 +1030,25 @@ export interface components {
             /** @default  */
             note: string;
         };
+        PatchedNewsletterDraft: {
+            readonly id?: number;
+            title?: string;
+            /** Format: date */
+            period_start?: string;
+            /** Format: date */
+            period_end?: string;
+            diseases?: string[];
+            /** @description The moderator's analysis, in Markdown. Shown first. */
+            introduction?: string;
+            readonly status?: components["schemas"]["NewsletterDraftStatusEnum"];
+            /** Format: date-time */
+            readonly sent_at?: string | null;
+            readonly recipients?: number;
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
         PatchedSource: {
             readonly id?: number;
             name?: string;
@@ -807,6 +1087,18 @@ export interface components {
             /** Format: date-time */
             readonly updated_at?: string;
             readonly added_by?: number | null;
+        };
+        PatchedSubscription: {
+            /** Format: email */
+            readonly email?: string;
+            /** @description Receive the Daily Digest (FR-20). */
+            digest_enabled?: boolean;
+            /** @description Receive the periodic newsletter (FR-21). */
+            newsletter_enabled?: boolean;
+            diseases?: string[];
+            countries?: string[];
+            /** Format: date-time */
+            readonly updated_at?: string;
         };
         /** @description An approved event as the public sees it: the moderated FR-09 record. */
         PublicEvent: {
@@ -854,6 +1146,32 @@ export interface components {
             version: number;
             reason: string;
         };
+        Report: {
+            readonly id: number;
+            title?: string;
+            diseases?: string[];
+            countries?: string[];
+            /** Format: date */
+            period_start: string;
+            /** Format: date */
+            period_end: string;
+            readonly status: components["schemas"]["ReportStatusEnum"];
+            readonly size: number;
+            readonly error: string;
+            readonly scheduled: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly generated_at: string | null;
+            readonly download_url: string | null;
+        };
+        /**
+         * @description * `generating` - Generating
+         *     * `ready` - Ready
+         *     * `failed` - Failed
+         * @enum {string}
+         */
+        ReportStatusEnum: "generating" | "ready" | "failed";
         /**
          * @description * `Admin` - Admin
          *     * `Moderator` - Moderator
@@ -900,6 +1218,18 @@ export interface components {
             readonly updated_at: string;
             readonly added_by: number | null;
         };
+        Subscription: {
+            /** Format: email */
+            readonly email: string;
+            /** @description Receive the Daily Digest (FR-20). */
+            digest_enabled?: boolean;
+            /** @description Receive the periodic newsletter (FR-21). */
+            newsletter_enabled?: boolean;
+            diseases?: string[];
+            countries?: string[];
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
         /**
          * @description * `disease` - disease
          *     * `host` - host
@@ -929,6 +1259,13 @@ export interface components {
             deaths: number;
             countries: number;
         };
+        Unsubscribe: {
+            token: string;
+            list: components["schemas"]["ListEnum"];
+        };
+        Unsubscribed: {
+            email: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -938,6 +1275,305 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    alerts_newsletters_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedNewsletterListList"];
+                };
+            };
+        };
+    };
+    alerts_newsletters_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Newsletter"];
+                };
+            };
+        };
+    };
+    alerts_newsletters_manage_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedNewsletterDraftList"];
+                };
+            };
+        };
+    };
+    alerts_newsletters_manage_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewsletterDraft"];
+                "application/x-www-form-urlencoded": components["schemas"]["NewsletterDraft"];
+                "multipart/form-data": components["schemas"]["NewsletterDraft"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewsletterDraft"];
+                };
+            };
+        };
+    };
+    alerts_newsletters_manage_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this newsletter. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewsletterDraft"];
+                };
+            };
+        };
+    };
+    alerts_newsletters_manage_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this newsletter. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    alerts_newsletters_manage_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this newsletter. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedNewsletterDraft"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedNewsletterDraft"];
+                "multipart/form-data": components["schemas"]["PatchedNewsletterDraft"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewsletterDraft"];
+                };
+            };
+        };
+    };
+    alerts_newsletters_manage_preview_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this newsletter. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewsletterPreview"];
+                };
+            };
+        };
+    };
+    alerts_newsletters_manage_send_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this newsletter. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewsletterDraft"];
+                };
+            };
+        };
+    };
+    alerts_subscription_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Subscription"];
+                };
+            };
+        };
+    };
+    alerts_subscription_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["Subscription"];
+                "application/x-www-form-urlencoded": components["schemas"]["Subscription"];
+                "multipart/form-data": components["schemas"]["Subscription"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Subscription"];
+                };
+            };
+        };
+    };
+    alerts_subscription_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSubscription"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSubscription"];
+                "multipart/form-data": components["schemas"]["PatchedSubscription"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Subscription"];
+                };
+            };
+        };
+    };
+    alerts_unsubscribe_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Unsubscribe"];
+                "application/x-www-form-urlencoded": components["schemas"]["Unsubscribe"];
+                "multipart/form-data": components["schemas"]["Unsubscribe"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Unsubscribed"];
+                };
+            };
+        };
+    };
     analytics_epicurve_retrieve: {
         parameters: {
             query?: {
@@ -1460,6 +2096,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ModerationSummary"];
+                };
+            };
+        };
+    };
+    reports_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedReportList"];
+                };
+            };
+        };
+    };
+    reports_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Report"];
+                "application/x-www-form-urlencoded": components["schemas"]["Report"];
+                "multipart/form-data": components["schemas"]["Report"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Report"];
                 };
             };
         };

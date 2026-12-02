@@ -32,7 +32,8 @@ RUN playwright install --with-deps chromium
 RUN useradd --create-home --uid 1000 app
 
 COPY . .
-RUN python manage.py collectstatic --noinput
+RUN python manage.py collectstatic --noinput \
+    && mkdir -p /app/media && chown app /app/media
 
 USER app
 EXPOSE 8000

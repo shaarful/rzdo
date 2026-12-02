@@ -41,6 +41,8 @@ INSTALLED_APPS = [
     "events.apps.EventsConfig",
     "moderation.apps.ModerationConfig",
     "analytics.apps.AnalyticsConfig",
+    "reports.apps.ReportsConfig",
+    "alerts.apps.AlertsConfig",
 ]
 
 MIDDLEWARE = [
@@ -89,11 +91,20 @@ CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="memory://")
 CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", default="cache+memory://")
 CELERY_TASK_DEFAULT_QUEUE = "rzdo.default"
 
-# Beat: poll for due sources every 30 s
+# Beat: poll for due sources every 30 s; check the report, digest and newsletter schedules
+# every 5 minutes (their times are set in Django admin).
 CELERY_BEAT_SCHEDULE = {
     "crawler-tick": {
         "task": "crawler.tasks.tick",
         "schedule": 30.0,
+    },
+    "reports-tick": {
+        "task": "reports.tasks.tick",
+        "schedule": 300.0,
+    },
+    "alerts-tick": {
+        "task": "alerts.tasks.tick",
+        "schedule": 300.0,
     },
 }
 
@@ -201,6 +212,15 @@ LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
+
+# Uploaded and generated files: situation report PDFs, news images.
+MEDIA_URL = "/media/"
+MEDIA_ROOT = env.path("MEDIA_ROOT", default=BASE_DIR / "media")
+
+# The address people reach the console at, for links in emails.
+PUBLIC_BASE_URL = env("PUBLIC_BASE_URL", default="http://localhost:5173")
+# Send the Daily Digest even to subscribers with no new events (default: skip them).
+ALERTS_SEND_EMPTY_DIGEST = env.bool("ALERTS_SEND_EMPTY_DIGEST", default=False)
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"

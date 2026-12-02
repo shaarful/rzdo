@@ -898,3 +898,56 @@ tr.detail-row p {
   margin: 0 0 0.5rem;
   max-width: 60rem;
 }
+
+/* --- Account, reports, newsletters --- */
+
+.topbar .brand {
+  color: #fff;
+}
+
+.narrow {
+  max-width: 52rem;
+}
+
+label.check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin: 0.75rem 0;
+}
+
+label.check input {
+  margin-top: 0.25rem;
+}
+
+.indent {
+  margin-left: 1.6rem;
+}
+
+.field-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.field-row > span {
+  width: 5.5rem;
+  color: #44505c;
+  font-size: 0.9rem;
+}
+
+.plain-list {
+  list-style: none;
+  padding: 0;
+}
+
+.plain-list li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #eaeef2;
+}
+
+.newsletter img {
+  max-width: 100%;
+  height: auto;
+}
