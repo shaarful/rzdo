@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "alerts.apps.AlertsConfig",
     "cms.apps.CmsConfig",
     "partners.apps.PartnersConfig",
+    "demo.apps.DemoConfig",
 ]
 
 MIDDLEWARE = [

@@ -66,3 +66,14 @@ Use them as `components['schemas']['Me']` (see `features/auth/useMe.ts`). Commit
 ```bash
 docker build --build-context nginx-conf=../nginx -t rzdo-console .
 ```
+
+## End-to-end tests
+
+`npm run e2e` runs the Playwright tests in `e2e/` in Chromium. They start the engine on a new SQLite database filled by `manage.py seed_demo` (port 8011) and Vite (port 5181), then sign in as the demo moderator, administrator and user and go through the moderation, newsletter, report, account and dashboard flows. The engine's settings are pinned in `e2e/start-engine.mjs` (email only prints, no Redis), so `engine/.env` cannot send them anywhere.
+
+```sh
+npx playwright install chromium          # once
+E2E_PYTHON="$(cd ../engine && pipenv --py)" npm run e2e
+```
+
+CI runs them in the `e2e` job; on failure the HTML report is uploaded as an artifact.
