@@ -9,6 +9,7 @@ Aligned with SRS v1.13. This file is the main record of how the system is built 
 - **25 Nov 2026:** deployment files moved from an `ops/` folder to the repository root.
 - **1 Dec 2026:** the SRS document moved out of the repository, to be kept with the other project documents.
 - **2 Dec 2026:** build order fixed in `docs/roadmap.md`. GeoDjango and PostGIS are deferred to its phase 10; until then events use plain latitude/longitude and place names.
+- **2 Dec 2026:** roadmap phases 1 to 9 and 11 to 13 built: `events`, `moderation`, `analytics`, `reports`, `alerts`, `cms` and `partners` apps, the console screens, hardening, Kubernetes manifests and the user guides. The open M5 design questions were settled with the design's proposals (see "Moderation decisions" below).
 
 ## Codebase
 
@@ -21,8 +22,10 @@ One repository with two code folders plus deployment files at the root:
 | `compose.yml`, `.env.example` | Docker Compose stack (services `rzdodb`, `migrate`, `engine`, `console`, plus `redis`, `celery-worker`, `celery-beat`, `llm-worker` behind profiles). `.env` at the root is for Docker; `engine/.env` is separate, for local `runserver`. |
 | `nginx/` | `console.conf` (nginx inside the console image) and `host-rzdo.conf` (the server's own nginx, HTTPS). |
 | `secrets/` | Not committed. `gcp-key.json` for Vertex AI. |
-| `k8s/` | Later: Kubernetes manifests. |
-| `docs/` | Architecture record (this file), roadmap, design documents (e.g. `m5-moderation-design.md`). |
+| `k8s/` | Kubernetes manifests (kustomize); see `k8s/README.md`. |
+| `scripts/` | `backup.sh` and `restore.sh` for the Docker Compose deployment. |
+| `.github/workflows/ci.yml` | CI: engine lint, migration check and tests on PostgreSQL; console lint, build and `npm audit`. |
+| `docs/` | Architecture record (this file), roadmap, M5 design, `security.md`, `uat-plan.md`, and the user guides in `docs/guides/`. |
 
 **Modular monolith.** The SRS lists five microservices. They are built as apps of one Django project and deployed as separate processes from one image. The SRS needs a note saying so.
 
@@ -34,13 +37,17 @@ One repository with two code folders plus deployment files at the root:
 | `sources`, `disease_keywords`, `crawler`, `raw_content` | Built | FR-03 to FR-06 |
 | `llm` | Built | FR-07 to FR-10 |
 | `health` | Built | liveness probe |
-| `moderation`, `events` | To do (roadmap phases 2–4) | FR-16 to FR-19 |
-| `analytics` | To do (phase 5; geo parts in phase 10) | FR-11 to FR-14 |
-| `alerts` | To do (phases 6 and 8) | FR-20, FR-21 |
-| `reports` | To do (phase 7) | FR-15 |
-| `cms` | To do (phase 9) | §3.7 |
+| `events` | Built | FR-09, FR-16 |
+| `moderation` | Built | FR-16 to FR-19 |
+| `analytics` | Built (geo parts in phase 10) | FR-11 to FR-14 |
+| `reports` | Built (maps in phase 10) | FR-15 |
+| `alerts` | Built | FR-20, FR-21 |
+| `cms` | Built | §3.7 |
+| `partners` | Built | API and RSS access for partners (FR-02) |
 
-**Dependencies go one way only:** accounts → sources / disease_keywords → crawler → raw_content → llm → moderation → events → analytics / alerts / reports. `crawler` never imports `llm`. Following this keeps every app easy to split out later. (The M5 design draft proposes llm → events → moderation instead; not yet decided.)
+**Dependencies go one way only:** accounts → sources / disease_keywords → crawler → raw_content → llm → events → moderation, and events → analytics → reports → alerts; cms and partners sit at the end. `crawler` never imports `llm`, and `llm` never imports `events`: it sends the `extraction_saved` signal after its transaction commits, and `events` listens. In the same way `events` sends `event_created` and similar signals that `moderation` listens to (audit entries, duplicate detection). Following this keeps every app easy to split out later.
+
+Shared helpers live in `config/`: `rich_text.py` (Markdown to sanitised HTML), `mail.py` (notifications to administrators), `log_setup.py` (structured logs).
 
 ## How the parts communicate
 
@@ -49,21 +56,33 @@ One repository with two code folders plus deployment files at the root:
 - **Console ↔ engine:** REST API at `/api/v1/...` on the same domain, using Django's session cookie. No JWT and no CORS. Changing requests send Django's CSRF token, read from its cookie.
 - **API types:** drf-spectacular writes the OpenAPI schema (`manage.py spectacular`); `npm run gen:api` (openapi-typescript) turns it into TypeScript types for the console.
 
-Only approved events reach the dashboard, Daily Digest and situation reports. Nothing unmoderated is shown to the public.
+Only approved events reach the dashboard, Daily Digest, newsletter, situation reports and partner feeds. Nothing unmoderated is shown to the public (`analytics.queries.approved_events`).
+
+## Moderation decisions (2 Dec 2026)
+
+The M5 design's open questions were settled with its proposals:
+
+- Escalated events are approved or rejected by the Admin role; reopening approved or rejected events is for admins too.
+- An event's disease must be a canonical name from the disease list; unmatched names are flagged `unknown_disease` and cannot be approved until a moderator picks one.
+- Articles the LLM rejects as not a disease event are not shown to moderators.
+- Duplicate suggestions: same disease and country, same district or within 25 km, dates within 7 days (`MODERATION_DUPLICATE_DAYS`, `MODERATION_DUPLICATE_KM`).
+- Counts above 1,000 are flagged `large_numbers` (`EVENTS_LARGE_NUMBER_THRESHOLD`).
+- When an article is extracted again, untouched pending events are refreshed (or withdrawn when the article no longer reports them); reviewed events are kept and flagged `source_updated`.
+- The audit trail cannot be changed: Django refuses, and on PostgreSQL a trigger rejects `UPDATE` and `DELETE`. Users with audit entries cannot be deleted, only deactivated.
 
 ## Processes
 
 | Process | Started by | Does |
 |---|---|---|
 | gunicorn (`engine`) | browser requests | API, Django admin, crawl and LLM dashboards |
-| Celery beat | clock | starts crawls, digests, scheduled reports |
+| Celery beat | clock | starts crawls (every 30 s check); report, digest and newsletter schedules (every 5 min check; the times are set in Django admin) |
 | Celery worker | beat or API | crawls, emails, PDFs |
 | LLM worker | items on the Redis stream | Gemini extraction (Vertex AI) |
 | nginx (`console`) | browser | serves the React build, proxies Django's paths |
 
 ## Serving the console
 
-- **Development:** Vite dev server on port 5173, proxying `/api`, `/admin`, `/accounts`, `/crawl`, `/llm`, `/health` and `/static` to Django on port 8000. Developers open only port 5173.
+- **Development:** Vite dev server on port 5173, proxying `/api`, `/admin`, `/accounts`, `/crawl`, `/llm`, `/health`, `/static` and `/media` to Django on port 8000. Developers open only port 5173.
 - **Production:** multi-stage Docker build (Node builds the app, then the files are copied into nginx). The nginx config comes from the root `nginx/` folder as a second build context named `nginx-conf` (not `nginx`, which BuildKit could confuse with the `nginx` base image). Unknown paths fall back to `index.html` for React Router. Hashed files in `/assets/` are cached for a year; `index.html` is never cached.
 - **Route:** browser → server nginx (HTTPS, `host-rzdo.conf`) → 127.0.0.1:8100 → console container (nginx) → engine:8000 (gunicorn).
 - A new Django path that the browser opens directly must be added to `nginx/console.conf` and to `ENGINE_PATHS` in `console/vite.config.ts`.
@@ -78,7 +97,9 @@ Only approved events reach the dashboard, Daily Digest and situation reports. No
 - **The groups drive Django's own flags.** Joining the `Admin` group makes a user staff, and leaving it takes staff away (superusers keep it) (`accounts/signals.py`). `accounts.backends.AdminRoleBackend` gives the `Admin` role every Django permission, so the group itself carries no permission list. A user ticked as staff by hand but outside the `Admin` group keeps only the Django admin permissions given to them; their role is still `User` and they cannot open `/crawl/` or `/llm/`.
 - **The console** only calls `GET /api/v1/me/`, which returns `authenticated`, `email`, `name` and `role` (also for visitors, with `authenticated: false`), and links to `/accounts/login/?next=...`. It never handles passwords.
 - **Email** goes through Django 6.1 `MAILERS`, built from `EMAIL_URL`. The default prints emails to the console.
-- **Django admin** (`/admin/`) is for staff only and keeps its own username sign-in. MFA and a restriction to the FAO network or VPN are still to be added.
+- **Django admin** (`/admin/`) is for staff only. With `ADMIN_REQUIRE_MFA` (on by default in production) its sign-in goes through allauth, which asks for an authenticator code (allauth MFA), and staff without an authenticator must set one up first. `ADMIN_ALLOWED_NETWORKS` limits `/admin/`, `/crawl/` and `/llm/` to the FAO network or VPN; the client address is read through `TRUSTED_PROXY_COUNT` proxies (`accounts/middleware.py`).
+- **The allauth pages** use an RZDO layout (`config/templates/allauth/layouts/base.html`).
+- **Partners** request API and RSS access in the console; admins approve it in Django admin; the partner then creates a key, of which only a hash is stored (`partners/`).
 - If the sign-in pages later need to be React screens, allauth's headless mode allows that with no backend change.
 
 ## Where things are managed
@@ -87,7 +108,8 @@ Only approved events reach the dashboard, Daily Digest and situation reports. No
 |---|---|---|
 | `/` | public users, moderators | the console: dashboard, moderation |
 | `/accounts/` | everyone | sign-up, sign-in, passwords |
-| `/admin/` | System Administrator | users and roles, sources, keywords, digest schedule, content, audit trail (read-only) |
+| `/admin/` | System Administrator | users and roles, sources, keywords, digest and newsletter schedules, report schedules, disease background texts, news and help, partner access, events (edits audited), audit trail (read-only) |
+| `/moderation` (console) | Moderators | the queue, event review, duplicates; `/moderation/newsletters` for the newsletter |
 | `/crawl/`, `/llm/` | System Administrator (`Admin` role) | existing crawl and LLM monitoring dashboards |
 
 ## Versions (Nov 2026)

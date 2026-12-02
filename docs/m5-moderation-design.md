@@ -1,6 +1,6 @@
-# M5 Moderation: design (draft for review)
+# M5 Moderation: design
 
-SRS v1.13 §3.5, FR-16 to FR-19. Roadmap phases 2 to 4. Status: **draft, not built**. The decisions marked ❓ need an answer before building.
+SRS v1.13 §3.5, FR-16 to FR-19. Roadmap phases 2 to 4. Status: **built 2 Dec 2026** (roadmap phases 2 to 4). The ❓ questions below were settled with their proposals; see "Moderation decisions" in `docs/architecture-decisions.md`.
 
 ## What M5 delivers
 

@@ -33,7 +33,7 @@ npm install
 npm run dev                                  # http://localhost:5173
 ```
 
-Open `http://localhost:5173/`. Vite passes `/api`, `/admin`, `/accounts`, `/crawl`, `/llm`, `/health` and `/static` to Django, so everything works from that one address. After changing an API, regenerate the console's TypeScript types:
+Open `http://localhost:5173/`. Vite passes `/api`, `/admin`, `/accounts`, `/crawl`, `/llm`, `/health`, `/static` and `/media` to Django, so everything works from that one address. After changing an API, regenerate the console's TypeScript types:
 
 ```powershell
 cd engine; pipenv run python manage.py spectacular --file ../console/src/api/schema.yaml
@@ -48,14 +48,18 @@ The build order is in [`docs/roadmap.md`](docs/roadmap.md).
 
 | Milestone | Part | Where | Status |
 |---|---|---|---|
-| M1 | User management (FR-01, FR-02) | `engine/accounts`, Django admin | Sign-up, sign-in, email verification, password reset, roles, `/api/v1/me/` done. Styled allauth pages, admin MFA to do |
-| M2–M3 | EIOS feed, crawler, source management (FR-03–FR-06) | `engine/crawler`, `sources`, `raw_content`, `disease_keywords` | Done |
+| M1 | User management (FR-01, FR-02) | `engine/accounts`, `engine/partners`, Django admin | Done: sign-up, verification, roles, styled pages, admin MFA and network limit, partner API keys |
+| M2–M3 | EIOS feed, crawler, source management (FR-03–FR-06) | `engine/crawler`, `sources`, `raw_content`, `disease_keywords` | Done, including the test crawl before scheduling |
 | M4 | LLM service (FR-07–FR-10) | `engine/llm` | Done |
-| M5 | Moderation (FR-16–FR-19) | `engine/moderation`, `engine/events`, console `features/moderation` | Not started (console page is a placeholder) |
-| M6 | Email alerts and newsletters (FR-20, FR-21) | `engine/alerts` | Not started |
-| M7 | Dashboard and geospatial (FR-11–FR-14) | `engine/analytics`, console `features/dashboard` | Map frame only |
-| M8 | Situation reports (FR-15) | `engine/reports` | Not started |
-| M9 | Content management (§3.7) | `engine/cms` | Not started |
+| M5 | Moderation (FR-16–FR-19) | `engine/events`, `engine/moderation`, console `features/moderation` | Done |
+| M6 | Email alerts and newsletters (FR-20, FR-21) | `engine/alerts`, console `features/alerts` | Done |
+| M7 | Dashboard and geospatial (FR-11–FR-14) | `engine/analytics`, console `features/dashboard` | Done without GeoDjango: markers for events with coordinates. Choropleth, heat map, clustering in roadmap phase 10 |
+| M8 | Situation reports, export (FR-14, FR-15) | `engine/reports`, console `features/reports` | Done; maps in reports with phase 10 |
+| M9 | Content management (§3.7) | `engine/cms`, console `features/cms` | Done |
+| M10–M11 | Integration, performance, security | `engine/health`, `config/log_setup.py`, `docs/security.md`, `scripts/` | Done in code; external scan before go-live |
+| M12–M13 | UAT, deployment | `docs/uat-plan.md`, `k8s/`, `docs/guides/` | Plan, manifests and guides ready |
+
+User guides: [System Administrator](docs/guides/system-administrator-guide.md), [Moderator](docs/guides/moderator-user-guide.md), [General User](docs/guides/general-user-guide.md), [Quick Start](docs/guides/quick-start-guide.md). Tests: `pipenv run pytest` from `engine/`.
 
 ### Moving to the new layout (one time, Nov 2026)
 
@@ -870,7 +874,7 @@ browser → server nginx :443 → 127.0.0.1:8100 → rzdo-console (nginx) → en
 
 | Path | Served by |
 |---|---|
-| `/api/`, `/admin/`, `/accounts/`, `/crawl/`, `/llm/`, `/health/`, `/static/` | Django (engine), proxied by `nginx/console.conf` |
+| `/api/`, `/admin/`, `/accounts/`, `/crawl/`, `/llm/`, `/health/`, `/static/`, `/media/` | Django (engine), proxied by `nginx/console.conf` |
 | `/assets/` | React build files, cached for a year (their names change on every build) |
 | anything else | React's `index.html`, never cached; React Router picks the page |
 
