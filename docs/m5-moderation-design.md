@@ -1,6 +1,6 @@
 # M5 Moderation: design (draft for review)
 
-SRS v1.13 §3.5, FR-16 to FR-19. Milestone M5 (weeks 9–11). Status: **draft, not built**. The decisions marked ❓ need an answer before building.
+SRS v1.13 §3.5, FR-16 to FR-19. Roadmap phases 2 to 4. Status: **draft, not built**. The decisions marked ❓ need an answer before building.
 
 ## What M5 delivers
 
@@ -143,7 +143,7 @@ Every action writes its audit entry in the same transaction as the change itself
    - **History tab:** the audit trail.
 3. **Django admin:** events (admins can fix anything; every change is logged), audit entries (read-only).
 
-## Build order (about 3 weeks)
+## Build order
 
 1. `events` app: models, the signal from `llm`, creating and refreshing pending events, flags. Backfill events for existing extractions with a management command.
 2. `moderation` app: audit entries and their trigger, actions, duplicate detection and merging.
