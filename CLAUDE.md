@@ -12,7 +12,7 @@ The SRS is the authoritative requirements document. Read it before making archit
 
 ## Repository Layout
 
-`docs/architecture-decisions.md` records how the system is built and why. Read it before changing the structure, and update it when a decision changes.
+`docs/architecture-decisions.md` records how the system is built and why; `docs/roadmap.md` is the build order (GeoDjango and PostGIS are deferred to its phase 10: do not add them earlier). Read it before changing the structure, and update it when a decision changes.
 
 - `engine/` — Django 6 + DRF. One Django project (`engine/config/`: settings, urls, celery), one app per module: `accounts`, `sources`, `disease_keywords`, `crawler`, `raw_content`, `llm`, `health`; still to come: `moderation`, `events`, `analytics`, `reports`, `alerts`, `cms`. Run every `manage.py`, `pipenv` and `celery -A config` command from `engine/`.
 - `console/` — React 19 + Vite + TypeScript + OpenLayers + TanStack Query + React Router. Public dashboard and moderator screens, organized by feature under `src/features/`. It talks to the engine only through `/api/v1/` (`src/api/client.ts`); API types are generated from the engine's OpenAPI schema (`npm run gen:api`).

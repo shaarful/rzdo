@@ -42,6 +42,8 @@ cd ../console; npm run gen:api
 
 The sections below describe the crawler and LLM extraction in detail. Run every `manage.py`, `pipenv` and `celery` command from `engine/`.
 
+The build order is in [`docs/roadmap.md`](docs/roadmap.md).
+
 ### Build status (SRS v1.13 milestones)
 
 | Milestone | Part | Where | Status |

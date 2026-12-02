@@ -41,7 +41,7 @@ One disease occurrence: a disease, in a place, around a date.
 |---|---|---|
 | Status | `status`: pending, approved, rejected, escalated, merged | indexed; the dashboard reads only approved |
 | Disease | `disease` (canonical name), `disease_as_extracted`, `host`, `affected_population_size` | `disease` is matched to the `DiseaseKeyword` list; see ❓4 |
-| Place | `country`, `division`, `district`, `village`, `latitude`, `longitude`, `location_type` | plain fields in M5; PostGIS point in M7, see ❓1 |
+| Place | `country`, `division`, `district`, `village`, `latitude`, `longitude`, `location_type` | plain fields; a PostGIS point comes in roadmap phase 10 |
 | Dates | `event_date`, `publication_date` | |
 | Counts | `confirmed_case_count`, `suspected_case_count`, `fatality_count` | |
 | Response | `response_action`, `responding_authority` | |
@@ -99,7 +99,7 @@ These create no events (FR-08 relevance gate). See ❓5 on whether moderators sh
 When a pending event is created, `moderation` looks for other events (pending, escalated or approved) that could be the same occurrence:
 
 - same canonical disease, and
-- same country and the same district (or, when both have coordinates, within 25 km), and
+- same country and the same district (or, when both have coordinates, within 25 km, worked out in Python until phase 10), and
 - event dates (or publication dates) within 7 days of each other.
 
 Each match becomes a `DuplicateCandidate` (`event`, `candidate`, `score`, `reasons`, `status`: open, merged, dismissed) and flags the event `possible_duplicate`.
@@ -153,7 +153,7 @@ Every action writes its audit entry in the same transaction as the change itself
 
 ## Decisions needed ❓
 
-1. **PostGIS now or in M7?** The engine still runs on SQLite for tests and as a local fallback. A map point (GeoDjango `PointField`) needs PostGIS (or SpatiaLite on SQLite). Proposal: plain latitude/longitude fields in M5; in M7 switch tests and local work to PostgreSQL + PostGIS and add the point field and admin boundaries together.
+1. ~~**PostGIS now or in M7?**~~ **Decided 2 Dec 2026:** GeoDjango and PostGIS come later, in roadmap phase 10 (`docs/roadmap.md`). Events keep plain latitude/longitude fields and place names until then; phase 10 moves them into a point field.
 2. **Who handles escalated events?** Proposal: anyone with the Admin role. Alternative: a "senior moderator" group.
 3. **Who can reopen approved or rejected events?** Proposal: Admin only.
 4. **Disease names.** Proposal: the event's `disease` must be one of the canonical names in the disease keyword list. It is matched automatically from the LLM's text; if nothing matches, it is flagged `unknown_disease` and the moderator picks from a list. This keeps filters and duplicate detection reliable (no "bird flu" vs "avian influenza").

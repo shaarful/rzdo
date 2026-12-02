@@ -7,6 +7,7 @@ Aligned with SRS v1.13. This file is the main record of how the system is built 
 - **24 Nov 2026:** there is no vendor. The whole system is developed in-house.
 - **24 Nov 2026:** the repository was restructured from a crawler-only service into the whole system (`engine/` + `console/`).
 - **25 Nov 2026:** deployment files moved from an `ops/` folder to the repository root.
+- **2 Dec 2026:** build order fixed in `docs/roadmap.md`. GeoDjango and PostGIS are deferred to its phase 10; until then events use plain latitude/longitude and place names.
 
 ## Codebase
 
@@ -43,7 +44,7 @@ One repository with two code folders plus deployment files at the root:
 ## How the parts communicate
 
 - **Crawler → LLM:** a Redis stream (`rzdo.matched_articles`). If Gemini is slow or down, articles wait in the queue.
-- **LLM → moderation → events → dashboard, alerts, reports:** the shared PostgreSQL/PostGIS database. Work moves on through status fields (an extraction becomes a pending event; a moderator makes it approved). Apps do not call each other over HTTP.
+- **LLM → moderation → events → dashboard, alerts, reports:** the shared PostgreSQL database (PostGIS from roadmap phase 10). Work moves on through status fields (an extraction becomes a pending event; a moderator makes it approved). Apps do not call each other over HTTP.
 - **Console ↔ engine:** REST API at `/api/v1/...` on the same domain, using Django's session cookie. No JWT and no CORS. Changing requests send Django's CSRF token, read from its cookie.
 - **API types:** drf-spectacular writes the OpenAPI schema (`manage.py spectacular`); `npm run gen:api` (openapi-typescript) turns it into TypeScript types for the console.
 
