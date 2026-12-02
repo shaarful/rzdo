@@ -1,12 +1,13 @@
 # RZDO-EWS architecture decisions
 
-Aligned with SRS v1.13. This file is the main record of how the system is built and why. Update it whenever a decision changes. A copy is kept in the RZDO-EWS claude.ai project.
+Aligned with SRS v1.13. This file is the main record of how the system is built and why. Update it whenever a decision changes. A copy is kept in the RZDO-EWS claude.ai project. The build order is in `docs/roadmap.md`.
 
 ## Background
 
 - **24 Nov 2026:** there is no vendor. The whole system is developed in-house.
 - **24 Nov 2026:** the repository was restructured from a crawler-only service into the whole system (`engine/` + `console/`).
 - **25 Nov 2026:** deployment files moved from an `ops/` folder to the repository root.
+- **1 Dec 2026:** the SRS document moved out of the repository, to be kept with the other project documents.
 - **2 Dec 2026:** build order fixed in `docs/roadmap.md`. GeoDjango and PostGIS are deferred to its phase 10; until then events use plain latitude/longitude and place names.
 
 ## Codebase
@@ -21,7 +22,7 @@ One repository with two code folders plus deployment files at the root:
 | `nginx/` | `console.conf` (nginx inside the console image) and `host-rzdo.conf` (the server's own nginx, HTTPS). |
 | `secrets/` | Not committed. `gcp-key.json` for Vertex AI. |
 | `k8s/` | Later: Kubernetes manifests. |
-| `docs/` | This file and other design documents. |
+| `docs/` | Architecture record (this file), roadmap, design documents (e.g. `m5-moderation-design.md`). |
 
 **Modular monolith.** The SRS lists five microservices. They are built as apps of one Django project and deployed as separate processes from one image. The SRS needs a note saying so.
 
@@ -33,13 +34,13 @@ One repository with two code folders plus deployment files at the root:
 | `sources`, `disease_keywords`, `crawler`, `raw_content` | Built | FR-03 to FR-06 |
 | `llm` | Built | FR-07 to FR-10 |
 | `health` | Built | liveness probe |
-| `moderation`, `events` | To do (M5) | FR-16 to FR-19 |
-| `alerts` | To do (M6) | FR-20, FR-21 |
-| `analytics` | To do (M7) | FR-11 to FR-14 |
-| `reports` | To do (M8) | FR-15 |
-| `cms` | To do (M9) | §3.7 |
+| `moderation`, `events` | To do (roadmap phases 2–4) | FR-16 to FR-19 |
+| `analytics` | To do (phase 5; geo parts in phase 10) | FR-11 to FR-14 |
+| `alerts` | To do (phases 6 and 8) | FR-20, FR-21 |
+| `reports` | To do (phase 7) | FR-15 |
+| `cms` | To do (phase 9) | §3.7 |
 
-**Dependencies go one way only:** accounts → sources / disease_keywords → crawler → raw_content → llm → moderation → events → analytics / alerts / reports. `crawler` never imports `llm`. Following this keeps every app easy to split out later.
+**Dependencies go one way only:** accounts → sources / disease_keywords → crawler → raw_content → llm → moderation → events → analytics / alerts / reports. `crawler` never imports `llm`. Following this keeps every app easy to split out later. (The M5 design draft proposes llm → events → moderation instead; not yet decided.)
 
 ## How the parts communicate
 
