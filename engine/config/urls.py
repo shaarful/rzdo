@@ -28,6 +28,7 @@ urlpatterns = [
     path("api/v1/reports/", include("reports.urls")),
     path("api/v1/alerts/", include("alerts.urls")),
     path("api/v1/cms/", include("cms.urls")),
+    path("api/v1/partners/", include("partners.urls")),
     # Uploaded files (news images) and generated situation reports. Small enough to serve
     # from Django; move to nginx if traffic grows.
     re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),

@@ -4,6 +4,7 @@ import { MultiSelect } from '../../shared/MultiSelect.tsx'
 import { signInUrl, useMe } from '../auth/useMe.ts'
 import { useFilterOptions } from '../dashboard/api.ts'
 import { type Subscription, useSaveSubscription, useSubscription } from './api.ts'
+import { PartnerAccess } from './PartnerAccess.tsx'
 
 /** Alert subscription and notification preferences (FR-20, FR-21). */
 export function AccountPage() {
@@ -27,9 +28,10 @@ export function AccountPage() {
       <h1>Your account</h1>
       <p className="muted">
         Signed in as {me.email} ({me.role}). <a href="/accounts/password/change/">Change password</a> ·{' '}
-        <a href="/accounts/email/">Email addresses</a>
+        <a href="/accounts/email/">Email addresses</a> · <a href="/accounts/2fa/">Two-factor sign-in</a>
       </p>
       {subscription ? <Preferences key={subscription.updated_at} subscription={subscription} /> : <p className="muted">Loading…</p>}
+      <PartnerAccess />
     </section>
   )
 }

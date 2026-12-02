@@ -13,6 +13,9 @@ DATABASES = {"default": env.db_url("DATABASE_URL")}
 # The in-memory default would silently lose scheduled crawls between processes.
 CELERY_BROKER_URL = env("CELERY_BROKER_URL")
 
+# Administrators sign in with a second factor (accounts/middleware.py).
+ADMIN_REQUIRE_MFA = env.bool("ADMIN_REQUIRE_MFA", default=True)
+
 # HTTPS only. Health probes call the container directly over HTTP, so they are exempt.
 SECURE_SSL_REDIRECT = True
 SECURE_REDIRECT_EXEMPT = [r"^health/"]

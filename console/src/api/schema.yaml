@@ -1297,6 +1297,157 @@ paths:
               schema:
                 $ref: '#/components/schemas/ModerationSummary'
           description: ''
+  /api/v1/partners/access/:
+    get:
+      operationId: partners_access_retrieve
+      description: 'GET: your request and its status. PUT: ask for access (or ask
+        again).'
+      tags:
+      - partners
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Access'
+          description: ''
+    put:
+      operationId: partners_access_update
+      description: 'GET: your request and its status. PUT: ask for access (or ask
+        again).'
+      tags:
+      - partners
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Access'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Access'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Access'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Access'
+          description: ''
+  /api/v1/partners/access/key/:
+    post:
+      operationId: partners_access_key_create
+      description: Create a new key, replacing the old one. It is shown only in this
+        response.
+      tags:
+      - partners
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerKey'
+          description: ''
+  /api/v1/partners/events/:
+    get:
+      operationId: partners_events_list
+      description: |-
+        Approved events for partner systems, newest change first.
+
+        ?updated_since=<ISO date-time> returns only events changed since then, for syncing.
+      parameters:
+      - in: query
+        name: country
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: disease
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: district
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: division
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: host
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: location_type
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: source_type
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+      - in: query
+        name: updated_since
+        schema:
+          type: string
+      tags:
+      - partners
+      security:
+      - PartnerKey: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPublicEventList'
+          description: ''
   /api/v1/reports/:
     get:
       operationId: reports_list
@@ -1508,6 +1659,61 @@ paths:
           description: No response body
 components:
   schemas:
+    Access:
+      type: object
+      properties:
+        organisation:
+          type: string
+          maxLength: 255
+        purpose:
+          type: string
+          description: What the data will be used for.
+        status:
+          allOf:
+          - $ref: '#/components/schemas/AccessStatusEnum'
+          readOnly: true
+        key_prefix:
+          type: string
+          readOnly: true
+          description: The start of the current key, to recognise it.
+        key_created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        last_used_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        decision_note:
+          type: string
+          readOnly: true
+        requested_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - decision_note
+      - key_created_at
+      - key_prefix
+      - last_used_at
+      - organisation
+      - purpose
+      - requested_at
+      - status
+    AccessStatusEnum:
+      enum:
+      - requested
+      - approved
+      - rejected
+      - revoked
+      type: string
+      description: |-
+        * `requested` - Waiting for approval
+        * `approved` - Approved
+        * `rejected` - Rejected
+        * `revoked` - Revoked
     Action:
       type: object
       properties:
@@ -3004,6 +3210,16 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Source'
+    PartnerKey:
+      type: object
+      properties:
+        key:
+          type: string
+        prefix:
+          type: string
+      required:
+      - key
+      - prefix
     PatchedEventEdit:
       type: object
       description: 'PATCH body: any editable fields, plus the version the client loaded.'
@@ -3666,6 +3882,11 @@ components:
       required:
       - email
   securitySchemes:
+    PartnerKey:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: 'An approved partner key: "Api-Key <key>".'
     cookieAuth:
       type: apiKey
       in: cookie

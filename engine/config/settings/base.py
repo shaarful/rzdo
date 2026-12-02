@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "allauth",
     "allauth.account",
+    "allauth.mfa",
     "accounts.apps.AccountsConfig",
     "sources.apps.SourcesConfig",
     "raw_content.apps.RawContentConfig",
@@ -44,6 +45,7 @@ INSTALLED_APPS = [
     "reports.apps.ReportsConfig",
     "alerts.apps.AlertsConfig",
     "cms.apps.CmsConfig",
+    "partners.apps.PartnersConfig",
 ]
 
 MIDDLEWARE = [
@@ -57,6 +59,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "allauth.account.middleware.AccountMiddleware",
+    "accounts.middleware.AdminAccessMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -202,6 +205,10 @@ MAILERS = {
 }
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="RZDO-EWS <no-reply@localhost>")
 
+# Two-factor sign-in with an authenticator app, plus one-time recovery codes.
+MFA_SUPPORTED_TYPES = ["totp", "recovery_codes"]
+MFA_TOTP_ISSUER = "RZDO-EWS"
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
@@ -239,7 +246,26 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.IsAuthenticated",
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Public endpoints are open to anyone, so limit how fast one client can call them.
+    "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.AnonRateThrottle"],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": env("API_ANON_RATE", default="120/minute"),
+        "partner": env("API_PARTNER_RATE", default="600/minute"),
+    },
 }
+
+# --- Administration pages: /admin/, /crawl/, /llm/ (accounts/middleware.py) ---
+# Staff must sign in with a second factor. prod.py turns this on by default.
+ADMIN_REQUIRE_MFA = env.bool("ADMIN_REQUIRE_MFA", default=False)
+# Comma-separated networks allowed to open them, e.g. the FAO network and VPN ranges.
+# Empty: no network restriction.
+ADMIN_ALLOWED_NETWORKS = env.list("ADMIN_ALLOWED_NETWORKS", default=[])
+# Proxies in front of Django that append to X-Forwarded-For (2 in the Docker set-up: the
+# server's nginx and the console's). 0: use the connecting address.
+TRUSTED_PROXY_COUNT = env.int("TRUSTED_PROXY_COUNT", default=0)
+if TRUSTED_PROXY_COUNT:
+    # API rate limits count per visitor, not per proxy.
+    REST_FRAMEWORK["NUM_PROXIES"] = TRUSTED_PROXY_COUNT
 
 # The OpenAPI schema the console's TypeScript types are generated from:
 #   python manage.py spectacular --file ../console/src/api/schema.yaml

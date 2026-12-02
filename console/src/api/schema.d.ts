@@ -521,6 +521,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/partners/access/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description GET: your request and its status. PUT: ask for access (or ask again). */
+        get: operations["partners_access_retrieve"];
+        /** @description GET: your request and its status. PUT: ask for access (or ask again). */
+        put: operations["partners_access_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/partners/access/key/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Create a new key, replacing the old one. It is shown only in this response. */
+        post: operations["partners_access_key_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/partners/events/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Approved events for partner systems, newest change first.
+         *
+         *     ?updated_since=<ISO date-time> returns only events changed since then, for syncing.
+         */
+        get: operations["partners_events_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/": {
         parameters: {
             query?: never;
@@ -581,6 +637,29 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Access: {
+            organisation: string;
+            /** @description What the data will be used for. */
+            purpose: string;
+            readonly status: components["schemas"]["AccessStatusEnum"];
+            /** @description The start of the current key, to recognise it. */
+            readonly key_prefix: string;
+            /** Format: date-time */
+            readonly key_created_at: string | null;
+            /** Format: date-time */
+            readonly last_used_at: string | null;
+            readonly decision_note: string;
+            /** Format: date-time */
+            readonly requested_at: string;
+        };
+        /**
+         * @description * `requested` - Waiting for approval
+         *     * `approved` - Approved
+         *     * `rejected` - Rejected
+         *     * `revoked` - Revoked
+         * @enum {string}
+         */
+        AccessStatusEnum: "requested" | "approved" | "rejected" | "revoked";
         Action: {
             version: number;
             /** @default  */
@@ -1174,6 +1253,10 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Source"][];
+        };
+        PartnerKey: {
+            key: string;
+            prefix: string;
         };
         /** @description PATCH body: any editable fields, plus the version the client loaded. */
         PatchedEventEdit: {
@@ -2365,6 +2448,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ModerationSummary"];
+                };
+            };
+        };
+    };
+    partners_access_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Access"];
+                };
+            };
+        };
+    };
+    partners_access_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Access"];
+                "application/x-www-form-urlencoded": components["schemas"]["Access"];
+                "multipart/form-data": components["schemas"]["Access"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Access"];
+                };
+            };
+        };
+    };
+    partners_access_key_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerKey"];
+                };
+            };
+        };
+    };
+    partners_events_list: {
+        parameters: {
+            query?: {
+                country?: string[];
+                date_from?: string;
+                date_to?: string;
+                disease?: string[];
+                district?: string[];
+                division?: string[];
+                host?: string[];
+                location_type?: string[];
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                q?: string;
+                source_type?: string[];
+                updated_since?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPublicEventList"];
                 };
             };
         };
