@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "analytics.apps.AnalyticsConfig",
     "reports.apps.ReportsConfig",
     "alerts.apps.AlertsConfig",
+    "cms.apps.CmsConfig",
 ]
 
 MIDDLEWARE = [
@@ -249,6 +250,9 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "EventStatusEnum": "events.models.Event.Status",
         "DuplicateStatusEnum": "moderation.models.DuplicateCandidate.Status",
+        "ReportStatusEnum": "reports.models.SituationReport.Status",
+        "NewsletterStatusEnum": "alerts.models.Newsletter.Status",
+        "NewsStatusEnum": "cms.models.NewsArticle.Status",
     },
 }
 

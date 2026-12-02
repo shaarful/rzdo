@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router'
 import { formatDate, formatNumber } from '../../shared/format.ts'
 import { MultiSelect } from '../../shared/MultiSelect.tsx'
 import { PRIMARY } from '../../shared/palette.ts'
+import { LatestNews } from '../cms/LatestNews.tsx'
 import {
   type DashboardFilters,
   LIST_FILTERS,
@@ -67,6 +68,7 @@ export function DashboardPage() {
           JSON
         </a>
       </div>
+      <LatestNews />
 
       <div className="filters" role="group" aria-label="Filters">
         <MultiSelect

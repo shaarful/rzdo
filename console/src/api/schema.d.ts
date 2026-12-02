@@ -241,6 +241,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cms/help/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description The help centre: search with ?q=, filter by ?category=, or ?page=/moderation for the
+         *     contextual help widget.
+         */
+        get: operations["cms_help_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cms/help/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["cms_help_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cms/news/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Published news; ?archived=1 for the archive, ?kind=status for status updates. */
+        get: operations["cms_news_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cms/news/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["cms_news_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/": {
         parameters: {
             query?: never;
@@ -549,6 +618,13 @@ export interface components {
             summary: string;
             snippet_only: boolean;
         };
+        /**
+         * @description * `everyone` - Everyone
+         *     * `moderator` - Moderators and administrators
+         *     * `admin` - Administrators
+         * @enum {string}
+         */
+        AudienceEnum: "everyone" | "moderator" | "admin";
         AuditEntry: {
             readonly id: number;
             readonly action: components["schemas"]["ActionEnum"];
@@ -564,6 +640,13 @@ export interface components {
         };
         /** @enum {unknown} */
         BlankEnum: "";
+        /**
+         * @description * `faq` - Frequently asked question
+         *     * `guide` - User guide
+         *     * `tutorial` - Tutorial
+         * @enum {string}
+         */
+        CategoryEnum: "faq" | "guide" | "tutorial";
         /**
          * @description * `html` - News / HTML bulletin
          *     * `rss` - RSS / Atom feed
@@ -789,6 +872,37 @@ export interface components {
             confirmed: number;
             deaths: number;
         };
+        Help: {
+            readonly id: number;
+            readonly slug: string;
+            /** @description For an FAQ, the question. */
+            readonly title: string;
+            readonly category: components["schemas"]["CategoryEnum"];
+            readonly audience: components["schemas"]["AudienceEnum"];
+            readonly pages: string[];
+            /**
+             * Format: uri
+             * @description A tutorial video (YouTube, Vimeo or an .mp4 link).
+             */
+            readonly video_url: string;
+            readonly body_html: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        HelpList: {
+            readonly id: number;
+            readonly slug: string;
+            /** @description For an FAQ, the question. */
+            readonly title: string;
+            readonly category: components["schemas"]["CategoryEnum"];
+            readonly audience: components["schemas"]["AudienceEnum"];
+            readonly pages: string[];
+            /**
+             * Format: uri
+             * @description A tutorial video (YouTube, Vimeo or an .mp4 link).
+             */
+            readonly video_url: string;
+        };
         /**
          * @description * `day` - day
          *     * `week` - week
@@ -796,6 +910,12 @@ export interface components {
          * @enum {string}
          */
         IntervalEnum: "day" | "week" | "month";
+        /**
+         * @description * `news` - News
+         *     * `status` - System status
+         * @enum {string}
+         */
+        KindEnum: "news" | "status";
         /**
          * @description * `digest` - digest
          *     * `newsletter` - newsletter
@@ -849,6 +969,50 @@ export interface components {
             flagged: number;
             duplicates: number;
         };
+        News: {
+            readonly id: number;
+            readonly slug: string;
+            readonly title: string;
+            readonly kind: components["schemas"]["KindEnum"];
+            /** @description One or two sentences for the landing page. */
+            readonly summary: string;
+            readonly status: components["schemas"]["NewsStatusEnum"];
+            /** @description Keep at the top of the landing page. */
+            readonly pinned: boolean;
+            /** Format: date-time */
+            readonly published_at: string | null;
+            readonly image_url: string | null;
+            /** @description Describe the image. */
+            readonly image_alt: string;
+            readonly version: number;
+            readonly body_html: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        NewsList: {
+            readonly id: number;
+            readonly slug: string;
+            readonly title: string;
+            readonly kind: components["schemas"]["KindEnum"];
+            /** @description One or two sentences for the landing page. */
+            readonly summary: string;
+            readonly status: components["schemas"]["NewsStatusEnum"];
+            /** @description Keep at the top of the landing page. */
+            readonly pinned: boolean;
+            /** Format: date-time */
+            readonly published_at: string | null;
+            readonly image_url: string | null;
+            /** @description Describe the image. */
+            readonly image_alt: string;
+            readonly version: number;
+        };
+        /**
+         * @description * `draft` - Draft
+         *     * `published` - Published
+         *     * `archived` - Archived
+         * @enum {string}
+         */
+        NewsStatusEnum: "draft" | "published" | "archived";
         Newsletter: {
             readonly id: number;
             readonly title: string;
@@ -871,7 +1035,7 @@ export interface components {
             diseases?: string[];
             /** @description The moderator's analysis, in Markdown. Shown first. */
             introduction?: string;
-            readonly status: components["schemas"]["NewsletterDraftStatusEnum"];
+            readonly status: components["schemas"]["NewsletterStatusEnum"];
             /** Format: date-time */
             readonly sent_at: string | null;
             readonly recipients: number;
@@ -880,12 +1044,6 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
         };
-        /**
-         * @description * `draft` - Draft
-         *     * `sent` - Sent
-         * @enum {string}
-         */
-        NewsletterDraftStatusEnum: "draft" | "sent";
         NewsletterList: {
             readonly id: number;
             readonly title: string;
@@ -900,6 +1058,12 @@ export interface components {
         NewsletterPreview: {
             html: string;
         };
+        /**
+         * @description * `draft` - Draft
+         *     * `sent` - Sent
+         * @enum {string}
+         */
+        NewsletterStatusEnum: "draft" | "sent";
         /** @enum {unknown} */
         NullEnum: null;
         Option: {
@@ -920,6 +1084,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["EventList"][];
+        };
+        PaginatedNewsListList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["NewsList"][];
         };
         PaginatedNewsletterDraftList: {
             /** @example 123 */
@@ -1040,7 +1219,7 @@ export interface components {
             diseases?: string[];
             /** @description The moderator's analysis, in Markdown. Shown first. */
             introduction?: string;
-            readonly status?: components["schemas"]["NewsletterDraftStatusEnum"];
+            readonly status?: components["schemas"]["NewsletterStatusEnum"];
             /** Format: date-time */
             readonly sent_at?: string | null;
             readonly recipients?: number;
@@ -1734,6 +1913,96 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DashboardSummary"];
+                };
+            };
+        };
+    };
+    cms_help_list: {
+        parameters: {
+            query?: {
+                category?: "faq" | "guide" | "tutorial";
+                /** @description A console path, e.g. /moderation */
+                page?: string;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HelpList"][];
+                };
+            };
+        };
+    };
+    cms_help_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Help"];
+                };
+            };
+        };
+    };
+    cms_news_list: {
+        parameters: {
+            query?: {
+                archived?: "1";
+                kind?: "news" | "status";
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedNewsListList"];
+                };
+            };
+        };
+    };
+    cms_news_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["News"];
                 };
             };
         };

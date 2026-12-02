@@ -7,6 +7,8 @@ import { AccountPage } from '../features/alerts/AccountPage.tsx'
 import { NewsletterEditorPage, NewsletterListPage } from '../features/alerts/NewsletterEditor.tsx'
 import { NewsletterPage, NewslettersPage } from '../features/alerts/NewslettersPage.tsx'
 import { UnsubscribePage } from '../features/alerts/UnsubscribePage.tsx'
+import { HelpArticlePage, HelpCentrePage } from '../features/cms/HelpPages.tsx'
+import { NewsListPage, NewsPage } from '../features/cms/NewsPages.tsx'
 import { DashboardPage } from '../features/dashboard/DashboardPage.tsx'
 import { EventReviewPage } from '../features/moderation/EventReviewPage.tsx'
 import { ModerationPage } from '../features/moderation/ModerationPage.tsx'
@@ -29,6 +31,10 @@ const router = createBrowserRouter([
       { path: 'reports', element: <ReportsPage /> },
       { path: 'newsletters', element: <NewslettersPage /> },
       { path: 'newsletters/:id', element: <NewsletterPage /> },
+      { path: 'news', element: <NewsListPage /> },
+      { path: 'news/:slug', element: <NewsPage /> },
+      { path: 'help', element: <HelpCentrePage /> },
+      { path: 'help/:slug', element: <HelpArticlePage /> },
       { path: 'account', element: <AccountPage /> },
       { path: 'unsubscribe', element: <UnsubscribePage /> },
       { path: 'moderation', element: moderator(<ModerationPage />) },

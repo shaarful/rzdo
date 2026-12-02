@@ -2,9 +2,11 @@
 
 API endpoints are versioned at /api/v1/ (SRS §2.5 constraint).
 """
+from django.conf import settings
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
 from django.views.generic import RedirectView
+from django.views.static import serve
 
 admin.site.login_template = "crawler/login.html"
 admin.site.site_header = "RZDO EWS"
@@ -25,4 +27,8 @@ urlpatterns = [
     path("api/v1/analytics/", include("analytics.urls")),
     path("api/v1/reports/", include("reports.urls")),
     path("api/v1/alerts/", include("alerts.urls")),
+    path("api/v1/cms/", include("cms.urls")),
+    # Uploaded files (news images) and generated situation reports. Small enough to serve
+    # from Django; move to nginx if traffic grows.
+    re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
 ]

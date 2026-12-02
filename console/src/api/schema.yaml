@@ -690,6 +690,123 @@ paths:
               schema:
                 $ref: '#/components/schemas/DashboardSummary'
           description: ''
+  /api/v1/cms/help/:
+    get:
+      operationId: cms_help_list
+      description: |-
+        The help centre: search with ?q=, filter by ?category=, or ?page=/moderation for the
+        contextual help widget.
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+          enum:
+          - faq
+          - guide
+          - tutorial
+      - in: query
+        name: page
+        schema:
+          type: string
+        description: A console path, e.g. /moderation
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - cms
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HelpList'
+          description: ''
+  /api/v1/cms/help/{slug}/:
+    get:
+      operationId: cms_help_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - cms
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Help'
+          description: ''
+  /api/v1/cms/news/:
+    get:
+      operationId: cms_news_list
+      description: Published news; ?archived=1 for the archive, ?kind=status for status
+        updates.
+      parameters:
+      - in: query
+        name: archived
+        schema:
+          type: string
+          enum:
+          - '1'
+      - in: query
+        name: kind
+        schema:
+          type: string
+          enum:
+          - news
+          - status
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - cms
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNewsListList'
+          description: ''
+  /api/v1/cms/news/{slug}/:
+    get:
+      operationId: cms_news_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - cms
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/News'
+          description: ''
   /api/v1/me/:
     get:
       operationId: me_retrieve
@@ -1472,6 +1589,16 @@ components:
       - translated_body
       - translated_title
       - url
+    AudienceEnum:
+      enum:
+      - everyone
+      - moderator
+      - admin
+      type: string
+      description: |-
+        * `everyone` - Everyone
+        * `moderator` - Moderators and administrators
+        * `admin` - Administrators
     AuditEntry:
       type: object
       properties:
@@ -1509,6 +1636,16 @@ components:
     BlankEnum:
       enum:
       - ''
+    CategoryEnum:
+      enum:
+      - faq
+      - guide
+      - tutorial
+      type: string
+      description: |-
+        * `faq` - Frequently asked question
+        * `guide` - User guide
+        * `tutorial` - Tutorial
     ContentTypeEnum:
       enum:
       - html
@@ -2193,6 +2330,95 @@ components:
       - confirmed
       - deaths
       - events
+    Help:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          readOnly: true
+          description: For an FAQ, the question.
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryEnum'
+          readOnly: true
+        audience:
+          allOf:
+          - $ref: '#/components/schemas/AudienceEnum'
+          readOnly: true
+        pages:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        video_url:
+          type: string
+          format: uri
+          readOnly: true
+          description: A tutorial video (YouTube, Vimeo or an .mp4 link).
+        body_html:
+          type: string
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - audience
+      - body_html
+      - category
+      - id
+      - pages
+      - slug
+      - title
+      - updated_at
+      - video_url
+    HelpList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          readOnly: true
+          description: For an FAQ, the question.
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryEnum'
+          readOnly: true
+        audience:
+          allOf:
+          - $ref: '#/components/schemas/AudienceEnum'
+          readOnly: true
+        pages:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        video_url:
+          type: string
+          format: uri
+          readOnly: true
+          description: A tutorial video (YouTube, Vimeo or an .mp4 link).
+      required:
+      - audience
+      - category
+      - id
+      - pages
+      - slug
+      - title
+      - video_url
     IntervalEnum:
       enum:
       - day
@@ -2203,6 +2429,14 @@ components:
         * `day` - day
         * `week` - week
         * `month` - month
+    KindEnum:
+      enum:
+      - news
+      - status
+      type: string
+      description: |-
+        * `news` - News
+        * `status` - System status
     ListEnum:
       enum:
       - digest
@@ -2325,6 +2559,139 @@ components:
       - escalated
       - flagged
       - pending
+    News:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/KindEnum'
+          readOnly: true
+        summary:
+          type: string
+          readOnly: true
+          description: One or two sentences for the landing page.
+        status:
+          allOf:
+          - $ref: '#/components/schemas/NewsStatusEnum'
+          readOnly: true
+        pinned:
+          type: boolean
+          readOnly: true
+          description: Keep at the top of the landing page.
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        image_url:
+          type: string
+          nullable: true
+          readOnly: true
+        image_alt:
+          type: string
+          readOnly: true
+          description: Describe the image.
+        version:
+          type: integer
+          readOnly: true
+        body_html:
+          type: string
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - body_html
+      - id
+      - image_alt
+      - image_url
+      - kind
+      - pinned
+      - published_at
+      - slug
+      - status
+      - summary
+      - title
+      - updated_at
+      - version
+    NewsList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        title:
+          type: string
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/KindEnum'
+          readOnly: true
+        summary:
+          type: string
+          readOnly: true
+          description: One or two sentences for the landing page.
+        status:
+          allOf:
+          - $ref: '#/components/schemas/NewsStatusEnum'
+          readOnly: true
+        pinned:
+          type: boolean
+          readOnly: true
+          description: Keep at the top of the landing page.
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        image_url:
+          type: string
+          nullable: true
+          readOnly: true
+        image_alt:
+          type: string
+          readOnly: true
+          description: Describe the image.
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - id
+      - image_alt
+      - image_url
+      - kind
+      - pinned
+      - published_at
+      - slug
+      - status
+      - summary
+      - title
+      - version
+    NewsStatusEnum:
+      enum:
+      - draft
+      - published
+      - archived
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `published` - Published
+        * `archived` - Archived
     Newsletter:
       type: object
       properties:
@@ -2387,7 +2754,7 @@ components:
           description: The moderator's analysis, in Markdown. Shown first.
         status:
           allOf:
-          - $ref: '#/components/schemas/NewsletterDraftStatusEnum'
+          - $ref: '#/components/schemas/NewsletterStatusEnum'
           readOnly: true
         sent_at:
           type: string
@@ -2414,14 +2781,6 @@ components:
       - sent_at
       - status
       - updated_at
-    NewsletterDraftStatusEnum:
-      enum:
-      - draft
-      - sent
-      type: string
-      description: |-
-        * `draft` - Draft
-        * `sent` - Sent
     NewsletterList:
       type: object
       properties:
@@ -2463,6 +2822,14 @@ components:
           type: string
       required:
       - html
+    NewsletterStatusEnum:
+      enum:
+      - draft
+      - sent
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `sent` - Sent
     NullEnum:
       enum:
       - null
@@ -2499,6 +2866,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/EventList'
+    PaginatedNewsListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/NewsList'
     PaginatedNewsletterDraftList:
       type: object
       required:
@@ -2719,7 +3109,7 @@ components:
           description: The moderator's analysis, in Markdown. Shown first.
         status:
           allOf:
-          - $ref: '#/components/schemas/NewsletterDraftStatusEnum'
+          - $ref: '#/components/schemas/NewsletterStatusEnum'
           readOnly: true
         sent_at:
           type: string

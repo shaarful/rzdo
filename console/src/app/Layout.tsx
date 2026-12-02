@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router'
 
 import { hasRole, signInUrl, signOutUrl, useMe } from '../features/auth/useMe.ts'
+import { HelpWidget } from '../features/cms/HelpWidget.tsx'
 import { useModerationSummary } from '../features/moderation/api.ts'
 
 export function Layout() {
@@ -22,6 +23,8 @@ export function Layout() {
           </NavLink>
           <NavLink to="/reports">Reports</NavLink>
           <NavLink to="/newsletters">Newsletters</NavLink>
+          <NavLink to="/news">News</NavLink>
+          <NavLink to="/help">Help</NavLink>
           {isModerator && (
             <NavLink to="/moderation" end>
               Moderation
@@ -52,6 +55,7 @@ export function Layout() {
       <main>
         <Outlet />
       </main>
+      <HelpWidget />
     </div>
   )
 }
