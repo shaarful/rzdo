@@ -225,6 +225,10 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "RZDO-EWS API",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "ENUM_NAME_OVERRIDES": {
+        "EventStatusEnum": "events.models.Event.Status",
+        "DuplicateStatusEnum": "moderation.models.DuplicateCandidate.Status",
+    },
 }
 
 # Structured JSON logs (NFR §4.2.2). Replace with structlog config when wiring up.

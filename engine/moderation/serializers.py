@@ -1,6 +1,7 @@
 """Serializers for the moderation API (moderators only)."""
 from __future__ import annotations
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from events.models import Event, EventSource
@@ -10,6 +11,7 @@ from .models import AuditEntry, DuplicateCandidate
 
 class EventListSerializer(serializers.ModelSerializer):
     place = serializers.CharField(read_only=True)
+    flags = serializers.ListField(child=serializers.CharField(), read_only=True)
     source_name = serializers.SerializerMethodField()
     source_type = serializers.SerializerMethodField()
     source_count = serializers.SerializerMethodField()
@@ -23,6 +25,7 @@ class EventListSerializer(serializers.ModelSerializer):
             "flags", "source_name", "source_type", "source_count", "version",
             "created_at", "updated_at",
         )
+        read_only_fields = fields
 
     def _primary(self, event: Event):
         primary = event.primary_source()
@@ -63,7 +66,9 @@ class EventSourceSerializer(serializers.ModelSerializer):
     class Meta:
         model = EventSource
         fields = ("id", "is_primary", "added_at", "article")
+        read_only_fields = fields
 
+    @extend_schema_field(ArticleSerializer)
     def get_article(self, source: EventSource) -> dict:
         article = source.article
         extraction = getattr(article, "extraction", None)
@@ -83,33 +88,42 @@ class EventSourceSerializer(serializers.ModelSerializer):
         }).data
 
 
+class EventDetailFieldsSerializer(serializers.ModelSerializer):
+    """Every field of an event, without its sources (used for duplicates side by side)."""
+
+    place = serializers.CharField(read_only=True)
+    flags = serializers.ListField(child=serializers.CharField(), read_only=True)
+
+    class Meta:
+        model = Event
+        fields = ("id", "title", "status", "place", "reference_date", "flags", "version",
+                  "disease_as_extracted", *Event.EDITABLE_FIELDS)
+        read_only_fields = fields
+
+
 class DuplicateSerializer(serializers.ModelSerializer):
     other = serializers.SerializerMethodField()
 
     class Meta:
         model = DuplicateCandidate
         fields = ("id", "score", "reasons", "status", "created_at", "other")
+        read_only_fields = fields
 
+    reasons = serializers.ListField(child=serializers.CharField(), read_only=True)
+
+    @extend_schema_field(EventDetailFieldsSerializer)
     def get_other(self, candidate: DuplicateCandidate) -> dict:
         event = self.context["event"]
         return EventDetailFieldsSerializer(candidate.other(event)).data
-
-
-class EventDetailFieldsSerializer(serializers.ModelSerializer):
-    """Every field of an event, without its sources (used for duplicates side by side)."""
-
-    place = serializers.CharField(read_only=True)
-
-    class Meta:
-        model = Event
-        fields = ("id", "title", "status", "place", "reference_date", "flags", "version",
-                  "disease_as_extracted", *Event.EDITABLE_FIELDS)
 
 
 class EventDetailSerializer(serializers.ModelSerializer):
     place = serializers.CharField(read_only=True)
     corroborating_sources_count = serializers.IntegerField(read_only=True)
     reviewed_by = serializers.SerializerMethodField()
+    flags = serializers.ListField(child=serializers.CharField(), read_only=True)
+    edited_fields = serializers.ListField(child=serializers.CharField(), read_only=True)
+    llm_original = serializers.DictField(read_only=True)
     sources = EventSourceSerializer(many=True, read_only=True)
     duplicates = serializers.SerializerMethodField()
     record = serializers.SerializerMethodField()
@@ -123,11 +137,13 @@ class EventDetailSerializer(serializers.ModelSerializer):
             "reviewed_by", "reviewed_at", "review_note", "merged_into",
             "created_at", "updated_at", "sources", "duplicates",
         )
+        read_only_fields = fields
 
     def get_reviewed_by(self, event: Event) -> str | None:
         user = event.reviewed_by
         return (user.email or user.get_username()) if user else None
 
+    @extend_schema_field(DuplicateSerializer(many=True))
     def get_duplicates(self, event: Event) -> list[dict]:
         from django.db.models import Q
 
@@ -136,6 +152,7 @@ class EventDetailSerializer(serializers.ModelSerializer):
         ).select_related("event", "candidate")
         return DuplicateSerializer(candidates, many=True, context={"event": event}).data
 
+    @extend_schema_field(serializers.DictField())
     def get_record(self, event: Event) -> dict:
         """The FR-09 record as it stands, moderator edits included."""
         return event.record()
@@ -184,6 +201,9 @@ class AuditEntrySerializer(serializers.ModelSerializer):
     class Meta:
         model = AuditEntry
         fields = ("id", "action", "action_label", "actor", "changes", "note", "created_at")
+        read_only_fields = fields
+
+    changes = serializers.DictField(read_only=True)
 
 
 class SummarySerializer(serializers.Serializer):

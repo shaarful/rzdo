@@ -18,9 +18,486 @@ paths:
               schema:
                 $ref: '#/components/schemas/Me'
           description: ''
+  /api/v1/moderation/diseases/:
+    get:
+      operationId: moderation_diseases_retrieve
+      description: Canonical disease names a moderator can pick from.
+      tags:
+      - moderation
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+          description: ''
+  /api/v1/moderation/duplicates/{id}/dismiss/:
+    post:
+      operationId: moderation_duplicates_dismiss_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - moderation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Dismiss'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Dismiss'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Dismiss'
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/moderation/events/:
+    get:
+      operationId: moderation_events_list
+      parameters:
+      - in: query
+        name: country
+        schema:
+          type: string
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: disease
+        schema:
+          type: string
+      - in: query
+        name: flag
+        schema:
+          type: string
+          enum:
+          - large_numbers
+          - no_date
+          - no_location
+          - possible_duplicate
+          - snippet_only
+          - source_updated
+          - unknown_disease
+      - in: query
+        name: ordering
+        schema:
+          type: string
+          enum:
+          - cases
+          - country
+          - date
+          - disease
+          - newest
+          - oldest
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Search title, disease, place and summary.
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - approved
+          - escalated
+          - merged
+          - pending
+          - rejected
+          - withdrawn
+      - in: query
+        name: tab
+        schema:
+          type: string
+          enum:
+          - all
+          - escalated
+          - flagged
+          - pending
+      tags:
+      - moderation
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEventListList'
+          description: ''
+  /api/v1/moderation/events/{id}/:
+    get:
+      operationId: moderation_events_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this event.
+        required: true
+      tags:
+      - moderation
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDetail'
+          description: ''
+    patch:
+      operationId: moderation_events_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this event.
+        required: true
+      tags:
+      - moderation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEventEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEventEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEventEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDetail'
+          description: ''
+  /api/v1/moderation/events/{id}/approve/:
+    post:
+      operationId: moderation_events_approve_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this event.
+        required: true
+      tags:
+      - moderation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Action'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Action'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Action'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDetail'
+          description: ''
+  /api/v1/moderation/events/{id}/audit/:
+    get:
+      operationId: moderation_events_audit_list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this event.
+        required: true
+      tags:
+      - moderation
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditEntry'
+          description: ''
+  /api/v1/moderation/events/{id}/escalate/:
+    post:
+      operationId: moderation_events_escalate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this event.
+        required: true
+      tags:
+      - moderation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Action'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Action'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Action'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDetail'
+          description: ''
+  /api/v1/moderation/events/{id}/merge/:
+    post:
+      operationId: moderation_events_merge_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this event.
+        required: true
+      tags:
+      - moderation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Merge'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Merge'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Merge'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDetail'
+          description: ''
+  /api/v1/moderation/events/{id}/next/:
+    get:
+      operationId: moderation_events_next_retrieve
+      description: The event after this one in the same queue view, for "approve and
+        go to next".
+      parameters:
+      - in: query
+        name: country
+        schema:
+          type: string
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: disease
+        schema:
+          type: string
+      - in: query
+        name: flag
+        schema:
+          type: string
+          enum:
+          - large_numbers
+          - no_date
+          - no_location
+          - possible_duplicate
+          - snippet_only
+          - source_updated
+          - unknown_disease
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this event.
+        required: true
+      - in: query
+        name: ordering
+        schema:
+          type: string
+          enum:
+          - cases
+          - country
+          - date
+          - disease
+          - newest
+          - oldest
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Search title, disease, place and summary.
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - approved
+          - escalated
+          - merged
+          - pending
+          - rejected
+          - withdrawn
+      - in: query
+        name: tab
+        schema:
+          type: string
+      tags:
+      - moderation
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    nullable: true
+          description: ''
+  /api/v1/moderation/events/{id}/reject/:
+    post:
+      operationId: moderation_events_reject_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this event.
+        required: true
+      tags:
+      - moderation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reject'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Reject'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Reject'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDetail'
+          description: ''
+  /api/v1/moderation/events/{id}/reopen/:
+    post:
+      operationId: moderation_events_reopen_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this event.
+        required: true
+      tags:
+      - moderation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Action'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Action'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Action'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDetail'
+          description: ''
+  /api/v1/moderation/summary/:
+    get:
+      operationId: moderation_summary_retrieve
+      description: Counts for the queue tabs and the badge in the top bar (FR-16 in-app
+        notification).
+      tags:
+      - moderation
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Summary'
+          description: ''
   /api/v1/sources/:
     get:
       operationId: sources_list
+      description: Source configuration is for system administrators; everyone else
+        gets 403 (FR-02).
       parameters:
       - name: page
         required: false
@@ -41,6 +518,8 @@ paths:
           description: ''
     post:
       operationId: sources_create
+      description: Source configuration is for system administrators; everyone else
+        gets 403 (FR-02).
       tags:
       - sources
       requestBody:
@@ -67,6 +546,8 @@ paths:
   /api/v1/sources/{id}/:
     get:
       operationId: sources_retrieve
+      description: Source configuration is for system administrators; everyone else
+        gets 403 (FR-02).
       parameters:
       - in: path
         name: id
@@ -87,6 +568,8 @@ paths:
           description: ''
     put:
       operationId: sources_update
+      description: Source configuration is for system administrators; everyone else
+        gets 403 (FR-02).
       parameters:
       - in: path
         name: id
@@ -119,6 +602,8 @@ paths:
           description: ''
     patch:
       operationId: sources_partial_update
+      description: Source configuration is for system administrators; everyone else
+        gets 403 (FR-02).
       parameters:
       - in: path
         name: id
@@ -150,6 +635,8 @@ paths:
           description: ''
     delete:
       operationId: sources_destroy
+      description: Source configuration is for system administrators; everyone else
+        gets 403 (FR-02).
       parameters:
       - in: path
         name: id
@@ -166,6 +653,124 @@ paths:
           description: No response body
 components:
   schemas:
+    Action:
+      type: object
+      properties:
+        version:
+          type: integer
+        note:
+          type: string
+          default: ''
+      required:
+      - version
+    ActionEnum:
+      enum:
+      - created
+      - refreshed
+      - source_updated
+      - withdrawn
+      - edited
+      - approved
+      - rejected
+      - escalated
+      - reopened
+      - merged
+      - duplicate_suggested
+      - duplicate_dismissed
+      type: string
+      description: |-
+        * `created` - Created from LLM output
+        * `refreshed` - Refreshed from a new extraction
+        * `source_updated` - Article extracted again
+        * `withdrawn` - Withdrawn by a new extraction
+        * `edited` - Edited
+        * `approved` - Approved
+        * `rejected` - Rejected
+        * `escalated` - Escalated
+        * `reopened` - Reopened
+        * `merged` - Merged
+        * `duplicate_suggested` - Possible duplicate found
+        * `duplicate_dismissed` - Not a duplicate
+    Article:
+      type: object
+      description: The article behind an event, as the review screen shows it.
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        url:
+          type: string
+        source_name:
+          type: string
+        source_type:
+          type: string
+        language:
+          type: string
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        body:
+          type: string
+        translated_title:
+          type: string
+        translated_body:
+          type: string
+        summary:
+          type: string
+        snippet_only:
+          type: boolean
+      required:
+      - body
+      - id
+      - language
+      - published_at
+      - snippet_only
+      - source_name
+      - source_type
+      - summary
+      - title
+      - translated_body
+      - translated_title
+      - url
+    AuditEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        action:
+          allOf:
+          - $ref: '#/components/schemas/ActionEnum'
+          readOnly: true
+        action_label:
+          type: string
+        actor:
+          type: string
+        changes:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+          description: The moderator's rationale.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - action_label
+      - actor
+      - changes
+      - created_at
+      - id
+      - note
+    BlankEnum:
+      enum:
+      - ''
     ContentTypeEnum:
       enum:
       - html
@@ -176,6 +781,551 @@ components:
         * `html` - News / HTML bulletin
         * `rss` - RSS / Atom feed
         * `eios` - WHO-EIOS authenticated feed
+    Dismiss:
+      type: object
+      properties:
+        note:
+          type: string
+          default: ''
+    Duplicate:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        score:
+          type: number
+          format: double
+          readOnly: true
+          description: 0–1; higher means more likely the same event.
+        reasons:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/DuplicateStatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        other:
+          allOf:
+          - $ref: '#/components/schemas/EventDetailFields'
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - other
+      - reasons
+      - score
+      - status
+    DuplicateStatusEnum:
+      enum:
+      - open
+      - merged
+      - dismissed
+      - closed
+      type: string
+      description: |-
+        * `open` - Waiting for a moderator
+        * `merged` - Merged
+        * `dismissed` - Not a duplicate
+        * `closed` - Closed (one event was merged elsewhere)
+    EventDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/EventStatusEnum'
+          readOnly: true
+        place:
+          type: string
+          readOnly: true
+        reference_date:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          description: The event date, else the publication date. Used by the epi
+            curve, the filters and duplicate detection.
+        flags:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+          description: Raised on every change, so two moderators cannot overwrite
+            each other's work.
+        disease_as_extracted:
+          type: string
+          readOnly: true
+        disease:
+          type: string
+          readOnly: true
+          description: Canonical name from the disease keyword list; empty when the
+            extracted name matched none (flagged unknown_disease).
+        host:
+          type: string
+          readOnly: true
+        affected_population_size:
+          type: integer
+          readOnly: true
+          nullable: true
+        country:
+          type: string
+          readOnly: true
+        division:
+          type: string
+          readOnly: true
+        district:
+          type: string
+          readOnly: true
+        village:
+          type: string
+          readOnly: true
+        latitude:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+        location_type:
+          allOf:
+          - $ref: '#/components/schemas/LocationTypeEnum'
+          readOnly: true
+        event_date:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        publication_date:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        confirmed_case_count:
+          type: integer
+          readOnly: true
+          nullable: true
+        suspected_case_count:
+          type: integer
+          readOnly: true
+          nullable: true
+        fatality_count:
+          type: integer
+          readOnly: true
+          nullable: true
+        response_action:
+          type: string
+          readOnly: true
+        responding_authority:
+          type: string
+          readOnly: true
+        summary:
+          type: string
+          readOnly: true
+          description: About 100 words, in English (FR-10).
+        llm_original:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        edited_fields:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        record:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        corroborating_sources_count:
+          type: integer
+          readOnly: true
+        reviewed_by:
+          type: string
+          nullable: true
+          readOnly: true
+        reviewed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        review_note:
+          type: string
+          readOnly: true
+        merged_into:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventSource'
+          readOnly: true
+        duplicates:
+          type: array
+          items:
+            $ref: '#/components/schemas/Duplicate'
+          readOnly: true
+      required:
+      - affected_population_size
+      - confirmed_case_count
+      - corroborating_sources_count
+      - country
+      - created_at
+      - disease
+      - disease_as_extracted
+      - district
+      - division
+      - duplicates
+      - edited_fields
+      - event_date
+      - fatality_count
+      - flags
+      - host
+      - id
+      - latitude
+      - llm_original
+      - location_type
+      - longitude
+      - merged_into
+      - place
+      - publication_date
+      - record
+      - reference_date
+      - responding_authority
+      - response_action
+      - review_note
+      - reviewed_at
+      - reviewed_by
+      - sources
+      - status
+      - summary
+      - suspected_case_count
+      - title
+      - updated_at
+      - version
+      - village
+    EventDetailFields:
+      type: object
+      description: Every field of an event, without its sources (used for duplicates
+        side by side).
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/EventStatusEnum'
+          readOnly: true
+        place:
+          type: string
+          readOnly: true
+        reference_date:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          description: The event date, else the publication date. Used by the epi
+            curve, the filters and duplicate detection.
+        flags:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+          description: Raised on every change, so two moderators cannot overwrite
+            each other's work.
+        disease_as_extracted:
+          type: string
+          readOnly: true
+        disease:
+          type: string
+          readOnly: true
+          description: Canonical name from the disease keyword list; empty when the
+            extracted name matched none (flagged unknown_disease).
+        host:
+          type: string
+          readOnly: true
+        affected_population_size:
+          type: integer
+          readOnly: true
+          nullable: true
+        country:
+          type: string
+          readOnly: true
+        division:
+          type: string
+          readOnly: true
+        district:
+          type: string
+          readOnly: true
+        village:
+          type: string
+          readOnly: true
+        latitude:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+        location_type:
+          allOf:
+          - $ref: '#/components/schemas/LocationTypeEnum'
+          readOnly: true
+        event_date:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        publication_date:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        confirmed_case_count:
+          type: integer
+          readOnly: true
+          nullable: true
+        suspected_case_count:
+          type: integer
+          readOnly: true
+          nullable: true
+        fatality_count:
+          type: integer
+          readOnly: true
+          nullable: true
+        response_action:
+          type: string
+          readOnly: true
+        responding_authority:
+          type: string
+          readOnly: true
+        summary:
+          type: string
+          readOnly: true
+          description: About 100 words, in English (FR-10).
+      required:
+      - affected_population_size
+      - confirmed_case_count
+      - country
+      - disease
+      - disease_as_extracted
+      - district
+      - division
+      - event_date
+      - fatality_count
+      - flags
+      - host
+      - id
+      - latitude
+      - location_type
+      - longitude
+      - place
+      - publication_date
+      - reference_date
+      - responding_authority
+      - response_action
+      - status
+      - summary
+      - suspected_case_count
+      - title
+      - version
+      - village
+    EventList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/EventStatusEnum'
+          readOnly: true
+        disease:
+          type: string
+          readOnly: true
+          description: Canonical name from the disease keyword list; empty when the
+            extracted name matched none (flagged unknown_disease).
+        disease_as_extracted:
+          type: string
+          readOnly: true
+        host:
+          type: string
+          readOnly: true
+        country:
+          type: string
+          readOnly: true
+        division:
+          type: string
+          readOnly: true
+        district:
+          type: string
+          readOnly: true
+        village:
+          type: string
+          readOnly: true
+        place:
+          type: string
+          readOnly: true
+        reference_date:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          description: The event date, else the publication date. Used by the epi
+            curve, the filters and duplicate detection.
+        confirmed_case_count:
+          type: integer
+          readOnly: true
+          nullable: true
+        suspected_case_count:
+          type: integer
+          readOnly: true
+          nullable: true
+        fatality_count:
+          type: integer
+          readOnly: true
+          nullable: true
+        flags:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        source_name:
+          type: string
+          nullable: true
+          readOnly: true
+        source_type:
+          type: string
+          nullable: true
+          readOnly: true
+        source_count:
+          type: integer
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+          description: Raised on every change, so two moderators cannot overwrite
+            each other's work.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - confirmed_case_count
+      - country
+      - created_at
+      - disease
+      - disease_as_extracted
+      - district
+      - division
+      - fatality_count
+      - flags
+      - host
+      - id
+      - place
+      - reference_date
+      - source_count
+      - source_name
+      - source_type
+      - status
+      - suspected_case_count
+      - title
+      - updated_at
+      - version
+      - village
+    EventSource:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        is_primary:
+          type: boolean
+          readOnly: true
+        added_at:
+          type: string
+          format: date-time
+          readOnly: true
+        article:
+          allOf:
+          - $ref: '#/components/schemas/Article'
+          readOnly: true
+      required:
+      - added_at
+      - article
+      - id
+      - is_primary
+    EventStatusEnum:
+      enum:
+      - pending
+      - approved
+      - rejected
+      - escalated
+      - merged
+      - withdrawn
+      type: string
+      description: |-
+        * `pending` - Pending review
+        * `approved` - Approved
+        * `rejected` - Rejected
+        * `escalated` - Escalated
+        * `merged` - Merged into another event
+        * `withdrawn` - Withdrawn (no longer in the article)
+    LocationTypeEnum:
+      enum:
+      - community
+      - farm
+      - market
+      - slaughterhouse
+      - wildlife_habitat
+      type: string
+      description: |-
+        * `community` - Community
+        * `farm` - Farm
+        * `market` - Market
+        * `slaughterhouse` - Slaughterhouse
+        * `wildlife_habitat` - Wildlife habitat
     Me:
       type: object
       properties:
@@ -198,9 +1348,52 @@ components:
       - email
       - name
       - role
+    Merge:
+      type: object
+      properties:
+        version:
+          type: integer
+        into:
+          type: integer
+          description: The event to keep.
+        take_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/TakeFieldsEnum'
+          description: Fields whose value comes from this event rather than the kept
+            one.
+        note:
+          type: string
+          default: ''
+      required:
+      - into
+      - version
     NullEnum:
       enum:
       - null
+    PaginatedEventListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventList'
     PaginatedSourceList:
       type: object
       required:
@@ -224,6 +1417,87 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Source'
+    PatchedEventEdit:
+      type: object
+      description: 'PATCH body: any editable fields, plus the version the client loaded.'
+      properties:
+        disease:
+          type: string
+          description: Canonical name from the disease keyword list; empty when the
+            extracted name matched none (flagged unknown_disease).
+          maxLength: 255
+        host:
+          type: string
+          maxLength: 255
+        affected_population_size:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        country:
+          type: string
+          maxLength: 255
+        division:
+          type: string
+          maxLength: 255
+        district:
+          type: string
+          maxLength: 255
+        village:
+          type: string
+          maxLength: 255
+        latitude:
+          type: number
+          format: double
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          nullable: true
+        location_type:
+          oneOf:
+          - $ref: '#/components/schemas/LocationTypeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        event_date:
+          type: string
+          format: date
+          nullable: true
+        publication_date:
+          type: string
+          format: date
+          nullable: true
+        confirmed_case_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        suspected_case_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        fatality_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        response_action:
+          type: string
+        responding_authority:
+          type: string
+          maxLength: 255
+        summary:
+          type: string
+          description: About 100 words, in English (FR-10).
+        version:
+          type: integer
+        note:
+          type: string
+          default: ''
     PatchedSource:
       type: object
       properties:
@@ -246,15 +1520,13 @@ components:
           maxLength: 10
         crawl_interval_seconds:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
           description: How often to crawl this source. Defaults to CRAWLER_DEFAULT_INTERVAL_SECONDS.
         crawl_depth:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
           description: 1 = this URL is a single article. 2 = this URL is a list of
             articles, so follow its links. 3 = also follow links found on those pages.
         keyword_filter_overrides:
@@ -267,25 +1539,34 @@ components:
             test-crawl.
         notes:
           type: string
+        test_crawl_passed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          description: When a crawl of the current URL and type last finished without
+            error. The source can be put on the schedule only after one has (FR-04).
         last_crawled_at:
           type: string
           format: date-time
+          readOnly: true
           nullable: true
         next_crawl_at:
           type: string
           format: date-time
+          readOnly: true
           nullable: true
           description: Computed by scheduler after each run.
         consecutive_failures:
           type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
+          readOnly: true
         is_temporarily_unavailable:
           type: boolean
+          readOnly: true
         unavailable_until:
           type: string
           format: date-time
+          readOnly: true
           nullable: true
         created_at:
           type: string
@@ -297,7 +1578,18 @@ components:
           readOnly: true
         added_by:
           type: integer
+          readOnly: true
           nullable: true
+    Reject:
+      type: object
+      properties:
+        version:
+          type: integer
+        reason:
+          type: string
+      required:
+      - reason
+      - version
     RoleEnum:
       enum:
       - Admin
@@ -330,15 +1622,13 @@ components:
           maxLength: 10
         crawl_interval_seconds:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
           description: How often to crawl this source. Defaults to CRAWLER_DEFAULT_INTERVAL_SECONDS.
         crawl_depth:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
           description: 1 = this URL is a single article. 2 = this URL is a list of
             articles, so follow its links. 3 = also follow links found on those pages.
         keyword_filter_overrides:
@@ -351,25 +1641,34 @@ components:
             test-crawl.
         notes:
           type: string
+        test_crawl_passed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          description: When a crawl of the current URL and type last finished without
+            error. The source can be put on the schedule only after one has (FR-04).
         last_crawled_at:
           type: string
           format: date-time
+          readOnly: true
           nullable: true
         next_crawl_at:
           type: string
           format: date-time
+          readOnly: true
           nullable: true
           description: Computed by scheduler after each run.
         consecutive_failures:
           type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
+          readOnly: true
         is_temporarily_unavailable:
           type: boolean
+          readOnly: true
         unavailable_until:
           type: string
           format: date-time
+          readOnly: true
           nullable: true
         created_at:
           type: string
@@ -381,13 +1680,77 @@ components:
           readOnly: true
         added_by:
           type: integer
+          readOnly: true
           nullable: true
       required:
+      - added_by
+      - consecutive_failures
       - created_at
       - id
+      - is_temporarily_unavailable
+      - last_crawled_at
       - name
+      - next_crawl_at
+      - test_crawl_passed_at
+      - unavailable_until
       - updated_at
       - url
+    Summary:
+      type: object
+      properties:
+        pending:
+          type: integer
+        escalated:
+          type: integer
+        flagged:
+          type: integer
+        duplicates:
+          type: integer
+      required:
+      - duplicates
+      - escalated
+      - flagged
+      - pending
+    TakeFieldsEnum:
+      enum:
+      - disease
+      - host
+      - affected_population_size
+      - country
+      - division
+      - district
+      - village
+      - latitude
+      - longitude
+      - location_type
+      - event_date
+      - publication_date
+      - confirmed_case_count
+      - suspected_case_count
+      - fatality_count
+      - response_action
+      - responding_authority
+      - summary
+      type: string
+      description: |-
+        * `disease` - disease
+        * `host` - host
+        * `affected_population_size` - affected_population_size
+        * `country` - country
+        * `division` - division
+        * `district` - district
+        * `village` - village
+        * `latitude` - latitude
+        * `longitude` - longitude
+        * `location_type` - location_type
+        * `event_date` - event_date
+        * `publication_date` - publication_date
+        * `confirmed_case_count` - confirmed_case_count
+        * `suspected_case_count` - suspected_case_count
+        * `fatality_count` - fatality_count
+        * `response_action` - response_action
+        * `responding_authority` - responding_authority
+        * `summary` - summary
   securitySchemes:
     cookieAuth:
       type: apiKey

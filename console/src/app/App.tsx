@@ -3,6 +3,7 @@ import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 
 import { DashboardPage } from '../features/dashboard/DashboardPage.tsx'
+import { EventReviewPage } from '../features/moderation/EventReviewPage.tsx'
 import { ModerationPage } from '../features/moderation/ModerationPage.tsx'
 import { NotFoundPage } from '../shared/NotFoundPage.tsx'
 import { Layout } from './Layout.tsx'
@@ -22,6 +23,14 @@ const router = createBrowserRouter([
         element: (
           <RequireRole role="Moderator">
             <ModerationPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: 'moderation/events/:id',
+        element: (
+          <RequireRole role="Moderator">
+            <EventReviewPage />
           </RequireRole>
         ),
       },

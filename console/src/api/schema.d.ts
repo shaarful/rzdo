@@ -20,6 +20,201 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/moderation/diseases/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Canonical disease names a moderator can pick from. */
+        get: operations["moderation_diseases_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/duplicates/{id}/dismiss/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["moderation_duplicates_dismiss_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/events/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["moderation_events_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/events/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["moderation_events_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["moderation_events_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/moderation/events/{id}/approve/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["moderation_events_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/events/{id}/audit/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["moderation_events_audit_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/events/{id}/escalate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["moderation_events_escalate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/events/{id}/merge/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["moderation_events_merge_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/events/{id}/next/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The event after this one in the same queue view, for "approve and go to next". */
+        get: operations["moderation_events_next_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/events/{id}/reject/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["moderation_events_reject_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/events/{id}/reopen/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["moderation_events_reopen_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/moderation/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Counts for the queue tabs and the badge in the top bar (FR-16 in-app notification). */
+        get: operations["moderation_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sources/": {
         parameters: {
             query?: never;
@@ -27,8 +222,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Source configuration is for system administrators; everyone else gets 403 (FR-02). */
         get: operations["sources_list"];
         put?: never;
+        /** @description Source configuration is for system administrators; everyone else gets 403 (FR-02). */
         post: operations["sources_create"];
         delete?: never;
         options?: never;
@@ -43,12 +240,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Source configuration is for system administrators; everyone else gets 403 (FR-02). */
         get: operations["sources_retrieve"];
+        /** @description Source configuration is for system administrators; everyone else gets 403 (FR-02). */
         put: operations["sources_update"];
         post?: never;
+        /** @description Source configuration is for system administrators; everyone else gets 403 (FR-02). */
         delete: operations["sources_destroy"];
         options?: never;
         head?: never;
+        /** @description Source configuration is for system administrators; everyone else gets 403 (FR-02). */
         patch: operations["sources_partial_update"];
         trace?: never;
     };
@@ -56,6 +257,58 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Action: {
+            version: number;
+            /** @default  */
+            note: string;
+        };
+        /**
+         * @description * `created` - Created from LLM output
+         *     * `refreshed` - Refreshed from a new extraction
+         *     * `source_updated` - Article extracted again
+         *     * `withdrawn` - Withdrawn by a new extraction
+         *     * `edited` - Edited
+         *     * `approved` - Approved
+         *     * `rejected` - Rejected
+         *     * `escalated` - Escalated
+         *     * `reopened` - Reopened
+         *     * `merged` - Merged
+         *     * `duplicate_suggested` - Possible duplicate found
+         *     * `duplicate_dismissed` - Not a duplicate
+         * @enum {string}
+         */
+        ActionEnum: "created" | "refreshed" | "source_updated" | "withdrawn" | "edited" | "approved" | "rejected" | "escalated" | "reopened" | "merged" | "duplicate_suggested" | "duplicate_dismissed";
+        /** @description The article behind an event, as the review screen shows it. */
+        Article: {
+            id: number;
+            title: string;
+            url: string;
+            source_name: string;
+            source_type: string;
+            language: string;
+            /** Format: date-time */
+            published_at: string | null;
+            body: string;
+            translated_title: string;
+            translated_body: string;
+            summary: string;
+            snippet_only: boolean;
+        };
+        AuditEntry: {
+            readonly id: number;
+            readonly action: components["schemas"]["ActionEnum"];
+            action_label: string;
+            actor: string;
+            readonly changes: {
+                [key: string]: unknown;
+            };
+            /** @description The moderator's rationale. */
+            readonly note: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /** @enum {unknown} */
+        BlankEnum: "";
         /**
          * @description * `html` - News / HTML bulletin
          *     * `rss` - RSS / Atom feed
@@ -63,6 +316,187 @@ export interface components {
          * @enum {string}
          */
         ContentTypeEnum: "html" | "rss" | "eios";
+        Dismiss: {
+            /** @default  */
+            note: string;
+        };
+        Duplicate: {
+            readonly id: number;
+            /**
+             * Format: double
+             * @description 0–1; higher means more likely the same event.
+             */
+            readonly score: number;
+            readonly reasons: string[];
+            readonly status: components["schemas"]["DuplicateStatusEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly other: components["schemas"]["EventDetailFields"];
+        };
+        /**
+         * @description * `open` - Waiting for a moderator
+         *     * `merged` - Merged
+         *     * `dismissed` - Not a duplicate
+         *     * `closed` - Closed (one event was merged elsewhere)
+         * @enum {string}
+         */
+        DuplicateStatusEnum: "open" | "merged" | "dismissed" | "closed";
+        EventDetail: {
+            readonly id: number;
+            readonly title: string;
+            readonly status: components["schemas"]["EventStatusEnum"];
+            readonly place: string;
+            /**
+             * Format: date
+             * @description The event date, else the publication date. Used by the epi curve, the filters and duplicate detection.
+             */
+            readonly reference_date: string | null;
+            readonly flags: string[];
+            /** @description Raised on every change, so two moderators cannot overwrite each other's work. */
+            readonly version: number;
+            readonly disease_as_extracted: string;
+            /** @description Canonical name from the disease keyword list; empty when the extracted name matched none (flagged unknown_disease). */
+            readonly disease: string;
+            readonly host: string;
+            readonly affected_population_size: number | null;
+            readonly country: string;
+            readonly division: string;
+            readonly district: string;
+            readonly village: string;
+            /** Format: double */
+            readonly latitude: number | null;
+            /** Format: double */
+            readonly longitude: number | null;
+            readonly location_type: components["schemas"]["LocationTypeEnum"];
+            /** Format: date */
+            readonly event_date: string | null;
+            /** Format: date */
+            readonly publication_date: string | null;
+            readonly confirmed_case_count: number | null;
+            readonly suspected_case_count: number | null;
+            readonly fatality_count: number | null;
+            readonly response_action: string;
+            readonly responding_authority: string;
+            /** @description About 100 words, in English (FR-10). */
+            readonly summary: string;
+            readonly llm_original: {
+                [key: string]: unknown;
+            };
+            readonly edited_fields: string[];
+            readonly record: {
+                [key: string]: unknown;
+            };
+            readonly corroborating_sources_count: number;
+            readonly reviewed_by: string | null;
+            /** Format: date-time */
+            readonly reviewed_at: string | null;
+            readonly review_note: string;
+            readonly merged_into: number | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+            readonly sources: components["schemas"]["EventSource"][];
+            readonly duplicates: components["schemas"]["Duplicate"][];
+        };
+        /** @description Every field of an event, without its sources (used for duplicates side by side). */
+        EventDetailFields: {
+            readonly id: number;
+            readonly title: string;
+            readonly status: components["schemas"]["EventStatusEnum"];
+            readonly place: string;
+            /**
+             * Format: date
+             * @description The event date, else the publication date. Used by the epi curve, the filters and duplicate detection.
+             */
+            readonly reference_date: string | null;
+            readonly flags: string[];
+            /** @description Raised on every change, so two moderators cannot overwrite each other's work. */
+            readonly version: number;
+            readonly disease_as_extracted: string;
+            /** @description Canonical name from the disease keyword list; empty when the extracted name matched none (flagged unknown_disease). */
+            readonly disease: string;
+            readonly host: string;
+            readonly affected_population_size: number | null;
+            readonly country: string;
+            readonly division: string;
+            readonly district: string;
+            readonly village: string;
+            /** Format: double */
+            readonly latitude: number | null;
+            /** Format: double */
+            readonly longitude: number | null;
+            readonly location_type: components["schemas"]["LocationTypeEnum"];
+            /** Format: date */
+            readonly event_date: string | null;
+            /** Format: date */
+            readonly publication_date: string | null;
+            readonly confirmed_case_count: number | null;
+            readonly suspected_case_count: number | null;
+            readonly fatality_count: number | null;
+            readonly response_action: string;
+            readonly responding_authority: string;
+            /** @description About 100 words, in English (FR-10). */
+            readonly summary: string;
+        };
+        EventList: {
+            readonly id: number;
+            readonly title: string;
+            readonly status: components["schemas"]["EventStatusEnum"];
+            /** @description Canonical name from the disease keyword list; empty when the extracted name matched none (flagged unknown_disease). */
+            readonly disease: string;
+            readonly disease_as_extracted: string;
+            readonly host: string;
+            readonly country: string;
+            readonly division: string;
+            readonly district: string;
+            readonly village: string;
+            readonly place: string;
+            /**
+             * Format: date
+             * @description The event date, else the publication date. Used by the epi curve, the filters and duplicate detection.
+             */
+            readonly reference_date: string | null;
+            readonly confirmed_case_count: number | null;
+            readonly suspected_case_count: number | null;
+            readonly fatality_count: number | null;
+            readonly flags: string[];
+            readonly source_name: string | null;
+            readonly source_type: string | null;
+            readonly source_count: number;
+            /** @description Raised on every change, so two moderators cannot overwrite each other's work. */
+            readonly version: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        EventSource: {
+            readonly id: number;
+            readonly is_primary: boolean;
+            /** Format: date-time */
+            readonly added_at: string;
+            readonly article: components["schemas"]["Article"];
+        };
+        /**
+         * @description * `pending` - Pending review
+         *     * `approved` - Approved
+         *     * `rejected` - Rejected
+         *     * `escalated` - Escalated
+         *     * `merged` - Merged into another event
+         *     * `withdrawn` - Withdrawn (no longer in the article)
+         * @enum {string}
+         */
+        EventStatusEnum: "pending" | "approved" | "rejected" | "escalated" | "merged" | "withdrawn";
+        /**
+         * @description * `community` - Community
+         *     * `farm` - Farm
+         *     * `market` - Market
+         *     * `slaughterhouse` - Slaughterhouse
+         *     * `wildlife_habitat` - Wildlife habitat
+         * @enum {string}
+         */
+        LocationTypeEnum: "community" | "farm" | "market" | "slaughterhouse" | "wildlife_habitat";
         Me: {
             authenticated: boolean;
             /** Format: email */
@@ -70,8 +504,32 @@ export interface components {
             name: string | null;
             role: (components["schemas"]["RoleEnum"] | components["schemas"]["NullEnum"]) | null;
         };
+        Merge: {
+            version: number;
+            /** @description The event to keep. */
+            into: number;
+            /** @description Fields whose value comes from this event rather than the kept one. */
+            take_fields?: components["schemas"]["TakeFieldsEnum"][];
+            /** @default  */
+            note: string;
+        };
         /** @enum {unknown} */
         NullEnum: null;
+        PaginatedEventListList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["EventList"][];
+        };
         PaginatedSourceList: {
             /** @example 123 */
             count: number;
@@ -87,6 +545,40 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Source"][];
         };
+        /** @description PATCH body: any editable fields, plus the version the client loaded. */
+        PatchedEventEdit: {
+            /** @description Canonical name from the disease keyword list; empty when the extracted name matched none (flagged unknown_disease). */
+            disease?: string;
+            host?: string;
+            /** Format: int64 */
+            affected_population_size?: number | null;
+            country?: string;
+            division?: string;
+            district?: string;
+            village?: string;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
+            location_type?: components["schemas"]["LocationTypeEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: date */
+            event_date?: string | null;
+            /** Format: date */
+            publication_date?: string | null;
+            /** Format: int64 */
+            confirmed_case_count?: number | null;
+            /** Format: int64 */
+            suspected_case_count?: number | null;
+            /** Format: int64 */
+            fatality_count?: number | null;
+            response_action?: string;
+            responding_authority?: string;
+            /** @description About 100 words, in English (FR-10). */
+            summary?: string;
+            version?: number;
+            /** @default  */
+            note: string;
+        };
         PatchedSource: {
             readonly id?: number;
             name?: string;
@@ -95,38 +587,40 @@ export interface components {
             content_type?: components["schemas"]["ContentTypeEnum"];
             /** @description BCP-47 language tag (e.g. 'en', 'hi', 'bn'). Leave blank to auto-detect. */
             language_hint?: string;
-            /**
-             * Format: int64
-             * @description How often to crawl this source. Defaults to CRAWLER_DEFAULT_INTERVAL_SECONDS.
-             */
+            /** @description How often to crawl this source. Defaults to CRAWLER_DEFAULT_INTERVAL_SECONDS. */
             crawl_interval_seconds?: number;
-            /**
-             * Format: int64
-             * @description 1 = this URL is a single article. 2 = this URL is a list of articles, so follow its links. 3 = also follow links found on those pages.
-             */
+            /** @description 1 = this URL is a single article. 2 = this URL is a list of articles, so follow its links. 3 = also follow links found on those pages. */
             crawl_depth?: number;
             /** @description List of disease keywords specific to this source. Null = use the global active disease list (TBD-02). */
             keyword_filter_overrides?: unknown;
             /** @description Only active sources are scheduled. Set to True after a successful test-crawl. */
             is_active?: boolean;
             notes?: string;
+            /**
+             * Format: date-time
+             * @description When a crawl of the current URL and type last finished without error. The source can be put on the schedule only after one has (FR-04).
+             */
+            readonly test_crawl_passed_at?: string | null;
             /** Format: date-time */
-            last_crawled_at?: string | null;
+            readonly last_crawled_at?: string | null;
             /**
              * Format: date-time
              * @description Computed by scheduler after each run.
              */
-            next_crawl_at?: string | null;
-            /** Format: int64 */
-            consecutive_failures?: number;
-            is_temporarily_unavailable?: boolean;
+            readonly next_crawl_at?: string | null;
+            readonly consecutive_failures?: number;
+            readonly is_temporarily_unavailable?: boolean;
             /** Format: date-time */
-            unavailable_until?: string | null;
+            readonly unavailable_until?: string | null;
             /** Format: date-time */
             readonly created_at?: string;
             /** Format: date-time */
             readonly updated_at?: string;
-            added_by?: number | null;
+            readonly added_by?: number | null;
+        };
+        Reject: {
+            version: number;
+            reason: string;
         };
         /**
          * @description * `Admin` - Admin
@@ -143,39 +637,65 @@ export interface components {
             content_type?: components["schemas"]["ContentTypeEnum"];
             /** @description BCP-47 language tag (e.g. 'en', 'hi', 'bn'). Leave blank to auto-detect. */
             language_hint?: string;
-            /**
-             * Format: int64
-             * @description How often to crawl this source. Defaults to CRAWLER_DEFAULT_INTERVAL_SECONDS.
-             */
+            /** @description How often to crawl this source. Defaults to CRAWLER_DEFAULT_INTERVAL_SECONDS. */
             crawl_interval_seconds?: number;
-            /**
-             * Format: int64
-             * @description 1 = this URL is a single article. 2 = this URL is a list of articles, so follow its links. 3 = also follow links found on those pages.
-             */
+            /** @description 1 = this URL is a single article. 2 = this URL is a list of articles, so follow its links. 3 = also follow links found on those pages. */
             crawl_depth?: number;
             /** @description List of disease keywords specific to this source. Null = use the global active disease list (TBD-02). */
             keyword_filter_overrides?: unknown;
             /** @description Only active sources are scheduled. Set to True after a successful test-crawl. */
             is_active?: boolean;
             notes?: string;
+            /**
+             * Format: date-time
+             * @description When a crawl of the current URL and type last finished without error. The source can be put on the schedule only after one has (FR-04).
+             */
+            readonly test_crawl_passed_at: string | null;
             /** Format: date-time */
-            last_crawled_at?: string | null;
+            readonly last_crawled_at: string | null;
             /**
              * Format: date-time
              * @description Computed by scheduler after each run.
              */
-            next_crawl_at?: string | null;
-            /** Format: int64 */
-            consecutive_failures?: number;
-            is_temporarily_unavailable?: boolean;
+            readonly next_crawl_at: string | null;
+            readonly consecutive_failures: number;
+            readonly is_temporarily_unavailable: boolean;
             /** Format: date-time */
-            unavailable_until?: string | null;
+            readonly unavailable_until: string | null;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
             readonly updated_at: string;
-            added_by?: number | null;
+            readonly added_by: number | null;
         };
+        Summary: {
+            pending: number;
+            escalated: number;
+            flagged: number;
+            duplicates: number;
+        };
+        /**
+         * @description * `disease` - disease
+         *     * `host` - host
+         *     * `affected_population_size` - affected_population_size
+         *     * `country` - country
+         *     * `division` - division
+         *     * `district` - district
+         *     * `village` - village
+         *     * `latitude` - latitude
+         *     * `longitude` - longitude
+         *     * `location_type` - location_type
+         *     * `event_date` - event_date
+         *     * `publication_date` - publication_date
+         *     * `confirmed_case_count` - confirmed_case_count
+         *     * `suspected_case_count` - suspected_case_count
+         *     * `fatality_count` - fatality_count
+         *     * `response_action` - response_action
+         *     * `responding_authority` - responding_authority
+         *     * `summary` - summary
+         * @enum {string}
+         */
+        TakeFieldsEnum: "disease" | "host" | "affected_population_size" | "country" | "division" | "district" | "village" | "latitude" | "longitude" | "location_type" | "event_date" | "publication_date" | "confirmed_case_count" | "suspected_case_count" | "fatality_count" | "response_action" | "responding_authority" | "summary";
     };
     responses: never;
     parameters: never;
@@ -200,6 +720,349 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    moderation_diseases_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+        };
+    };
+    moderation_duplicates_dismiss_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["Dismiss"];
+                "application/x-www-form-urlencoded": components["schemas"]["Dismiss"];
+                "multipart/form-data": components["schemas"]["Dismiss"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    moderation_events_list: {
+        parameters: {
+            query?: {
+                country?: string;
+                date_from?: string;
+                date_to?: string;
+                disease?: string;
+                flag?: "large_numbers" | "no_date" | "no_location" | "possible_duplicate" | "snippet_only" | "source_updated" | "unknown_disease";
+                ordering?: "cases" | "country" | "date" | "disease" | "newest" | "oldest";
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Search title, disease, place and summary. */
+                q?: string;
+                status?: "approved" | "escalated" | "merged" | "pending" | "rejected" | "withdrawn";
+                tab?: "all" | "escalated" | "flagged" | "pending";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedEventListList"];
+                };
+            };
+        };
+    };
+    moderation_events_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this event. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDetail"];
+                };
+            };
+        };
+    };
+    moderation_events_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this event. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEventEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEventEdit"];
+                "multipart/form-data": components["schemas"]["PatchedEventEdit"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDetail"];
+                };
+            };
+        };
+    };
+    moderation_events_approve_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this event. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Action"];
+                "application/x-www-form-urlencoded": components["schemas"]["Action"];
+                "multipart/form-data": components["schemas"]["Action"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDetail"];
+                };
+            };
+        };
+    };
+    moderation_events_audit_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this event. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditEntry"][];
+                };
+            };
+        };
+    };
+    moderation_events_escalate_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this event. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Action"];
+                "application/x-www-form-urlencoded": components["schemas"]["Action"];
+                "multipart/form-data": components["schemas"]["Action"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDetail"];
+                };
+            };
+        };
+    };
+    moderation_events_merge_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this event. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Merge"];
+                "application/x-www-form-urlencoded": components["schemas"]["Merge"];
+                "multipart/form-data": components["schemas"]["Merge"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDetail"];
+                };
+            };
+        };
+    };
+    moderation_events_next_retrieve: {
+        parameters: {
+            query?: {
+                country?: string;
+                date_from?: string;
+                date_to?: string;
+                disease?: string;
+                flag?: "large_numbers" | "no_date" | "no_location" | "possible_duplicate" | "snippet_only" | "source_updated" | "unknown_disease";
+                ordering?: "cases" | "country" | "date" | "disease" | "newest" | "oldest";
+                /** @description Search title, disease, place and summary. */
+                q?: string;
+                status?: "approved" | "escalated" | "merged" | "pending" | "rejected" | "withdrawn";
+                tab?: string;
+            };
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this event. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id?: number | null;
+                    };
+                };
+            };
+        };
+    };
+    moderation_events_reject_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this event. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reject"];
+                "application/x-www-form-urlencoded": components["schemas"]["Reject"];
+                "multipart/form-data": components["schemas"]["Reject"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDetail"];
+                };
+            };
+        };
+    };
+    moderation_events_reopen_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this event. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Action"];
+                "application/x-www-form-urlencoded": components["schemas"]["Action"];
+                "multipart/form-data": components["schemas"]["Action"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventDetail"];
+                };
+            };
+        };
+    };
+    moderation_summary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Summary"];
                 };
             };
         };

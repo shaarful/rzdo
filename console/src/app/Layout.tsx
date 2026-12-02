@@ -1,9 +1,14 @@
 import { NavLink, Outlet } from 'react-router'
 
 import { hasRole, signInUrl, signOutUrl, useMe } from '../features/auth/useMe.ts'
+import { useModerationSummary } from '../features/moderation/api.ts'
 
 export function Layout() {
   const { data: me } = useMe()
+  const isModerator = hasRole(me, 'Moderator')
+  // FR-16 in-app notification: the number of events waiting, refreshed every 30 seconds.
+  const { data: summary } = useModerationSummary(isModerator)
+  const waiting = summary ? summary.pending + summary.escalated : 0
 
   return (
     <div className="shell">
@@ -13,7 +18,16 @@ export function Layout() {
           <NavLink to="/" end>
             Dashboard
           </NavLink>
-          {hasRole(me, 'Moderator') && <NavLink to="/moderation">Moderation</NavLink>}
+          {isModerator && (
+            <NavLink to="/moderation">
+              Moderation
+              {waiting > 0 && (
+                <span className="badge" title={`${waiting} events waiting for review`}>
+                  {waiting}
+                </span>
+              )}
+            </NavLink>
+          )}
           {hasRole(me, 'Admin') && <a href="/admin/">Admin</a>}
         </nav>
         <div className="account">
