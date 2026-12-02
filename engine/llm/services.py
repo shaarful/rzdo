@@ -9,6 +9,7 @@ from django.db import transaction
 
 from llm.gemini import PROMPT_VERSION, Event, ExtractionResult, GeminiExtractor
 from llm.models import ArticleExtraction, ExtractedEvent
+from llm.signals import extraction_saved
 from raw_content.models import RawArticle
 
 
@@ -79,6 +80,11 @@ def save_extraction(
         extraction.events.all().delete()
         ExtractedEvent.objects.bulk_create(
             _event_row(extraction, event) for event in extraction_data.events
+        )
+        # Moderation's events are created from these once they are safely stored.
+        transaction.on_commit(
+            lambda: extraction_saved.send(sender=ArticleExtraction, extraction=extraction),
+            robust=True,
         )
     return extraction
 

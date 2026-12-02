@@ -38,6 +38,8 @@ INSTALLED_APPS = [
     "health.apps.HealthConfig",
     "disease_keywords.apps.DiseaseKeywordsConfig",
     "llm.apps.LlmConfig",
+    "events.apps.EventsConfig",
+    "moderation.apps.ModerationConfig",
 ]
 
 MIDDLEWARE = [
@@ -124,6 +126,14 @@ LLM_MAX_INPUT_CHARS = env.int("LLM_MAX_INPUT_CHARS", default=50_000)
 LLM_REQUEST_TIMEOUT_SECONDS = env.int("LLM_REQUEST_TIMEOUT_SECONDS", default=300)
 # Must stay above the request timeout, or a message still in progress can be reclaimed.
 LLM_CLAIM_IDLE_SECONDS = env.int("LLM_CLAIM_IDLE_SECONDS", default=600)
+
+# --- Moderation (FR-16 to FR-19) ---
+# Case or death counts above this flag an event large_numbers.
+EVENTS_LARGE_NUMBER_THRESHOLD = env.int("EVENTS_LARGE_NUMBER_THRESHOLD", default=1000)
+# Duplicate suggestions: same disease and country, same district or within this distance,
+# and dates within this many days.
+MODERATION_DUPLICATE_DAYS = env.int("MODERATION_DUPLICATE_DAYS", default=7)
+MODERATION_DUPLICATE_KM = env.float("MODERATION_DUPLICATE_KM", default=25.0)
 
 EIOS_API_BASE_URL = env("EIOS_API_BASE_URL", default="")
 EIOS_API_VERSION = env("EIOS_API_VERSION", default="1.0")
