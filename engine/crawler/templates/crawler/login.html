@@ -9,25 +9,29 @@
   .login-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
                   min-height: 100vh; min-height: 100svh; }
 
-  /* About panel: the same dark blue in light and dark mode. */
+  /* About panel: the same dark colour in light and dark mode, emerald or the earlier blue. */
+  :root { --about-bg: linear-gradient(150deg, #0f5c45, #0a4d3a 70%); --about-ring: #9dd8bf;
+          --about-text: #b3d6c8; --mark-bg: #f5b83d; --mark-fg: #13241d; }
+  html[data-palette="blue"] { --about-bg: linear-gradient(150deg, #123a86, #0b1f47 70%);
+          --about-ring: #8db2ff; --about-text: #cbd8f3; --mark-bg: #ffffff; --mark-fg: #123a86; }
   .login-about { position: relative; display: flex; flex-direction: column; gap: 40px;
                  padding: 48px clamp(32px, 5vw, 72px); overflow: hidden; color: #fff;
-                 background: linear-gradient(150deg, #123a86, #0b1f47 70%); }
+                 background: var(--about-bg); }
   .login-about > :not(.login-rings) { position: relative; }
   .login-rings { position: absolute; right: -170px; bottom: -170px; width: 560px; height: 560px;
-                 color: #8db2ff; opacity: .35; }
+                 color: var(--about-ring); opacity: .35; }
   .login-brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; }
   .login-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px;
-                background: #fff; color: #123a86; }
+                background: var(--mark-bg); color: var(--mark-fg); }
   .login-intro { margin-block: auto; max-width: 520px; }
   .login-intro h2 { margin: 0 0 12px; font-size: clamp(26px, 2.6vw, 34px); line-height: 1.2; }
-  .login-intro p { margin: 0; color: #cbd8f3; font-size: 16px; }
+  .login-intro p { margin: 0; color: var(--about-text); font-size: 16px; }
   .login-steps { display: grid; gap: 18px; max-width: 520px; margin: 0; padding: 0; list-style: none; }
   .login-steps li { display: flex; gap: 14px; }
   .login-steps svg { flex: none; width: 36px; height: 36px; padding: 8px; border-radius: 9px;
                      background: rgb(255 255 255 / 12%); }
   .login-steps strong { display: block; font-size: 15px; }
-  .login-steps span { color: #cbd8f3; }
+  .login-steps span { color: var(--about-text); }
 
   /* Sign-in form. */
   .login-side { display: grid; place-items: center; padding: 48px 24px; }
@@ -62,7 +66,7 @@
   .password-toggle.is-visible .icon-hide { display: block; }
 
   @media (prefers-color-scheme: dark) {
-    .login-submit.primary { color: #0f1216; }
+    .login-submit.primary { color: #0b1411; }
   }
   @media (max-width: 860px) {
     .login-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }

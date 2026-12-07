@@ -1,24 +1,37 @@
-<!doctype html>
+{% load static %}<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block page_title %}{% block title %}Crawl control{% endblock %} · RZDO{% endblock %}</title>
+<script src="{% static 'core/admin_palette.js' %}"></script>
 <style>
   :root {
-    --bg: #f6f7f9; --panel: #ffffff; --text: #1b1f24; --muted: #646d78;
-    --border: #e1e4e8; --accent: #2563eb; --accent-soft: #dbe6fd;
+    /* The console's default colours (emerald and amber, console/src/palettes.ts). */
+    --bg: #f2f7f4; --panel: #ffffff; --text: #13241d; --muted: #56675f;
+    --border: #dce6e1; --accent: #0f6b50; --accent-soft: #e0f1ea;
     --ok: #15803d; --ok-soft: #dcfce7; --warn: #b45309; --warn-soft: #fef3c7;
     --bad: #b91c1c; --bad-soft: #fee2e2; --run: #2563eb; --run-soft: #dbeafe;
-    --track: #e8ebef; --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+    --track: #e8f0ec; --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0f1216; --panel: #171b21; --text: #e6e9ed; --muted: #97a1ad;
-      --border: #2a3039; --accent: #6b9bff; --accent-soft: #1e2b47;
+      --bg: #0b1411; --panel: #131f1a; --text: #e3eee9; --muted: #95a9a0;
+      --border: #22362e; --accent: #5fd3a6; --accent-soft: #173b30;
       --ok: #4ade80; --ok-soft: #14301f; --warn: #fbbf24; --warn-soft: #3a2c0b;
       --bad: #f87171; --bad-soft: #3b1515; --run: #6b9bff; --run-soft: #1c2a45;
-      --track: #262c35;
+      --track: #1e2f28;
+    }
+  }
+  /* The earlier blue, when picked with the colours button (static/core/admin_palette.js). */
+  html[data-palette="blue"] {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1b1f24; --muted: #646d78;
+    --border: #e1e4e8; --accent: #2563eb; --accent-soft: #dbe6fd; --track: #e8ebef;
+  }
+  @media (prefers-color-scheme: dark) {
+    html[data-palette="blue"] {
+      --bg: #0f1216; --panel: #171b21; --text: #e6e9ed; --muted: #97a1ad;
+      --border: #2a3039; --accent: #6b9bff; --accent-soft: #1e2b47; --track: #262c35;
     }
   }
   * { box-sizing: border-box; }
@@ -30,6 +43,9 @@
            background: var(--panel); border-bottom: 1px solid var(--border); }
   header .brand { font-weight: 700; font-size: 16px; color: var(--text); }
   header nav { display: flex; gap: 16px; margin-left: auto; }
+  .palette-toggle { padding: 0; border: 0; background: none; color: var(--accent); font: inherit;
+                    cursor: pointer; }
+  .palette-toggle:hover { text-decoration: underline; }
   main { max-width: 1240px; margin: 0 auto; padding: 24px; }
   h1 { font-size: 20px; margin: 0 0 4px; }
   h2 { font-size: 15px; margin: 0 0 12px; }
@@ -90,6 +106,7 @@
     <a href="{% url 'admin:sources_source_changelist' %}">Sources</a>
     <a href="{% url 'admin:raw_content_rawarticle_changelist' %}">Articles</a>
     <a href="{% url 'admin:index' %}">Admin</a>
+    <button type="button" class="palette-toggle" data-palette-toggle>Blue colours</button>
   </nav>
 </header>
 {% endblock %}

@@ -1,8 +1,192 @@
-/* RZDO EWS theme for the Django admin. Colours match the crawl dashboard and sign-in page.
+/* RZDO EWS theme for the Django admin: the console's default colours (emerald and amber,
+   console/src/palettes.ts), or the earlier blue (further down) when the reader picks it. The crawl dashboard and sign-in page use the same colours.
    The admin's theme button sets data-theme on <html>, so the colours are set for that as
    well as for the system preference. The light selector outranks the dark media query. */
 
 html[data-theme="light"], :root {
+  --page-bg: #f2f7f4;
+  --card-shadow: 0 1px 2px rgb(10 77 58 / 6%);
+  --focus-ring: #b07a06;
+  --header-fill: var(--header-bg);
+  --site-mark-bg: #f5b83d;
+  --site-mark-fg: #13241d;
+  --header-focus: #f5b83d;
+
+  --primary: #0f6b50;
+  --secondary: #0a4d3a;
+  --accent: #ffffff;
+  --primary-fg: #ffffff;
+
+  --body-fg: #13241d;
+  --body-bg: #ffffff;
+  --body-quiet-color: #56675f;
+  --body-medium-color: #3a4a42;
+  --body-loud-color: #13241d;
+
+  --header-color: #b3d6c8;
+  --header-branding-color: #ffffff;
+  --header-bg: #0f5c45; /* a plain colour, as stock rules also use it for borders and text */
+  --header-link-color: #ffffff;
+
+  --breadcrumbs-fg: #56675f;
+  --breadcrumbs-link-fg: #0f6b50;
+  --breadcrumbs-bg: #ffffff;
+
+  --link-fg: #0f6b50;
+  --link-hover-color: #0a4d3a;
+  --link-selected-fg: #0a4d3a;
+
+  --hairline-color: #dce6e1;
+  --border-color: #c4d2cb;
+
+  --error-fg: #c8372d;
+
+  --message-success-bg: #ddf0e4;
+  --message-warning-bg: #fcefcf;
+  --message-error-bg: #f9e1de;
+  --message-info-bg: #e0f1ea;
+
+  --darkened-bg: #f8fbf9;
+  --selected-bg: #e8f0ec;
+  --selected-row: #e0f1ea;
+
+  --button-fg: #ffffff;
+  --button-bg: #0f6b50;
+  --button-hover-bg: #0a4d3a;
+  --default-button-bg: #0f6b50;
+  --default-button-hover-bg: #0a4d3a;
+  --close-button-bg: #56675f;
+  --close-button-hover-bg: #3a4a42;
+  --delete-button-bg: #c8372d;
+  --delete-button-hover-bg: #a82d24;
+
+  --object-tools-fg: #ffffff;
+  --object-tools-bg: #0f6b50;
+  --object-tools-hover-bg: #0a4d3a;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page-bg: #0b1411;
+    --card-shadow: none;
+    --focus-ring: #f5b83d;
+
+    --primary: #5fd3a6;
+    --secondary: #0d3b2e;
+    --primary-fg: #0b1411;
+
+    --body-fg: #e3eee9;
+    --body-bg: #131f1a;
+    --body-quiet-color: #95a9a0;
+    --body-medium-color: #c3d3cb;
+    --body-loud-color: #ffffff;
+
+    --header-color: #92bdab;
+    --header-bg: #0d3b2e;
+
+    --breadcrumbs-fg: #95a9a0;
+    --breadcrumbs-link-fg: #5fd3a6;
+    --breadcrumbs-bg: #131f1a;
+
+    --link-fg: #5fd3a6;
+    --link-hover-color: #8be3c0;
+    --link-selected-fg: #8be3c0;
+
+    --hairline-color: #22362e;
+    --border-color: #33493f;
+
+    --error-fg: #f0706a;
+
+    --message-success-bg: #173323;
+    --message-warning-bg: #3a2d12;
+    --message-error-bg: #3d1d1e;
+    --message-info-bg: #173b30;
+
+    --darkened-bg: #17251f;
+    --selected-bg: #1e2f28;
+    --selected-row: #173b30;
+
+    --button-fg: #0b1411;
+    --button-bg: #5fd3a6;
+    --button-hover-bg: #8be3c0;
+    --default-button-bg: #5fd3a6;
+    --default-button-hover-bg: #8be3c0;
+    --close-button-bg: #4a5a53;
+    --close-button-hover-bg: #5e6f67;
+    --delete-button-bg: #dc2626;
+    --delete-button-hover-bg: #ef4444;
+
+    --object-tools-fg: #0b1411;
+    --object-tools-bg: #5fd3a6;
+    --object-tools-hover-bg: #8be3c0;
+
+    color-scheme: dark;
+  }
+}
+
+html[data-theme="dark"] {
+  --page-bg: #0b1411;
+  --card-shadow: none;
+  --focus-ring: #f5b83d;
+
+  --primary: #5fd3a6;
+  --secondary: #0d3b2e;
+  --primary-fg: #0b1411;
+
+  --body-fg: #e3eee9;
+  --body-bg: #131f1a;
+  --body-quiet-color: #95a9a0;
+  --body-medium-color: #c3d3cb;
+  --body-loud-color: #ffffff;
+
+  --header-color: #92bdab;
+  --header-bg: #0d3b2e;
+
+  --breadcrumbs-fg: #95a9a0;
+  --breadcrumbs-link-fg: #5fd3a6;
+  --breadcrumbs-bg: #131f1a;
+
+  --link-fg: #5fd3a6;
+  --link-hover-color: #8be3c0;
+  --link-selected-fg: #8be3c0;
+
+  --hairline-color: #22362e;
+  --border-color: #33493f;
+
+  --error-fg: #f0706a;
+
+  --message-success-bg: #173323;
+  --message-warning-bg: #3a2d12;
+  --message-error-bg: #3d1d1e;
+  --message-info-bg: #173b30;
+
+  --darkened-bg: #17251f;
+  --selected-bg: #1e2f28;
+  --selected-row: #173b30;
+
+  --button-fg: #0b1411;
+  --button-bg: #5fd3a6;
+  --button-hover-bg: #8be3c0;
+  --default-button-bg: #5fd3a6;
+  --default-button-hover-bg: #8be3c0;
+  --close-button-bg: #4a5a53;
+  --close-button-hover-bg: #5e6f67;
+  --delete-button-bg: #dc2626;
+  --delete-button-hover-bg: #ef4444;
+
+  --object-tools-fg: #0b1411;
+  --object-tools-bg: #5fd3a6;
+  --object-tools-hover-bg: #8be3c0;
+
+  color-scheme: dark;
+}
+
+/* The earlier blue look, picked with the colours button in the admin header
+   (static/core/admin_palette.js sets data-palette="blue" on <html>). These rules come after the
+   emerald ones and outrank them; the dark ones are more specific again. */
+html[data-palette="blue"] {
   --page-bg: #f6f7f9;
   --card-shadow: 0 1px 2px rgb(16 24 40 / 5%);
 
@@ -59,10 +243,15 @@ html[data-theme="light"], :root {
   --object-tools-hover-bg: #1d4ed8;
 
   color-scheme: light;
+  --focus-ring: #2563eb;
+  --header-fill: linear-gradient(100deg, #123a86, #0b1f47 70%);
+  --site-mark-bg: #ffffff;
+  --site-mark-fg: #123a86;
+  --header-focus: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  html[data-palette="blue"]:not([data-theme="light"]) {
     --page-bg: #0f1216;
     --card-shadow: none;
 
@@ -113,10 +302,11 @@ html[data-theme="light"], :root {
     --object-tools-hover-bg: #93b6ff;
 
     color-scheme: dark;
+    --focus-ring: #6b9bff;
   }
 }
 
-html[data-theme="dark"] {
+html[data-palette="blue"][data-theme="dark"] {
   --page-bg: #0f1216;
   --card-shadow: none;
 
@@ -167,11 +357,14 @@ html[data-theme="dark"] {
   --object-tools-hover-bg: #93b6ff;
 
   color-scheme: dark;
+  --focus-ring: #6b9bff;
 }
 
 /* Page */
 body { background: var(--page-bg); }
-#header { padding: 12px 32px; background: linear-gradient(100deg, #123a86, #0b1f47 70%); }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+#header :focus-visible { outline-color: var(--header-focus); }
+#header { padding: 12px 32px; background: var(--header-fill); }
 #user-tools { font-size: .8125rem; letter-spacing: 0; text-transform: none; }
 #user-tools a, #user-tools button { border: 0; font-size: inherit; letter-spacing: 0;
   text-transform: none; }
@@ -182,7 +375,7 @@ body { background: var(--page-bg); }
   color: var(--header-branding-color); }
 #site-name a:hover { text-decoration: none; }
 .site-mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px;
-  background: #ffffff; color: #123a86; }
+  background: var(--site-mark-bg); color: var(--site-mark-fg); }
 ol.breadcrumbs { padding: 10px 32px; border-bottom: 1px solid var(--hairline-color); }
 #header .theme-toggle svg { color: transparent; } /* the icon draws its own square backdrop */
 #content { padding: 24px 32px; }
@@ -426,6 +619,7 @@ ul.messagelist { padding: 16px 32px 0; }
   color: var(--link-fg); }
 #nav-sidebar th, #nav-sidebar td { border: 0; }
 #nav-sidebar .current-model { background: var(--selected-row); }
+#user-tools .palette-toggle { padding: 0; background: none; font: inherit; cursor: pointer; }
 #nav-filter { margin: 8px; width: calc(100% - 16px); border-radius: 7px; }
 .toggle-nav-sidebar { border-right: 1px solid var(--hairline-color); background: var(--body-bg);
   color: var(--body-quiet-color); }

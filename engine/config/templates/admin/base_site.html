@@ -25,7 +25,14 @@
 
 {% block userlinks %}
   <a href="{% url 'crawler:dashboard' %}">Crawl dashboard</a> /
+  <button type="button" class="palette-toggle" data-palette-toggle>Blue colours</button> /
   {{ block.super }}
+{% endblock %}
+
+{# Emerald or the earlier blue, as picked with the button above; in <head> so the page paints in it. #}
+{% block extrahead %}
+  {{ block.super }}
+  <script src="{% static 'core/admin_palette.js' %}"></script>
 {% endblock %}
 
 {# This block loads last, so the theme comes after every stock admin stylesheet. #}
