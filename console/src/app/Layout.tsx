@@ -1,3 +1,4 @@
+import CheckRounded from '@mui/icons-material/CheckRounded'
 import CloseRounded from '@mui/icons-material/CloseRounded'
 import DarkModeOutlined from '@mui/icons-material/DarkModeOutlined'
 import LightModeOutlined from '@mui/icons-material/LightModeOutlined'
@@ -5,6 +6,7 @@ import LogoutRounded from '@mui/icons-material/LogoutRounded'
 import MenuRounded from '@mui/icons-material/MenuRounded'
 import NotificationsNoneRounded from '@mui/icons-material/NotificationsNoneRounded'
 import OpenInNewRounded from '@mui/icons-material/OpenInNewRounded'
+import PaletteOutlined from '@mui/icons-material/PaletteOutlined'
 import AppBar from '@mui/material/AppBar'
 import Avatar from '@mui/material/Avatar'
 import Badge from '@mui/material/Badge'
@@ -31,8 +33,10 @@ import { Link as RouterLink, NavLink, Outlet } from 'react-router'
 import { hasRole, signInUrl, signOutUrl, useMe } from '../features/auth/useMe.ts'
 import { HelpWidget } from '../features/cms/HelpWidget.tsx'
 import { useModerationSummary } from '../features/moderation/api.ts'
+import { PALETTES } from '../palettes.ts'
 import { Loading, Page } from '../shared/ui.tsx'
 import { COLORS } from '../theme.ts'
+import { useThemeChoice } from './themeChoice.ts'
 
 const PUBLIC_LINKS = [
   { to: '/', label: 'Dashboard', end: true },
@@ -51,8 +55,8 @@ const navButton = {
   position: 'relative',
   whiteSpace: 'nowrap',
   flexShrink: 0,
-  '&:hover': { bgcolor: 'rgba(255,255,255,0.06)' },
-  '&.active': { color: '#ffffff' },
+  '&:hover': { bgcolor: COLORS.bandHover },
+  '&.active': { color: COLORS.bandStrong },
   '&.active::after': {
     content: '""',
     position: 'absolute',
@@ -61,7 +65,7 @@ const navButton = {
     bottom: 0,
     height: 3,
     borderRadius: '3px 3px 0 0',
-    bgcolor: COLORS.accent,
+    bgcolor: COLORS.bandMark,
   },
 } as const
 
@@ -108,6 +112,71 @@ function SchemeSwitch() {
         {dark ? <LightModeOutlined fontSize="small" /> : <DarkModeOutlined fontSize="small" />}
       </IconButton>
     </Tooltip>
+  )
+}
+
+/** Picks one of the colour themes in palettes.ts; the choice is remembered in this browser. */
+function ThemePicker() {
+  const { id, setId } = useThemeChoice()
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  return (
+    <>
+      <Tooltip title="Colour theme">
+        <IconButton
+          aria-label="Colour theme"
+          aria-haspopup="menu"
+          onClick={(e) => setAnchor(e.currentTarget)}
+          sx={{ color: COLORS.bandText, flexShrink: 0 }}
+        >
+          <PaletteOutlined fontSize="small" />
+        </IconButton>
+      </Tooltip>
+      <Menu
+        anchorEl={anchor}
+        open={Boolean(anchor)}
+        onClose={() => setAnchor(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        slotProps={{ paper: { sx: { mt: 1, width: 320 } } }}
+      >
+        {PALETTES.flatMap((p, i) => [
+          ...(i === 0 || PALETTES[i - 1].group !== p.group
+            ? [
+                <ListSubheader key={`group-${p.group}`} sx={{ lineHeight: '32px', fontWeight: 700 }}>
+                  {p.group}
+                </ListSubheader>,
+              ]
+            : []),
+          <MenuItem
+            key={p.id}
+            selected={p.id === id}
+            onClick={() => {
+              setId(p.id)
+              setAnchor(null)
+            }}
+            sx={{ gap: 1.5, alignItems: 'flex-start', py: 1.25, whiteSpace: 'normal' }}
+          >
+            <Box
+              aria-hidden
+              sx={{ display: 'flex', flex: 'none', mt: 0.25, borderRadius: 1, overflow: 'hidden', border: `1px solid ${COLORS.line}` }}
+            >
+              {[p.light.page, p.light.band, p.light.success, p.light.accent].map((c, i) => (
+                <Box key={i} sx={{ width: 14, height: 28, bgcolor: c }} />
+              ))}
+            </Box>
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Typography variant="body2" sx={{ fontWeight: 650 }}>
+                {p.name}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {p.description}
+              </Typography>
+            </Box>
+            {p.id === id && <CheckRounded fontSize="small" sx={{ mt: 0.25, color: COLORS.primary }} />}
+          </MenuItem>,
+        ])}
+      </Menu>
+    </>
   )
 }
 
@@ -180,7 +249,7 @@ export function Layout() {
             ))}
             {isModerator && (
               <>
-                <Divider orientation="vertical" flexItem sx={{ borderColor: 'rgba(255,255,255,0.16)', my: 2, mx: 1 }} />
+                <Divider orientation="vertical" flexItem sx={{ borderColor: COLORS.bandLine, my: 2, mx: 1 }} />
                 <Button component={NavLink} to="/moderation" end sx={navButton}>
                   Moderation
                   {waiting > 0 && <WaitingBadge waiting={waiting} />}
@@ -197,6 +266,7 @@ export function Layout() {
             )}
           </Box>
           <Box sx={{ flex: { xs: 1, [full]: 'none' } }} />
+          <ThemePicker />
           <SchemeSwitch />
 
           {me?.authenticated ? (

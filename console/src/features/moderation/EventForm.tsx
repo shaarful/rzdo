@@ -157,7 +157,7 @@ export function EventForm({ event, onDirtyChange }: { event: EventDetail; onDirt
                   sx: {
                     gridColumn: WIDE.has(name) || kind === 'disease' ? '1 / -1' : undefined,
                     '& .MuiOutlinedInput-root': isChanged
-                      ? { bgcolor: COLORS.accentFaint, '& .MuiOutlinedInput-notchedOutline': { borderColor: COLORS.accent } }
+                      ? { bgcolor: COLORS.accentFaint, '& .MuiOutlinedInput-notchedOutline': { borderColor: COLORS.accentEdge } }
                       : undefined,
                   },
                 }

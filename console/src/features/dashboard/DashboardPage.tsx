@@ -106,11 +106,11 @@ export function DashboardPage() {
 
   return (
     <Box className="dashboard">
-      <Box sx={{ bgcolor: COLORS.band, color: COLORS.bandText, pt: { xs: 3, md: 5 }, pb: { xs: 9, md: 10 } }}>
+      <Box className="on-band" sx={{ bgcolor: COLORS.band, color: COLORS.bandText, pt: { xs: 3, md: 5 }, pb: { xs: 9, md: 10 } }}>
         <Container maxWidth="xl">
           <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ alignItems: { md: 'flex-start' } }}>
             <Box sx={{ flex: 1 }}>
-              <Typography variant="h1" sx={{ color: '#ffffff', fontSize: { xs: '1.75rem', md: '2.25rem' } }}>
+              <Typography variant="h1" sx={{ color: COLORS.bandStrong, fontSize: { xs: '1.75rem', md: '2.25rem' } }}>
                 Zoonotic disease events in South Asia
               </Typography>
               <Typography sx={{ mt: 1, color: COLORS.bandMuted, fontSize: '1rem', maxWidth: '70ch' }}>
@@ -132,7 +132,7 @@ export function DashboardPage() {
                 download
                 variant="outlined"
                 startIcon={<DataObjectRounded />}
-                sx={{ color: COLORS.bandText, borderColor: 'rgba(255,255,255,0.3)', '&:hover': { borderColor: '#fff' } }}
+                sx={{ color: COLORS.bandText, borderColor: COLORS.bandLine, '&:hover': { borderColor: COLORS.bandStrong, bgcolor: COLORS.bandHover } }}
               >
                 JSON
               </Button>
@@ -319,7 +319,7 @@ function Figure({ label, value }: { label: string; value: number | undefined }) 
       className="tile"
       sx={{
         pl: { xs: 0, md: 3 },
-        borderLeft: { md: '1px solid rgba(255,255,255,0.14)' },
+        borderLeft: { md: `1px solid ${COLORS.bandLine}` },
         '&:first-of-type': { pl: 0, borderLeft: 'none' },
       }}
     >
@@ -327,7 +327,7 @@ function Figure({ label, value }: { label: string; value: number | undefined }) 
         className="tile-value"
         component="div"
         sx={{
-          color: '#ffffff',
+          color: COLORS.bandStrong,
           fontSize: { xs: '2rem', md: '2.75rem' },
           fontWeight: 700,
           lineHeight: 1.05,
@@ -335,7 +335,7 @@ function Figure({ label, value }: { label: string; value: number | undefined }) 
           fontVariantNumeric: 'tabular-nums',
         }}
       >
-        {value === undefined ? <Skeleton variant="text" width={72} sx={{ bgcolor: 'rgba(255,255,255,0.12)' }} /> : formatNumber(value)}
+        {value === undefined ? <Skeleton variant="text" width={72} sx={{ bgcolor: COLORS.bandHover }} /> : formatNumber(value)}
       </Typography>
       <Typography className="tile-label" sx={{ color: COLORS.bandMuted, fontSize: '0.875rem', mt: 0.5 }}>
         {label}
@@ -525,7 +525,7 @@ function EventList({ filters }: { filters: DashboardFilters }) {
                       <TableRow className="detail-row">
                         <TableCell />
                         <TableCell colSpan={6} sx={{ pt: 0, pb: 2.5 }}>
-                          <Box sx={{ borderLeft: `3px solid ${COLORS.accent}`, pl: 2, maxWidth: '80ch' }}>
+                          <Box sx={{ borderLeft: `3px solid ${COLORS.accentEdge}`, pl: 2, maxWidth: '80ch' }}>
                             <Typography variant="body1">{event.summary}</Typography>
                             {event.response_action && (
                               <Typography variant="body2" sx={{ mt: 1 }}>

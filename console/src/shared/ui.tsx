@@ -202,7 +202,7 @@ export function Prose({ html, small }: { html: string; small?: boolean }) {
         '& table': { borderCollapse: 'collapse', my: 2 },
         '& th, & td': { border: `1px solid ${COLORS.line}`, px: 1.25, py: 0.75, textAlign: 'left' },
         '& code': { fontSize: '0.875em', bgcolor: COLORS.sunken, px: 0.5, borderRadius: 1 },
-        '& blockquote': { borderLeft: `3px solid ${COLORS.accent}`, m: 0, pl: 2, color: 'text.secondary' },
+        '& blockquote': { borderLeft: `3px solid ${COLORS.accentEdge}`, m: 0, pl: 2, color: 'text.secondary' },
       }}
     />
   )

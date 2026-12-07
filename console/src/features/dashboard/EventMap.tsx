@@ -16,28 +16,21 @@ import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import { useEffect, useRef, useState } from 'react'
 
+import { useThemeChoice } from '../../app/themeChoice.ts'
+import { PALETTES } from '../../palettes.ts'
 import { formatDate, formatNumber } from '../../shared/format.ts'
-import { MAP_MARKER, MAP_MARKER_HOVER } from '../../shared/palette.ts'
 import { COLORS } from '../../theme.ts'
 import type { MapPoint } from './api.ts'
 
 // Roughly the centre of the South Asia Region.
 const SOUTH_ASIA = fromLonLat([80, 22])
 
-const markerStyle = new Style({
-  image: new Circle({
-    radius: 6,
-    fill: new Fill({ color: MAP_MARKER }),
-    stroke: new Stroke({ color: '#ffffff', width: 2 }), // surface ring for overlapping markers
-  }),
-})
-const hoverStyle = new Style({
-  image: new Circle({
-    radius: 8,
-    fill: new Fill({ color: MAP_MARKER_HOVER }),
-    stroke: new Stroke({ color: '#ffffff', width: 2 }),
-  }),
-})
+/** A marker: the theme colour with a white ring, so overlapping markers stay apart. */
+function marker(color: string, radius: number): Style {
+  return new Style({
+    image: new Circle({ radius, fill: new Fill({ color }), stroke: new Stroke({ color: '#ffffff', width: 2 }) }),
+  })
+}
 
 /**
  * FR-11 (partly): approved events whose article gave coordinates, as markers. Choropleth,
@@ -49,6 +42,14 @@ export function EventMap({ points }: { points: MapPoint[] }) {
   const source = useRef(new VectorSource())
   const map = useRef<Map | null>(null)
   const [selected, setSelected] = useState<MapPoint | null>(null)
+  // The map draws on a canvas, which cannot read CSS variables, over tiles that are light in both
+  // schemes: markers take the theme's light-scheme primary colour as a value.
+  const { id } = useThemeChoice()
+  const light = (PALETTES.find((p) => p.id === id) ?? PALETTES[0]).light
+  const markerColor = light.primary
+  const hoverColor = light.primaryDark
+  const layer = useRef<VectorLayer | null>(null)
+  const hoverStyle = useRef<Style | null>(null)
 
   useEffect(() => {
     const overlay = new Overlay({ element: popup.current!, positioning: 'bottom-center', offset: [0, -12] })
@@ -57,7 +58,7 @@ export function EventMap({ points }: { points: MapPoint[] }) {
       layers: [
         // Its own canvas (className), so dark mode can dim the tiles without dimming the markers.
         new TileLayer({ source: new OSM(), className: 'basemap' }),
-        new VectorLayer({ source: source.current, style: markerStyle }),
+        (layer.current = new VectorLayer({ source: source.current })),
       ],
       overlays: [overlay],
       view: new View({ center: SOUTH_ASIA, zoom: 4 }),
@@ -66,7 +67,7 @@ export function EventMap({ points }: { points: MapPoint[] }) {
     instance.on('pointermove', (event) => {
       const feature = (instance.forEachFeatureAtPixel(event.pixel, (f) => f, { hitTolerance: 6 }) as Feature) ?? null
       if (hovered && hovered !== feature) hovered.setStyle(undefined)
-      if (feature) feature.setStyle(hoverStyle)
+      if (feature && hoverStyle.current) feature.setStyle(hoverStyle.current)
       hovered = feature
       target.current!.style.cursor = feature ? 'pointer' : ''
     })
@@ -79,6 +80,11 @@ export function EventMap({ points }: { points: MapPoint[] }) {
     map.current = instance
     return () => instance.setTarget(undefined)
   }, [])
+
+  useEffect(() => {
+    layer.current?.setStyle(marker(markerColor, 6))
+    hoverStyle.current = marker(hoverColor, 8)
+  }, [markerColor, hoverColor])
 
   useEffect(() => {
     const vector = source.current

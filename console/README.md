@@ -48,17 +48,17 @@ New screens go in a new folder under `features/` with their own route in `app/Ap
 
 ## Look and feel
 
-Built with MUI components and the theme in `src/theme.ts`: deep indigo for the frame and actions, saffron for what needs attention, red for deaths and rejections, panels with hairline borders on a warm off-white page (`Panel` in `shared/ui.tsx`). The indigo band at the top of the dashboard, with the headline figures, is the one strong element; keep the other screens quiet.
+Built with MUI components and the theme in `src/theme.ts`: by default emerald green for the frame and actions, amber for what needs attention, red for deaths and rejections, panels with hairline borders on a pale green-white page (`Panel` in `shared/ui.tsx`). The coloured band at the top of the dashboard, with the headline figures, is the one strong element; keep the other screens quiet.
 
-There is a light and a dark scheme. Readers switch with the sun/moon button in the header; until they do, the console follows the computer's setting, and MUI remembers the choice in `localStorage`. Every colour is a role in `theme.ts` with a light and a dark value, and `COLORS.<role>` is that role's CSS variable, so:
+The colour themes are in `src/palettes.ts` (emerald and amber by default, `DEFAULT_PALETTE`; blues: indigo and saffron, ocean and aqua, azure and amber, East Bay, periwinkle and green; violets: violet and mint, plum and gold; greens: emerald and amber, pine and lime, forest and ochre, teal and turmeric; yellows: sunflower, charcoal and signal yellow), and the palette button in the header switches between them (`app/themeChoice.ts`, remembered in `localStorage` as `rzdo-theme`). Each theme has a light and a dark scheme. Readers switch with the sun/moon button; until they do, the console follows the computer's setting, and MUI remembers the choice. Every colour is a role in `palettes.ts` with a value per theme and scheme, and `COLORS.<role>` is that role's CSS variable, so:
 
-- Style with the `sx` prop and `COLORS` (or MUI palette paths such as `text.secondary`), never a hex value, or the screen will break in one of the schemes. Add a role to both schemes in `theme.ts` when nothing fits.
+- Style with the `sx` prop and `COLORS` (or MUI palette paths such as `text.secondary`), never a hex value, or the screen will break in one of the schemes. Add a role to every theme and scheme in `palettes.ts` when nothing fits. Use `accent` for fills and `accentEdge` for lines on the page (some accents are too pale to see as a line). On the header and the dashboard band use the `band*` roles (`bandText`, `bandStrong`, `bandLine`, `bandHover`, `bandMark`), never white: most bands are dark, but periwinkle's is light with navy text.
 - In SVG, put colours in `style` (`style={{ fill: COLORS.primary }}`), not in `fill` or `stroke` attributes.
-- The map draws on a canvas, which cannot read CSS variables; its markers use fixed values (`MAP_MARKER` in `shared/palette.ts`).
+- The map draws on a canvas, which cannot read CSS variables; its markers take the chosen theme's light-scheme `primary` as a value (`EventMap.tsx`).
 - Newsletter HTML keeps its own colours, so it is always shown on a white sheet (`emailSheet`).
 - `public/color-scheme.js` applies the saved scheme before the app loads, so dark-mode readers do not see a white flash. It is a file, not inline, because the CSP allows only scripts from the site.
 
-The disease colours in charts (`series1` to `series8` in `theme.ts`, used through `shared/palette.ts`) were checked for colour-blind readers against the panel surface of each scheme; keep their order.
+The disease colours in charts (`series1` to `series8` in `palettes.ts`, the same in every theme, used through `shared/palette.ts`) were checked for colour-blind readers against the panel surface of each scheme; keep their order.
 
 The Django sign-in pages (`engine/config/templates/allauth/layouts/base.html`) copy the same colours by hand; change both together.
 

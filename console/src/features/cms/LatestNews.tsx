@@ -34,9 +34,9 @@ export function LatestNews() {
               p: 2,
               textDecoration: 'none',
               color: 'inherit',
-              borderLeft: `4px solid ${item.kind === 'status' ? COLORS.accent : COLORS.primary}`,
+              borderLeft: `4px solid ${item.kind === 'status' ? COLORS.accentEdge : COLORS.primary}`,
               transition: 'border-color 120ms, background-color 120ms',
-              '&:hover': { bgcolor: COLORS.surfaceAlt, borderColor: item.kind === 'status' ? COLORS.accent : COLORS.primary },
+              '&:hover': { bgcolor: COLORS.surfaceAlt, borderColor: item.kind === 'status' ? COLORS.accentEdge : COLORS.primary },
             }}
           >
             <Typography

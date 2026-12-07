@@ -1,4 +1,4 @@
-import { COLORS, SCHEMES } from '../theme.ts'
+import { COLORS } from '../theme.ts'
 
 /**
  * Categorical colours for charts, in a fixed order validated for colour-blind readers
@@ -15,12 +15,6 @@ export const OTHER = COLORS.seriesOther
 
 /** Single-series marks (the bars by place): the console's primary colour. */
 export const PRIMARY = COLORS.primary
-/**
- * Map markers are drawn on a canvas, which cannot read CSS variables, over map tiles that are
- * light in both schemes, so they use the light scheme's indigo.
- */
-export const MAP_MARKER = SCHEMES.light.primary
-export const MAP_MARKER_HOVER = SCHEMES.light.primaryDark
 
 export function seriesColor(allNames: string[], name: string): string {
   const index = allNames.indexOf(name)

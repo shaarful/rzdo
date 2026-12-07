@@ -6,16 +6,16 @@
 <title>{% block head_title %}{% endblock head_title %} · RZDO-EWS</title>
 <script src="/color-scheme.js"></script>
 <style>
-  /* The console's colours (console/src/theme.ts): indigo, saffron for focus. html.light and
-     html.dark are set by /color-scheme.js from the reader's choice in the console. */
-  :root, html.light { --band: #283a73; --band-text: #e8ecf7; --primary: #283a73; --primary-dark: #1b2754;
-          --on-primary: #fff; --accent: #f09a2a; --text: #1a1f2e; --muted: #5c6275; --line: #e3e1da;
-          --input-line: #cfcdc4; --bg: #f6f5f1; --surface: #fff; --error: #8e2219; --error-bg: #f9e1de;
-          --note-bg: #e9edf8; color-scheme: light; }
-  html.dark { --band: #1a2550; --band-text: #e3e7f5; --primary: #97a8ee; --primary-dark: #7d90de;
-          --on-primary: #0f1320; --accent: #f2a541; --text: #e7e9f0; --muted: #9aa1b5; --line: #2a3149;
-          --input-line: #3a4260; --bg: #0f1320; --surface: #171c2c; --error: #f5a39e; --error-bg: #3d1d1e;
-          --note-bg: #232d52; color-scheme: dark; }
+  /* The console's default theme (console/src/palettes.ts, emerald and amber); --accent is the
+     focus colour. html.light and html.dark are set by /color-scheme.js from the reader's choice. */
+  :root, html.light { --band: #0f5c45; --band-text: #e3f2ec; --primary: #0f6b50; --primary-dark: #0a4d3a;
+          --on-primary: #fff; --accent: #b07a06; --text: #13241d; --muted: #56675f; --line: #dce6e1;
+          --input-line: #c4d2cb; --bg: #f2f7f4; --surface: #fff; --error: #8e2219; --error-bg: #f9e1de;
+          --note-bg: #e0f1ea; color-scheme: light; }
+  html.dark { --band: #0d3b2e; --band-text: #ddefe7; --primary: #5fd3a6; --primary-dark: #45be90;
+          --on-primary: #0b1411; --accent: #f5b83d; --text: #e3eee9; --muted: #95a9a0; --line: #22362e;
+          --input-line: #33493f; --bg: #0b1411; --surface: #131f1a; --error: #f5a39e; --error-bg: #3d1d1e;
+          --note-bg: #173b30; color-scheme: dark; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: "Public Sans", "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
          color: var(--text); background: var(--bg); }
