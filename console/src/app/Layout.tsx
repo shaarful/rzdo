@@ -5,6 +5,7 @@ import NotificationsNoneRounded from '@mui/icons-material/NotificationsNoneRound
 import OpenInNewRounded from '@mui/icons-material/OpenInNewRounded'
 import AppBar from '@mui/material/AppBar'
 import Avatar from '@mui/material/Avatar'
+import Badge from '@mui/material/Badge'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
@@ -45,6 +46,7 @@ const navButton = {
   borderRadius: 0,
   position: 'relative',
   whiteSpace: 'nowrap',
+  flexShrink: 0,
   '&:hover': { bgcolor: 'rgba(255,255,255,0.06)' },
   '&.active': { color: '#ffffff' },
   '&.active::after': {
@@ -106,6 +108,9 @@ export function Layout() {
   const waiting = summary ? summary.pending + summary.escalated : 0
   const [drawer, setDrawer] = useState(false)
   const [accountMenu, setAccountMenu] = useState<HTMLElement | null>(null)
+  // Moderators and admins have eight links, which fit only from the lg breakpoint (1200px);
+  // below it they get the drawer. Everyone else has five, which fit from md (900px).
+  const full = isModerator ? 'lg' : 'md'
 
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
@@ -113,18 +118,24 @@ export function Layout() {
         <Toolbar sx={{ minHeight: { xs: 64 }, gap: 1, px: { xs: 1.5, md: 3 } }}>
           <IconButton
             color="inherit"
-            aria-label="Open navigation"
+            aria-label={waiting > 0 ? `Open navigation (${waiting} events waiting for review)` : 'Open navigation'}
             onClick={() => setDrawer(true)}
-            sx={{ display: { md: 'none' } }}
+            sx={{ display: { [full]: 'none' } }}
           >
-            <MenuRounded />
+            <Badge
+              badgeContent={waiting}
+              max={99}
+              sx={{ '& .MuiBadge-badge': { bgcolor: COLORS.turmeric, color: COLORS.ink, fontWeight: 700 } }}
+            >
+              <MenuRounded />
+            </Badge>
           </IconButton>
           <Stack
             component={RouterLink}
             to="/"
             direction="row"
             spacing={1.25}
-            sx={{ alignItems: 'center', color: 'inherit', textDecoration: 'none', mr: { md: 2 } }}
+            sx={{ alignItems: 'center', color: 'inherit', textDecoration: 'none', mr: { [full]: 2 }, flexShrink: 0 }}
           >
             <BrandMark />
             <Box>
@@ -132,14 +143,14 @@ export function Layout() {
                 RZDO-EWS
               </Typography>
               <Typography
-                sx={{ fontSize: '0.6875rem', color: COLORS.bandMuted, lineHeight: 1.2, display: { xs: 'none', lg: 'block' } }}
+                sx={{ fontSize: '0.6875rem', color: COLORS.bandMuted, lineHeight: 1.2, display: { xs: 'none', xl: 'block' } }}
               >
                 Zoonotic disease observatory
               </Typography>
             </Box>
           </Stack>
 
-          <Box component="nav" sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', flex: 1, minWidth: 0 }}>
+          <Box component="nav" sx={{ display: { xs: 'none', [full]: 'flex' }, alignItems: 'center', flex: 1, minWidth: 0 }}>
             {PUBLIC_LINKS.map((link) => (
               <Button key={link.to} component={NavLink} to={link.to} end={link.end} sx={navButton}>
                 {link.label}
@@ -163,14 +174,14 @@ export function Layout() {
               </Button>
             )}
           </Box>
-          <Box sx={{ flex: { xs: 1, md: 'none' } }} />
+          <Box sx={{ flex: { xs: 1, [full]: 'none' } }} />
 
           {me?.authenticated ? (
             <>
               <Button
                 onClick={(e) => setAccountMenu(e.currentTarget)}
                 aria-haspopup="menu"
-                sx={{ color: COLORS.bandText, gap: 1, px: 1 }}
+                sx={{ color: COLORS.bandText, gap: 1, px: 1, flexShrink: 0 }}
               >
                 <Avatar sx={{ width: 30, height: 30, bgcolor: COLORS.turmeric, color: COLORS.ink, fontSize: '0.875rem', fontWeight: 700 }}>
                   {(me.name || me.email || '?').slice(0, 1).toUpperCase()}
