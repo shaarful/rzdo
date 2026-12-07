@@ -13,7 +13,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatDate, formatNumber } from '../../shared/format.ts'
 import { seriesColor } from '../../shared/palette.ts'
 import { Empty } from '../../shared/ui.tsx'
-import { COLORS } from '../../theme.ts'
+import { COLORS, tint } from '../../theme.ts'
 import type { EpiCurve as Curve } from './api.ts'
 import { MEASURES, type Measure } from './measures.ts'
 
@@ -21,12 +21,12 @@ const HEIGHT = 280
 
 const chartStyles = {
   position: 'relative',
-  '& .grid': { stroke: '#E6ECEE' },
-  '& .baseline': { stroke: '#9FB0B5' },
+  '& .grid': { stroke: COLORS.chartGrid },
+  '& .baseline': { stroke: COLORS.chartBaseline },
   '& .axis-label': { fill: COLORS.muted, fontSize: 12, fontVariantNumeric: 'tabular-nums' },
   '& .bar path': { transition: 'opacity 120ms' },
   '& svg:hover .bar:not(.hovered) path': { opacity: 0.45 },
-  '& .bar rect:focus-visible': { outline: 'none', fill: 'rgba(14, 90, 99, 0.08)' },
+  '& .bar rect:focus-visible': { outline: 'none', fill: tint(COLORS.primary, 8) },
 } as const
 const MARGIN = { top: 12, right: 12, bottom: 28, left: 48 }
 
@@ -167,7 +167,7 @@ export function EpiCurve({ curve, measure, allDiseases }: { curve: Curve; measur
                       return (
                         <path
                           key={s.name}
-                          fill={seriesColor(allDiseases, s.name)}
+                          style={{ fill: seriesColor(allDiseases, s.name) }}
                           d={`M${x},${s.y + h}V${s.y + r}q0,${-r} ${r},${-r}H${x + barWidth - r}q${r},0 ${r},${r}V${s.y + h}Z`}
                         />
                       )
@@ -208,8 +208,8 @@ export function EpiCurve({ curve, measure, allDiseases }: { curve: Curve; measur
                 px: 1.5,
                 py: 1.25,
                 borderRadius: 2,
-                bgcolor: COLORS.ink,
-                color: '#ffffff',
+                bgcolor: COLORS.tooltip,
+                color: COLORS.tooltipText,
                 fontVariantNumeric: 'tabular-nums',
               }}
             >

@@ -82,10 +82,11 @@ The M5 design's open questions were settled with its proposals:
 
 ## Console UI: MUI (7 Dec 2026)
 
-The console moved from hand-written CSS to MUI (Material UI 9, styled with Emotion), at the developer's request, for a richer and more consistent interface. One theme (`console/src/theme.ts`) sets the colours, the type (Public Sans, bundled with the app so no font is fetched from outside) and the component defaults; screens style with the `sx` prop rather than CSS files. The Django sign-in pages copy the theme's colours by hand.
+The console moved from hand-written CSS to MUI (Material UI 9, styled with Emotion), at the developer's request, for a richer and more consistent interface. One theme (`console/src/theme.ts`) sets the colours, the type (Public Sans, bundled with the app so no font is fetched from outside) and the component defaults; screens style with the `sx` prop rather than CSS files. The Django sign-in pages copy the theme's colours by hand (`config/templates/allauth/layouts/base.html`).
 
 - MUI and Emotion add about 130 KB (gzip) to what the browser downloads. To keep the landing page light, every page but the dashboard is loaded on first visit (`React.lazy` in `app/App.tsx`), and OpenLayers, MUI and React are built into separate files that browsers keep cached between releases (`vite.config.ts`).
 - The epidemic curve stays a hand-drawn SVG and the map stays OpenLayers; MUI provides the frame, forms, tables and menus around them.
+- Colours (7 Dec 2026): indigo and saffron on a warm off-white page, with a dark scheme readers can switch to (it follows the computer's setting until they choose). Every colour is a role with a light and a dark value in `theme.ts`, served as CSS variables (MUI `cssVariables` with `colorSchemes`), so switching does not re-render the app. The chart colours have their own dark steps, checked for colour-blind readers against each scheme's panel. Newsletters always show on white, as in a mail client. The Django sign-in pages follow the same choice through `/color-scheme.js`.
 - Dropdowns are MUI menus rather than native `<select>` elements. End-to-end tests pick options by role (`combobox`, then `option`; helpers `choose` and `tick` in `console/e2e/helpers.ts`).
 
 ## Serving the console

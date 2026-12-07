@@ -136,7 +136,7 @@ function ReportRow({ report }: { report: Report }) {
           </Stack>
         ) : report.status === 'failed' ? (
           <Tooltip title={report.error ?? ''}>
-            <Chip size="small" label="Failed" sx={{ bgcolor: '#F8E0DE', color: '#8E2219' }} />
+            <Chip size="small" label="Failed" sx={{ bgcolor: COLORS.redSoft, color: COLORS.redInk }} />
           </Tooltip>
         ) : (
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center', justifyContent: 'flex-end', color: 'text.secondary' }}>
@@ -168,7 +168,7 @@ function GenerateForm() {
   }
 
   return (
-    <Panel component="form" onSubmit={submit} title="New report" sx={{ bgcolor: '#FAFCFC' }}>
+    <Panel component="form" onSubmit={submit} title="New report" sx={{ bgcolor: COLORS.surfaceAlt }}>
       <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1.5, alignItems: 'center' }}>
         <MultiSelect
           label="Diseases"

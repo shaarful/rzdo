@@ -28,8 +28,8 @@ test('a moderator writes, previews and sends a newsletter', async ({ page }) => 
   await page.getByRole('button', { name: 'New newsletter' }).click()
   await expect(page).toHaveURL(/\/moderation\/newsletters\/\d+$/)
 
-  await page.getByLabel('From').fill('2026-11-01')
-  await page.getByLabel('To').fill('2026-11-30')
+  await page.getByLabel('From', { exact: true }).fill('2026-11-01')
+  await page.getByLabel('To', { exact: true }).fill('2026-11-30')
   await page.getByLabel(/Your analysis/).fill('Anthrax cases **rose** in northern Bangladesh.')
   await expect(page.getByRole('button', { name: 'Send newsletter' })).toBeDisabled()
   await page.getByRole('button', { name: 'Save and refresh preview' }).click()

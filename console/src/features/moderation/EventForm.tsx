@@ -129,7 +129,7 @@ export function EventForm({ event, onDirtyChange }: { event: EventDetail; onDirt
       <Stack spacing={3}>
         {LAYOUT.map((group) => (
           <Box component="section" key={group.title}>
-            <Typography variant="h3" sx={{ color: COLORS.teal, mb: 1.5 }}>
+            <Typography variant="h3" sx={{ color: COLORS.primary, mb: 1.5 }}>
               {group.title}
             </Typography>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
@@ -157,7 +157,7 @@ export function EventForm({ event, onDirtyChange }: { event: EventDetail; onDirt
                   sx: {
                     gridColumn: WIDE.has(name) || kind === 'disease' ? '1 / -1' : undefined,
                     '& .MuiOutlinedInput-root': isChanged
-                      ? { bgcolor: '#FFF8E8', '& .MuiOutlinedInput-notchedOutline': { borderColor: COLORS.turmeric } }
+                      ? { bgcolor: COLORS.accentFaint, '& .MuiOutlinedInput-notchedOutline': { borderColor: COLORS.accent } }
                       : undefined,
                   },
                 }

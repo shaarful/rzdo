@@ -4,49 +4,58 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{% block head_title %}{% endblock head_title %} · RZDO-EWS</title>
+<script src="/color-scheme.js"></script>
 <style>
-  /* The console's colours (console/src/theme.ts): estuary teal, turmeric for focus. */
-  :root { --band: #0a3d44; --navy: #0e5a63; --navy-dark: #083b41; --accent: #e3a21a; --text: #14232b;
-          --muted: #5b6b73; --line: #dce3e5; --bg: #f3f6f6; }
+  /* The console's colours (console/src/theme.ts): indigo, saffron for focus. html.light and
+     html.dark are set by /color-scheme.js from the reader's choice in the console. */
+  :root, html.light { --band: #283a73; --band-text: #e8ecf7; --primary: #283a73; --primary-dark: #1b2754;
+          --on-primary: #fff; --accent: #f09a2a; --text: #1a1f2e; --muted: #5c6275; --line: #e3e1da;
+          --input-line: #cfcdc4; --bg: #f6f5f1; --surface: #fff; --error: #8e2219; --error-bg: #f9e1de;
+          --note-bg: #e9edf8; color-scheme: light; }
+  html.dark { --band: #1a2550; --band-text: #e3e7f5; --primary: #97a8ee; --primary-dark: #7d90de;
+          --on-primary: #0f1320; --accent: #f2a541; --text: #e7e9f0; --muted: #9aa1b5; --line: #2a3149;
+          --input-line: #3a4260; --bg: #0f1320; --surface: #171c2c; --error: #f5a39e; --error-bg: #3d1d1e;
+          --note-bg: #232d52; color-scheme: dark; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: "Public Sans", "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
          color: var(--text); background: var(--bg); }
   .bar { display: flex; align-items: center; gap: 2rem; min-height: 64px; padding: 0 1.5rem; background: var(--band); }
-  .bar a { color: #e6f1f1; text-decoration: none; font-weight: 600; }
+  .bar a { color: var(--band-text); text-decoration: none; font-weight: 600; }
   .bar .brand { color: #fff; font-weight: 760; font-size: 1.0625rem; }
   .bar nav { display: flex; gap: 1.25rem; margin-left: auto; }
   .page { display: grid; place-items: start center; padding: 3rem 1rem; }
-  .card { width: 100%; max-width: 26rem; padding: 2rem; background: #fff; border: 1px solid var(--line);
+  .card { width: 100%; max-width: 26rem; padding: 2rem; background: var(--surface); border: 1px solid var(--line);
           border-radius: 12px; }
   .card.wide { max-width: 40rem; }
   h1 { margin: 0 0 1rem; font-size: 1.625rem; letter-spacing: -0.02em; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   h2 { font-size: 1.1rem; }
   p { line-height: 1.5; }
-  a { color: var(--navy); }
+  a { color: var(--primary); }
   label { display: block; margin-bottom: .3rem; font-weight: 600; font-size: .9rem; }
   input[type=text], input[type=email], input[type=password], input[type=number], textarea, select {
-    width: 100%; padding: .55rem .7rem; font: inherit; border: 1px solid #c9d3d6; border-radius: 8px; }
+    width: 100%; padding: .55rem .7rem; font: inherit; color: var(--text); background: var(--surface);
+    border: 1px solid var(--input-line); border-radius: 8px; }
   input[type=checkbox] { margin-right: .4rem; }
   input[type=checkbox] + label { display: inline; font-weight: normal; }
   form p { margin: 0 0 1rem; }
   form p span { display: block; margin-top: .3rem; color: var(--muted); font-size: .85rem; }
-  button, .button { display: inline-block; padding: .6rem 1.1rem; font: inherit; color: #fff;
-                    font-weight: 620; background: var(--navy); border: 1px solid var(--navy); border-radius: 8px;
+  button, .button { display: inline-block; padding: .6rem 1.1rem; font: inherit; color: var(--on-primary);
+                    font-weight: 620; background: var(--primary); border: 1px solid var(--primary); border-radius: 8px;
                     cursor: pointer; text-decoration: none; }
-  button:hover, .button:hover { background: var(--navy-dark); }
+  button:hover, .button:hover { background: var(--primary-dark); }
   button[type=submit] { width: 100%; }
-  .errorlist { margin: 0 0 .5rem; padding: .5rem .75rem; list-style: none; color: #b42318;
-               background: #fdecea; border-radius: 6px; font-size: .9rem; }
+  .errorlist { margin: 0 0 .5rem; padding: .5rem .75rem; list-style: none; color: var(--error);
+               background: var(--error-bg); border-radius: 6px; font-size: .9rem; }
   .messages { max-width: 40rem; margin: 1rem auto 0; padding: 0 1rem; list-style: none; }
-  .messages li { padding: .6rem .9rem; margin-bottom: .5rem; background: #eff6f6;
-                 border-left: 3px solid var(--navy); border-radius: 4px; }
+  .messages li { padding: .6rem .9rem; margin-bottom: .5rem; background: var(--note-bg);
+                 border-left: 3px solid var(--primary); border-radius: 4px; }
   .manage-menu { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 0 0 1.5rem; padding: 0;
                  list-style: none; font-size: .9rem; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { padding: .4rem; text-align: left; border-bottom: 1px solid #eaeef2; }
+  th, td { padding: .4rem; text-align: left; border-bottom: 1px solid var(--line); }
   img { max-width: 100%; }
-  hr { border: 0; border-top: 1px solid #eaeef2; margin: 1.5rem 0; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 1.5rem 0; }
 </style>
 {% block extra_head %}{% endblock extra_head %}
 </head>

@@ -14,6 +14,7 @@ import { ApiError, api, send } from '../../api/client.ts'
 import type { components } from '../../api/schema'
 import { formatDateTime } from '../../shared/format.ts'
 import { Panel } from '../../shared/ui.tsx'
+import { COLORS } from '../../theme.ts'
 
 type Access = components['schemas']['Access']
 
@@ -31,7 +32,7 @@ const SEVERITY: Record<string, 'info' | 'success' | 'warning'> = {
   revoked: 'warning',
 }
 
-const codeSx = { fontSize: '0.8125rem', bgcolor: '#EEF2F3', px: 0.5, borderRadius: 1 }
+const codeSx = { fontSize: '0.8125rem', bgcolor: COLORS.sunken, px: 0.5, borderRadius: 1 }
 
 /** Approval-based API and RSS access for partner organisations. */
 export function PartnerAccess() {

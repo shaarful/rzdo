@@ -17,7 +17,7 @@ import Typography from '@mui/material/Typography'
 import { useEffect, useRef, useState } from 'react'
 
 import { formatDate, formatNumber } from '../../shared/format.ts'
-import { PRIMARY, PRIMARY_DARK } from '../../shared/palette.ts'
+import { MAP_MARKER, MAP_MARKER_HOVER } from '../../shared/palette.ts'
 import { COLORS } from '../../theme.ts'
 import type { MapPoint } from './api.ts'
 
@@ -27,14 +27,14 @@ const SOUTH_ASIA = fromLonLat([80, 22])
 const markerStyle = new Style({
   image: new Circle({
     radius: 6,
-    fill: new Fill({ color: PRIMARY }),
+    fill: new Fill({ color: MAP_MARKER }),
     stroke: new Stroke({ color: '#ffffff', width: 2 }), // surface ring for overlapping markers
   }),
 })
 const hoverStyle = new Style({
   image: new Circle({
     radius: 8,
-    fill: new Fill({ color: PRIMARY_DARK }),
+    fill: new Fill({ color: MAP_MARKER_HOVER }),
     stroke: new Stroke({ color: '#ffffff', width: 2 }),
   }),
 })
@@ -55,7 +55,8 @@ export function EventMap({ points }: { points: MapPoint[] }) {
     const instance = new Map({
       target: target.current!,
       layers: [
-        new TileLayer({ source: new OSM() }),
+        // Its own canvas (className), so dark mode can dim the tiles without dimming the markers.
+        new TileLayer({ source: new OSM(), className: 'basemap' }),
         new VectorLayer({ source: source.current, style: markerStyle }),
       ],
       overlays: [overlay],
@@ -106,8 +107,9 @@ export function EventMap({ points }: { points: MapPoint[] }) {
           overflow: 'hidden',
           border: `1px solid ${COLORS.line}`,
           '& .ol-zoom': { top: 10, left: 10 },
-          '& .ol-zoom button': { bgcolor: '#fff', color: COLORS.ink, borderRadius: 1.5, width: 30, height: 30 },
+          '& .ol-zoom button': { bgcolor: COLORS.surface, color: COLORS.ink, borderRadius: 1.5, width: 30, height: 30 },
           '& .ol-attribution': { fontSize: 11 },
+          '.dark & .basemap': { filter: 'brightness(0.82) contrast(1.05)' },
         }}
       />
       <Box
@@ -115,8 +117,8 @@ export function EventMap({ points }: { points: MapPoint[] }) {
         className="map-popup"
         hidden={!selected}
         sx={{
-          bgcolor: COLORS.ink,
-          color: '#fff',
+          bgcolor: COLORS.tooltip,
+          color: COLORS.tooltipText,
           borderRadius: 2,
           px: 1.75,
           py: 1.25,

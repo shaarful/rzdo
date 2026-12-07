@@ -27,7 +27,7 @@ import { Link as RouterLink, useNavigate, useParams } from 'react-router'
 import { formatDate, formatDateTime } from '../../shared/format.ts'
 import { MultiSelect } from '../../shared/MultiSelect.tsx'
 import { DateField, Empty, Loading, Page, PageHeader, Panel } from '../../shared/ui.tsx'
-import { COLORS } from '../../theme.ts'
+import { COLORS, emailSheet } from '../../theme.ts'
 import { useFilterOptions } from '../dashboard/api.ts'
 import {
   type NewsletterDraft,
@@ -102,7 +102,7 @@ export function NewsletterListPage() {
                         Sent {formatDateTime(item.sent_at)} to {item.recipients}
                       </Typography>
                     ) : (
-                      <Chip size="small" label="Draft" sx={{ bgcolor: '#FBEFD3', color: '#7A5000' }} />
+                      <Chip size="small" label="Draft" sx={{ bgcolor: COLORS.accentSoft, color: COLORS.accentInk }} />
                     )}
                   </TableCell>
                 </TableRow>
@@ -247,7 +247,7 @@ function Editor({ draft }: { draft: NewsletterDraft }) {
                     Send newsletter
                   </Button>
                   {changed && (
-                    <Typography variant="body2" sx={{ color: '#8A5A00', fontWeight: 600 }}>
+                    <Typography variant="body2" sx={{ color: COLORS.accentInk, fontWeight: 600 }}>
                       Save your changes first.
                     </Typography>
                   )}
@@ -265,7 +265,7 @@ function Editor({ draft }: { draft: NewsletterDraft }) {
           <Panel title="Preview" sx={{ position: { lg: 'sticky' }, top: { lg: 88 } }}>
             {preview ? (
               <Box
-                sx={{ border: `1px solid ${COLORS.line}`, borderRadius: 2, p: 2, bgcolor: '#FAFBFB', overflowX: 'auto' }}
+                sx={{ border: `1px solid ${COLORS.line}`, borderRadius: 2, p: 2, overflowX: 'auto', ...emailSheet }}
                 dangerouslySetInnerHTML={{ __html: preview.html }}
               />
             ) : (

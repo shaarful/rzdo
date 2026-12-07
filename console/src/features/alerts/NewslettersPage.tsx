@@ -7,6 +7,7 @@ import { Link as RouterLink, useParams } from 'react-router'
 
 import { formatDate } from '../../shared/format.ts'
 import { Empty, ErrorMessage, Loading, Page, PageHeader } from '../../shared/ui.tsx'
+import { emailSheet } from '../../theme.ts'
 import { useNewsletter, useNewsletterArchive } from './api.ts'
 
 /** The archive of sent newsletters (FR-21), and the "read online" page of each. */
@@ -64,7 +65,7 @@ export function NewsletterPage() {
         <article>
           <PageHeader back={{ to: '/newsletters', label: 'Newsletters' }} title={data.title} />
           {/* Built on the server: Django-escaped template plus sanitised Markdown. */}
-          <Paper variant="outlined" className="panel" sx={{ p: { xs: 2, md: 3 } }} dangerouslySetInnerHTML={{ __html: data.html }} />
+          <Paper variant="outlined" className="panel" sx={{ p: { xs: 2, md: 3 }, ...emailSheet }} dangerouslySetInnerHTML={{ __html: data.html }} />
         </article>
       )}
     </Page>

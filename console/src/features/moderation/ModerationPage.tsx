@@ -62,8 +62,8 @@ function TabCount({ value, active }: { value: number; active: boolean }) {
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        bgcolor: active ? COLORS.teal : '#E6ECEE',
-        color: active ? '#fff' : COLORS.muted,
+        bgcolor: active ? COLORS.primary : COLORS.sunken,
+        color: active ? 'primary.contrastText' : COLORS.muted,
         fontVariantNumeric: 'tabular-nums',
       }}
     >
@@ -130,7 +130,7 @@ export function ModerationPage() {
           </Tabs>
         </Box>
 
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'center', p: 2, bgcolor: '#FAFBFB' }}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'center', p: 2, bgcolor: COLORS.surfaceAlt }}>
           <Box component="form" onSubmit={submitSearch} sx={{ flex: '1 1 260px', maxWidth: 380 }}>
             <TextField
               type="search"

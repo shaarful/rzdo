@@ -165,7 +165,7 @@ export function DashboardPage() {
             p: 2,
             mb: 3,
             border: `1px solid ${COLORS.line}`,
-            boxShadow: '0 12px 32px -18px rgba(10, 61, 68, 0.45)',
+            boxShadow: `0 12px 32px -18px ${COLORS.shadow}`,
             display: 'flex',
             flexWrap: 'wrap',
             gap: 1.5,
@@ -387,7 +387,7 @@ function Breakdown({
               >
                 {row.label}
               </Link>
-              <Box sx={{ mt: 0.5, height: 4, borderRadius: 2, bgcolor: '#E8EEEF', overflow: 'hidden' }}>
+              <Box sx={{ mt: 0.5, height: 4, borderRadius: 2, bgcolor: COLORS.sunken, overflow: 'hidden' }}>
                 <Box sx={{ height: '100%', width: `${(row.events / max) * 100}%`, bgcolor: PRIMARY, borderRadius: 2 }} />
               </Box>
             </TableCell>
@@ -525,7 +525,7 @@ function EventList({ filters }: { filters: DashboardFilters }) {
                       <TableRow className="detail-row">
                         <TableCell />
                         <TableCell colSpan={6} sx={{ pt: 0, pb: 2.5 }}>
-                          <Box sx={{ borderLeft: `3px solid ${COLORS.turmeric}`, pl: 2, maxWidth: '80ch' }}>
+                          <Box sx={{ borderLeft: `3px solid ${COLORS.accent}`, pl: 2, maxWidth: '80ch' }}>
                             <Typography variant="body1">{event.summary}</Typography>
                             {event.response_action && (
                               <Typography variant="body2" sx={{ mt: 1 }}>

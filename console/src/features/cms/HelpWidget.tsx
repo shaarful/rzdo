@@ -96,7 +96,7 @@ export function HelpWidget() {
         aria-label="Help"
         title="Help for this page"
         onClick={() => setOpen(!open)}
-        sx={{ bgcolor: COLORS.turmeric, color: COLORS.ink, '&:hover': { bgcolor: '#C98C0E' } }}
+        sx={{ bgcolor: COLORS.accent, color: 'secondary.contrastText', '&:hover': { bgcolor: 'secondary.dark' } }}
       >
         {open ? <CloseRounded /> : <QuestionMarkRounded />}
       </Fab>

@@ -20,7 +20,7 @@ function KindChip({ kind }: { kind: string }) {
     <Chip
       size="small"
       label={status ? 'System status' : 'News'}
-      sx={{ bgcolor: status ? '#FBEFD3' : '#E1EFF0', color: status ? '#7A5000' : COLORS.tealDark }}
+      sx={{ bgcolor: status ? COLORS.accentSoft : COLORS.primarySoft, color: status ? COLORS.accentInk : COLORS.primaryDark }}
     />
   )
 }

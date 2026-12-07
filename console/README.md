@@ -48,7 +48,17 @@ New screens go in a new folder under `features/` with their own route in `app/Ap
 
 ## Look and feel
 
-Built with MUI components and the theme in `src/theme.ts`: deep teal for the frame and actions, turmeric for what needs attention, red for deaths and rejections, white panels with hairline borders (`Panel` in `shared/ui.tsx`). The teal band at the top of the dashboard, with the headline figures, is the one strong element; keep the other screens quiet. Style with the `sx` prop and the theme's colours (`COLORS`), not new CSS files. The disease colours in charts come from `shared/palette.ts` (chosen for colour-blind readers) and stay as they are.
+Built with MUI components and the theme in `src/theme.ts`: deep indigo for the frame and actions, saffron for what needs attention, red for deaths and rejections, panels with hairline borders on a warm off-white page (`Panel` in `shared/ui.tsx`). The indigo band at the top of the dashboard, with the headline figures, is the one strong element; keep the other screens quiet.
+
+There is a light and a dark scheme. Readers switch with the sun/moon button in the header; until they do, the console follows the computer's setting, and MUI remembers the choice in `localStorage`. Every colour is a role in `theme.ts` with a light and a dark value, and `COLORS.<role>` is that role's CSS variable, so:
+
+- Style with the `sx` prop and `COLORS` (or MUI palette paths such as `text.secondary`), never a hex value, or the screen will break in one of the schemes. Add a role to both schemes in `theme.ts` when nothing fits.
+- In SVG, put colours in `style` (`style={{ fill: COLORS.primary }}`), not in `fill` or `stroke` attributes.
+- The map draws on a canvas, which cannot read CSS variables; its markers use fixed values (`MAP_MARKER` in `shared/palette.ts`).
+- Newsletter HTML keeps its own colours, so it is always shown on a white sheet (`emailSheet`).
+- `public/color-scheme.js` applies the saved scheme before the app loads, so dark-mode readers do not see a white flash. It is a file, not inline, because the CSP allows only scripts from the site.
+
+The disease colours in charts (`series1` to `series8` in `theme.ts`, used through `shared/palette.ts`) were checked for colour-blind readers against the panel surface of each scheme; keep their order.
 
 The Django sign-in pages (`engine/config/templates/allauth/layouts/base.html`) copy the same colours by hand; change both together.
 

@@ -112,7 +112,7 @@ function Candidate({ event, duplicate }: { event: EventDetail; duplicate: Duplic
       <Stack
         direction="row"
         spacing={1.5}
-        sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 1, px: 2, py: 1.5, bgcolor: '#FAFBFB', borderBottom: `1px solid ${COLORS.line}` }}
+        sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 1, px: 2, py: 1.5, bgcolor: COLORS.surfaceAlt, borderBottom: `1px solid ${COLORS.line}` }}
       >
         <Box
           className="score"
@@ -122,8 +122,8 @@ function Candidate({ event, duplicate }: { event: EventDetail; duplicate: Duplic
             borderRadius: 999,
             fontWeight: 700,
             fontSize: '0.8125rem',
-            bgcolor: score >= 85 ? '#FBEFD3' : '#E8ECEE',
-            color: score >= 85 ? '#7A5000' : COLORS.muted,
+            bgcolor: score >= 85 ? COLORS.accentSoft : COLORS.sunken,
+            color: score >= 85 ? COLORS.accentInk : COLORS.muted,
           }}
         >
           {score}% match
@@ -149,7 +149,7 @@ function Candidate({ event, duplicate }: { event: EventDetail; duplicate: Duplic
               const differs = differing.includes(name)
               const side = chosen[name] ?? keep
               return (
-                <TableRow key={name} className={differs ? 'differs' : undefined} sx={differs ? { bgcolor: '#FFFBF1' } : undefined}>
+                <TableRow key={name} className={differs ? 'differs' : undefined} sx={differs ? { bgcolor: COLORS.accentFaint } : undefined}>
                   <TableCell component="th" scope="row" sx={{ color: 'text.secondary', fontWeight: 600 }}>
                     {FIELD_LABELS[name]}
                   </TableCell>

@@ -141,7 +141,7 @@ export function Empty({ children, action }: { children: ReactNode; action?: Reac
         color: 'text.secondary',
         border: `1px dashed ${COLORS.line}`,
         borderRadius: 3,
-        bgcolor: '#FAFBFB',
+        bgcolor: COLORS.surfaceAlt,
       }}
     >
       <Typography variant="body1">{children}</Typography>
@@ -201,8 +201,8 @@ export function Prose({ html, small }: { html: string; small?: boolean }) {
         '& img': { maxWidth: '100%', height: 'auto', borderRadius: 2 },
         '& table': { borderCollapse: 'collapse', my: 2 },
         '& th, & td': { border: `1px solid ${COLORS.line}`, px: 1.25, py: 0.75, textAlign: 'left' },
-        '& code': { fontSize: '0.875em', bgcolor: '#EEF2F3', px: 0.5, borderRadius: 1 },
-        '& blockquote': { borderLeft: `3px solid ${COLORS.turmeric}`, m: 0, pl: 2, color: 'text.secondary' },
+        '& code': { fontSize: '0.875em', bgcolor: COLORS.sunken, px: 0.5, borderRadius: 1 },
+        '& blockquote': { borderLeft: `3px solid ${COLORS.accent}`, m: 0, pl: 2, color: 'text.secondary' },
       }}
     />
   )

@@ -45,7 +45,7 @@ const DECISION_STYLE: Record<Decision, { icon: ReactNode; color: 'success' | 'er
     icon: <TrendingUpRounded />,
     color: 'primary',
     variant: 'outlined',
-    sx: { color: COLORS.violet, borderColor: '#B9A8D6', '&:hover': { borderColor: COLORS.violet, bgcolor: '#F5F1FA' } },
+    sx: { color: COLORS.violet, borderColor: COLORS.violetLine, '&:hover': { borderColor: COLORS.violet, bgcolor: COLORS.violetSoft } },
   },
   reopen: { icon: <ReplayRounded />, color: 'primary', variant: 'outlined' },
 }
@@ -122,7 +122,7 @@ function Review({ event }: { event: EventDetail }) {
             severity="warning"
             variant="outlined"
             icon={<ReportProblemOutlined />}
-            sx={{ mb: 2, bgcolor: '#FFFBF1', borderColor: '#EBD39C' }}
+            sx={{ mb: 2, bgcolor: COLORS.accentFaint, borderColor: COLORS.accentLine }}
           >
             <Box component="ul" className="flag-list" sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gap: 0.75 }}>
               {event.flags.map((flag) => (
@@ -244,8 +244,8 @@ function ArticlePanel({ event }: { event: EventDetail }) {
         )}
       </Stack>
       {article.summary && (
-        <Box sx={{ mt: 2, p: 1.75, borderRadius: 2, bgcolor: '#EFF6F6', borderLeft: `3px solid ${COLORS.teal}` }}>
-          <Typography variant="caption" sx={{ fontWeight: 700, color: COLORS.teal, display: 'block', mb: 0.25 }}>
+        <Box sx={{ mt: 2, p: 1.75, borderRadius: 2, bgcolor: COLORS.primarySoft, borderLeft: `3px solid ${COLORS.primary}` }}>
+          <Typography variant="caption" sx={{ fontWeight: 700, color: COLORS.primary, display: 'block', mb: 0.25 }}>
             LLM summary
           </Typography>
           <Typography variant="body2">{article.summary}</Typography>
@@ -293,7 +293,7 @@ function ActionBar({
     px: 2,
     borderRadius: 3,
     border: `1px solid ${COLORS.line}`,
-    boxShadow: '0 16px 40px -20px rgba(10, 61, 68, 0.5)',
+    boxShadow: `0 16px 40px -20px ${COLORS.shadow}`,
     zIndex: 10,
   } as const
 
@@ -341,7 +341,7 @@ function ActionBar({
               startIcon={DECISION_STYLE[choice].icon}
               disabled={decide.isPending || (PROMPTS[choice].required && !text.trim())}
               onClick={() => run(choice)}
-              sx={choice === 'escalate' ? { bgcolor: COLORS.violet, '&:hover': { bgcolor: '#553C80' } } : undefined}
+              sx={choice === 'escalate' ? { bgcolor: COLORS.violet, color: 'primary.contrastText', '&:hover': { bgcolor: COLORS.violetInk } } : undefined}
             >
               {PROMPTS[choice].label}
             </Button>
@@ -369,7 +369,7 @@ function ActionBar({
             )
           })}
           {dirty && (
-            <Typography variant="body2" sx={{ color: '#8A5A00', fontWeight: 600 }}>
+            <Typography variant="body2" sx={{ color: COLORS.accentInk, fontWeight: 600 }}>
               Save or undo your changes first.
             </Typography>
           )}
@@ -406,8 +406,8 @@ function History({ id }: { id: number }) {
                 width: 12,
                 height: 12,
                 borderRadius: '50%',
-                bgcolor: '#fff',
-                border: `3px solid ${COLORS.teal}`,
+                bgcolor: COLORS.surface,
+                border: `3px solid ${COLORS.primary}`,
               },
               '&::after':
                 i === entries.length - 1

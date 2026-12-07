@@ -34,14 +34,14 @@ export function LatestNews() {
               p: 2,
               textDecoration: 'none',
               color: 'inherit',
-              borderLeft: `4px solid ${item.kind === 'status' ? COLORS.turmeric : COLORS.teal}`,
+              borderLeft: `4px solid ${item.kind === 'status' ? COLORS.accent : COLORS.primary}`,
               transition: 'border-color 120ms, background-color 120ms',
-              '&:hover': { bgcolor: '#FAFCFC', borderColor: item.kind === 'status' ? COLORS.turmeric : COLORS.teal },
+              '&:hover': { bgcolor: COLORS.surfaceAlt, borderColor: item.kind === 'status' ? COLORS.accent : COLORS.primary },
             }}
           >
             <Typography
               variant="caption"
-              sx={{ fontWeight: 650, color: item.kind === 'status' ? '#8A5A00' : COLORS.teal }}
+              sx={{ fontWeight: 650, color: item.kind === 'status' ? COLORS.accentInk : COLORS.primary }}
             >
               {item.kind === 'status' ? 'System status' : 'News'}, {formatDate(item.published_at)}
             </Typography>

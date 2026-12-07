@@ -1,4 +1,6 @@
 import CloseRounded from '@mui/icons-material/CloseRounded'
+import DarkModeOutlined from '@mui/icons-material/DarkModeOutlined'
+import LightModeOutlined from '@mui/icons-material/LightModeOutlined'
 import LogoutRounded from '@mui/icons-material/LogoutRounded'
 import MenuRounded from '@mui/icons-material/MenuRounded'
 import NotificationsNoneRounded from '@mui/icons-material/NotificationsNoneRounded'
@@ -20,7 +22,9 @@ import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import Stack from '@mui/material/Stack'
 import Toolbar from '@mui/material/Toolbar'
+import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
+import { useColorScheme } from '@mui/material/styles'
 import { Suspense, useState } from 'react'
 import { Link as RouterLink, NavLink, Outlet } from 'react-router'
 
@@ -57,7 +61,7 @@ const navButton = {
     bottom: 0,
     height: 3,
     borderRadius: '3px 3px 0 0',
-    bgcolor: COLORS.turmeric,
+    bgcolor: COLORS.accent,
   },
 } as const
 
@@ -74,8 +78,8 @@ function WaitingBadge({ waiting }: { waiting: number }) {
         height: 20,
         px: 0.75,
         borderRadius: 10,
-        bgcolor: COLORS.turmeric,
-        color: COLORS.ink,
+        bgcolor: COLORS.accent,
+        color: 'secondary.contrastText',
         fontSize: '0.75rem',
         fontWeight: 700,
         display: 'inline-flex',
@@ -89,12 +93,30 @@ function WaitingBadge({ waiting }: { waiting: number }) {
   )
 }
 
+/**
+ * Switches between the light and dark schemes. Until the reader chooses, the console follows the
+ * computer's setting; MUI remembers the choice in localStorage ("mui-mode").
+ */
+function SchemeSwitch() {
+  const { mode, systemMode, setMode } = useColorScheme()
+  if (!mode) return null
+  const dark = (mode === 'system' ? systemMode : mode) === 'dark'
+  const label = dark ? 'Switch to light mode' : 'Switch to dark mode'
+  return (
+    <Tooltip title={label}>
+      <IconButton aria-label={label} onClick={() => setMode(dark ? 'light' : 'dark')} sx={{ color: COLORS.bandText, flexShrink: 0 }}>
+        {dark ? <LightModeOutlined fontSize="small" /> : <DarkModeOutlined fontSize="small" />}
+      </IconButton>
+    </Tooltip>
+  )
+}
+
 function BrandMark() {
   return (
     <Box component="svg" viewBox="0 0 28 28" sx={{ width: 28, height: 28, flex: 'none' }} aria-hidden>
-      <circle cx="14" cy="14" r="12.5" fill="none" stroke={COLORS.bandMuted} strokeWidth="1.5" />
-      <circle cx="14" cy="14" r="7.5" fill="none" stroke={COLORS.bandMuted} strokeWidth="1.5" opacity="0.6" />
-      <circle cx="18.5" cy="10" r="3.5" fill={COLORS.turmeric} />
+      <circle cx="14" cy="14" r="12.5" fill="none" style={{ stroke: COLORS.bandMuted }} strokeWidth="1.5" />
+      <circle cx="14" cy="14" r="7.5" fill="none" style={{ stroke: COLORS.bandMuted }} strokeWidth="1.5" opacity="0.6" />
+      <circle cx="18.5" cy="10" r="3.5" style={{ fill: COLORS.accent }} />
     </Box>
   )
 }
@@ -114,7 +136,7 @@ export function Layout() {
 
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <AppBar position="sticky" elevation={0} sx={{ bgcolor: COLORS.band, color: COLORS.bandText }}>
+      <AppBar position="sticky" elevation={0} enableColorOnDark sx={{ bgcolor: COLORS.band, color: COLORS.bandText }}>
         <Toolbar sx={{ minHeight: { xs: 64 }, gap: 1, px: { xs: 1.5, md: 3 } }}>
           <IconButton
             color="inherit"
@@ -125,7 +147,7 @@ export function Layout() {
             <Badge
               badgeContent={waiting}
               max={99}
-              sx={{ '& .MuiBadge-badge': { bgcolor: COLORS.turmeric, color: COLORS.ink, fontWeight: 700 } }}
+              sx={{ '& .MuiBadge-badge': { bgcolor: COLORS.accent, color: 'secondary.contrastText', fontWeight: 700 } }}
             >
               <MenuRounded />
             </Badge>
@@ -175,6 +197,7 @@ export function Layout() {
             )}
           </Box>
           <Box sx={{ flex: { xs: 1, [full]: 'none' } }} />
+          <SchemeSwitch />
 
           {me?.authenticated ? (
             <>
@@ -183,7 +206,7 @@ export function Layout() {
                 aria-haspopup="menu"
                 sx={{ color: COLORS.bandText, gap: 1, px: 1, flexShrink: 0 }}
               >
-                <Avatar sx={{ width: 30, height: 30, bgcolor: COLORS.turmeric, color: COLORS.ink, fontSize: '0.875rem', fontWeight: 700 }}>
+                <Avatar sx={{ width: 30, height: 30, bgcolor: COLORS.accent, color: 'secondary.contrastText', fontSize: '0.875rem', fontWeight: 700 }}>
                   {(me.name || me.email || '?').slice(0, 1).toUpperCase()}
                 </Avatar>
                 <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' }, maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -283,7 +306,7 @@ export function Layout() {
         </Suspense>
       </Box>
 
-      <Box component="footer" sx={{ borderTop: `1px solid ${COLORS.line}`, py: 3, px: { xs: 2, md: 3 }, bgcolor: '#ffffff' }}>
+      <Box component="footer" sx={{ borderTop: `1px solid ${COLORS.line}`, py: 3, px: { xs: 2, md: 3 }, bgcolor: COLORS.surface }}>
         <Typography variant="caption" color="text.secondary">
           Regional Zoonotic Disease Observatory and Early Warning System. Events shown here have been checked by
           epidemiologists before publication.

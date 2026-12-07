@@ -133,7 +133,7 @@ function Preferences({
             }
           />
           <Collapse in={draft.digest_enabled}>
-            <Box sx={{ mt: 2, p: 2, borderRadius: 2, bgcolor: '#F5F8F8', border: `1px solid ${COLORS.line}` }}>
+            <Box sx={{ mt: 2, p: 2, borderRadius: 2, bgcolor: COLORS.surfaceAlt, border: `1px solid ${COLORS.line}` }}>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
                 Only send events about:
               </Typography>
