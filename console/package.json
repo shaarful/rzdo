@@ -16,6 +16,11 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@fontsource-variable/public-sans": "^5.3.1",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
     "@tanstack/react-query": "^5.108.4",
     "ol": "^10.11.0",
     "react": "^19.3.1",

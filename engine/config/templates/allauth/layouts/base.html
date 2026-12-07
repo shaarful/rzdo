@@ -5,37 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{% block head_title %}{% endblock head_title %} · RZDO-EWS</title>
 <style>
-  :root { --navy: #0b3d5c; --text: #1f2933; --muted: #6b7785; --line: #d0d7de; --bg: #f7f8fa; }
+  /* The console's colours (console/src/theme.ts): estuary teal, turmeric for focus. */
+  :root { --band: #0a3d44; --navy: #0e5a63; --navy-dark: #083b41; --accent: #e3a21a; --text: #14232b;
+          --muted: #5b6b73; --line: #dce3e5; --bg: #f3f6f6; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  body { margin: 0; font-family: "Public Sans", "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
          color: var(--text); background: var(--bg); }
-  .bar { display: flex; align-items: center; gap: 2rem; padding: .75rem 1.5rem; background: var(--navy); }
-  .bar a { color: #d6e9f5; text-decoration: none; }
-  .bar .brand { color: #fff; font-weight: 600; }
+  .bar { display: flex; align-items: center; gap: 2rem; min-height: 64px; padding: 0 1.5rem; background: var(--band); }
+  .bar a { color: #e6f1f1; text-decoration: none; font-weight: 600; }
+  .bar .brand { color: #fff; font-weight: 760; font-size: 1.0625rem; }
   .bar nav { display: flex; gap: 1.25rem; margin-left: auto; }
   .page { display: grid; place-items: start center; padding: 3rem 1rem; }
   .card { width: 100%; max-width: 26rem; padding: 2rem; background: #fff; border: 1px solid var(--line);
-          border-radius: 8px; }
+          border-radius: 12px; }
   .card.wide { max-width: 40rem; }
-  h1 { margin: 0 0 1rem; font-size: 1.5rem; }
+  h1 { margin: 0 0 1rem; font-size: 1.625rem; letter-spacing: -0.02em; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   h2 { font-size: 1.1rem; }
   p { line-height: 1.5; }
   a { color: var(--navy); }
   label { display: block; margin-bottom: .3rem; font-weight: 600; font-size: .9rem; }
   input[type=text], input[type=email], input[type=password], input[type=number], textarea, select {
-    width: 100%; padding: .55rem .7rem; font: inherit; border: 1px solid #c4cdd5; border-radius: 6px; }
+    width: 100%; padding: .55rem .7rem; font: inherit; border: 1px solid #c9d3d6; border-radius: 8px; }
   input[type=checkbox] { margin-right: .4rem; }
   input[type=checkbox] + label { display: inline; font-weight: normal; }
   form p { margin: 0 0 1rem; }
   form p span { display: block; margin-top: .3rem; color: var(--muted); font-size: .85rem; }
   button, .button { display: inline-block; padding: .6rem 1.1rem; font: inherit; color: #fff;
-                    background: var(--navy); border: 1px solid var(--navy); border-radius: 6px; cursor: pointer;
-                    text-decoration: none; }
+                    font-weight: 620; background: var(--navy); border: 1px solid var(--navy); border-radius: 8px;
+                    cursor: pointer; text-decoration: none; }
+  button:hover, .button:hover { background: var(--navy-dark); }
   button[type=submit] { width: 100%; }
   .errorlist { margin: 0 0 .5rem; padding: .5rem .75rem; list-style: none; color: #b42318;
                background: #fdecea; border-radius: 6px; font-size: .9rem; }
   .messages { max-width: 40rem; margin: 1rem auto 0; padding: 0 1rem; list-style: none; }
-  .messages li { padding: .6rem .9rem; margin-bottom: .5rem; background: #eef5fa;
+  .messages li { padding: .6rem .9rem; margin-bottom: .5rem; background: #eff6f6;
                  border-left: 3px solid var(--navy); border-radius: 4px; }
   .manage-menu { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 0 0 1.5rem; padding: 0;
                  list-style: none; font-size: .9rem; }

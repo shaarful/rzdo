@@ -1,27 +1,40 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { type ComponentType, type ReactNode, lazy } from 'react'
 import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 
-import { AccountPage } from '../features/alerts/AccountPage.tsx'
-import { NewsletterEditorPage, NewsletterListPage } from '../features/alerts/NewsletterEditor.tsx'
-import { NewsletterPage, NewslettersPage } from '../features/alerts/NewslettersPage.tsx'
-import { UnsubscribePage } from '../features/alerts/UnsubscribePage.tsx'
-import { HelpArticlePage, HelpCentrePage } from '../features/cms/HelpPages.tsx'
-import { NewsListPage, NewsPage } from '../features/cms/NewsPages.tsx'
 import { DashboardPage } from '../features/dashboard/DashboardPage.tsx'
-import { EventReviewPage } from '../features/moderation/EventReviewPage.tsx'
-import { ModerationPage } from '../features/moderation/ModerationPage.tsx'
-import { ReportsPage } from '../features/reports/ReportsPage.tsx'
 import { NotFoundPage } from '../shared/NotFoundPage.tsx'
 import { Layout } from './Layout.tsx'
 import { RequireRole } from './RequireRole.tsx'
+
+/**
+ * Every page but the dashboard is loaded when first opened, so the landing page downloads
+ * only what it shows. Layout wraps the pages in Suspense.
+ */
+function page<M>(load: () => Promise<M>, name: keyof M) {
+  return lazy(async () => ({ default: (await load())[name] as ComponentType }))
+}
+
+const ReportsPage = page(() => import('../features/reports/ReportsPage.tsx'), 'ReportsPage')
+const NewslettersPage = page(() => import('../features/alerts/NewslettersPage.tsx'), 'NewslettersPage')
+const NewsletterPage = page(() => import('../features/alerts/NewslettersPage.tsx'), 'NewsletterPage')
+const NewsListPage = page(() => import('../features/cms/NewsPages.tsx'), 'NewsListPage')
+const NewsPage = page(() => import('../features/cms/NewsPages.tsx'), 'NewsPage')
+const HelpCentrePage = page(() => import('../features/cms/HelpPages.tsx'), 'HelpCentrePage')
+const HelpArticlePage = page(() => import('../features/cms/HelpPages.tsx'), 'HelpArticlePage')
+const AccountPage = page(() => import('../features/alerts/AccountPage.tsx'), 'AccountPage')
+const UnsubscribePage = page(() => import('../features/alerts/UnsubscribePage.tsx'), 'UnsubscribePage')
+const ModerationPage = page(() => import('../features/moderation/ModerationPage.tsx'), 'ModerationPage')
+const EventReviewPage = page(() => import('../features/moderation/EventReviewPage.tsx'), 'EventReviewPage')
+const NewsletterListPage = page(() => import('../features/alerts/NewsletterEditor.tsx'), 'NewsletterListPage')
+const NewsletterEditorPage = page(() => import('../features/alerts/NewsletterEditor.tsx'), 'NewsletterEditorPage')
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
 })
 
-const moderator = (page: ReactNode) => <RequireRole role="Moderator">{page}</RequireRole>
+const moderator = (element: ReactNode) => <RequireRole role="Moderator">{element}</RequireRole>
 
 const router = createBrowserRouter([
   {

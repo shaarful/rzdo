@@ -1,11 +1,33 @@
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import Paper from '@mui/material/Paper'
+import Table from '@mui/material/Table'
+import TableBody from '@mui/material/TableBody'
+import TableCell from '@mui/material/TableCell'
+import TableContainer from '@mui/material/TableContainer'
+import TableHead from '@mui/material/TableHead'
+import TableRow from '@mui/material/TableRow'
+import Typography from '@mui/material/Typography'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { formatDate, formatNumber } from '../../shared/format.ts'
 import { seriesColor } from '../../shared/palette.ts'
+import { Empty } from '../../shared/ui.tsx'
+import { COLORS } from '../../theme.ts'
 import type { EpiCurve as Curve } from './api.ts'
 import { MEASURES, type Measure } from './measures.ts'
 
-const HEIGHT = 260
+const HEIGHT = 280
+
+const chartStyles = {
+  position: 'relative',
+  '& .grid': { stroke: '#E6ECEE' },
+  '& .baseline': { stroke: '#9FB0B5' },
+  '& .axis-label': { fill: COLORS.muted, fontSize: 12, fontVariantNumeric: 'tabular-nums' },
+  '& .bar path': { transition: 'opacity 120ms' },
+  '& svg:hover .bar:not(.hovered) path': { opacity: 0.45 },
+  '& .bar rect:focus-visible': { outline: 'none', fill: 'rgba(14, 90, 99, 0.08)' },
+} as const
 const MARGIN = { top: 12, right: 12, bottom: 28, left: 48 }
 
 function niceMax(value: number): number {
@@ -48,67 +70,73 @@ export function EpiCurve({ curve, measure, allDiseases }: { curve: Curve; measur
   }, [curve, measure])
 
   const diseases = curve.diseases
-  if (curve.periods.length === 0) return <p className="empty">No dated events match these filters.</p>
+  if (curve.periods.length === 0) return <Empty>No dated events match these filters.</Empty>
 
   const innerWidth = width - MARGIN.left - MARGIN.right
   const innerHeight = HEIGHT - MARGIN.top - MARGIN.bottom
   const max = niceMax(Math.max(...totals))
   const slot = innerWidth / curve.periods.length
-  const barWidth = Math.max(2, Math.min(28, slot - 2))
+  const barWidth = Math.max(2, Math.min(56, slot * 0.62, slot - 2))
   const y = (v: number) => innerHeight - (v / max) * innerHeight
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => t * max)
   const labelEvery = Math.ceil(curve.periods.length / Math.max(1, Math.floor(innerWidth / 70)))
   const measureLabel = MEASURES.find((m) => m.id === measure)!.label
 
   return (
-    <div className="chart" ref={box}>
-      <div className="chart-head">
+    <Box className="chart" ref={box} sx={chartStyles}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1.5, flexWrap: 'wrap' }}>
         {diseases.length > 1 && (
-          <ul className="legend" aria-label="Diseases">
+          <Box
+            component="ul"
+            aria-label="Diseases"
+            sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, rowGap: 0.75, listStyle: 'none', m: 0, p: 0, flex: 1 }}
+          >
             {diseases.map((name) => (
-              <li key={name}>
-                <span className="key" style={{ background: seriesColor(allDiseases, name) }} />
+              <Box component="li" key={name} sx={{ display: 'flex', alignItems: 'center', gap: 0.75, fontSize: '0.8125rem' }}>
+                <Box sx={{ width: 10, height: 10, borderRadius: '3px', bgcolor: seriesColor(allDiseases, name) }} />
                 {name || 'Unknown'}
-              </li>
+              </Box>
             ))}
-          </ul>
+          </Box>
         )}
-        <button type="button" className="link-button" onClick={() => setAsTable(!asTable)}>
+        <Button size="small" onClick={() => setAsTable(!asTable)} sx={{ ml: 'auto' }}>
           {asTable ? 'Show chart' : 'Show as table'}
-        </button>
-      </div>
+        </Button>
+      </Box>
 
       {asTable ? (
-        <div className="table-scroll">
-          <table className="data compact">
-            <thead>
-              <tr>
-                <th>{curve.interval === 'month' ? 'Month' : curve.interval === 'day' ? 'Day' : 'Week of'}</th>
+        <TableContainer sx={{ maxHeight: 420, border: `1px solid ${COLORS.line}`, borderRadius: 2 }}>
+          <Table size="small" stickyHeader>
+            <TableHead>
+              <TableRow>
+                <TableCell>{curve.interval === 'month' ? 'Month' : curve.interval === 'day' ? 'Day' : 'Week of'}</TableCell>
                 {diseases.map((name) => (
-                  <th key={name} className="num">
+                  <TableCell key={name} align="right">
                     {name}
-                  </th>
+                  </TableCell>
                 ))}
-                <th className="num">Total</th>
-              </tr>
-            </thead>
-            <tbody>
+                <TableCell align="right">Total</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
               {curve.periods.map((period, i) => (
-                <tr key={period}>
-                  <td>{formatDate(period)}</td>
+                <TableRow key={period} hover>
+                  <TableCell>{formatDate(period)}</TableCell>
                   {diseases.map((name) => (
-                    <td key={name} className="num">
+                    <TableCell key={name} align="right">
                       {formatNumber(values[i][name] ?? 0)}
-                    </td>
+                    </TableCell>
                   ))}
-                  <td className="num">{formatNumber(totals[i])}</td>
-                </tr>
+                  <TableCell align="right" sx={{ fontWeight: 650 }}>
+                    {formatNumber(totals[i])}
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </TableContainer>
       ) : (
-        <div className="chart-plot">
+        <Box sx={{ position: 'relative' }}>
           <svg width={width} height={HEIGHT} role="img" aria-label={`${measureLabel} per ${curve.interval}, by disease`}>
             <g transform={`translate(${MARGIN.left},${MARGIN.top})`}>
               {ticks.map((tick) => (
@@ -168,32 +196,42 @@ export function EpiCurve({ curve, measure, allDiseases }: { curve: Curve; measur
             </g>
           </svg>
           {hover !== null && (
-            <div
+            <Paper
               className="tooltip"
-              style={{
-                left: Math.min(width - 200, MARGIN.left + hover * slot + slot / 2 + 12),
+              elevation={8}
+              sx={{
+                position: 'absolute',
+                pointerEvents: 'none',
+                left: Math.min(width - 210, MARGIN.left + hover * slot + slot / 2 + 12),
                 top: MARGIN.top,
+                minWidth: 180,
+                px: 1.5,
+                py: 1.25,
+                borderRadius: 2,
+                bgcolor: COLORS.ink,
+                color: '#ffffff',
+                fontVariantNumeric: 'tabular-nums',
               }}
             >
-              <div className="tooltip-title">
+              <Typography variant="caption" sx={{ color: COLORS.bandMuted, display: 'block' }}>
                 {curve.interval === 'week' ? 'Week of ' : ''}
                 {formatDate(curve.periods[hover])}
-              </div>
-              <div className="tooltip-row total">
+              </Typography>
+              <Typography variant="body2" sx={{ mb: 0.5 }}>
                 <strong>{formatNumber(totals[hover])}</strong> {measureLabel.toLowerCase()}
-              </div>
+              </Typography>
               {diseases
                 .filter((name) => values[hover][name])
                 .map((name) => (
-                  <div key={name} className="tooltip-row">
-                    <span className="line-key" style={{ background: seriesColor(allDiseases, name) }} />
+                  <Box key={name} sx={{ display: 'flex', alignItems: 'center', gap: 0.75, fontSize: '0.8125rem' }}>
+                    <Box sx={{ width: 8, height: 8, borderRadius: '2px', bgcolor: seriesColor(allDiseases, name) }} />
                     <strong>{formatNumber(values[hover][name])}</strong> {name}
-                  </div>
+                  </Box>
                 ))}
-            </div>
+            </Paper>
           )}
-        </div>
+        </Box>
       )}
-    </div>
+    </Box>
   )
 }

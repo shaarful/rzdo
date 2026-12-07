@@ -2,7 +2,7 @@
 
 The React app of RZDO-EWS: the public dashboard (map, epi curves, filters, exports) and the moderator screens. Everything it shows comes from the engine's REST API under `/api/v1/`; it has no database and never handles passwords.
 
-Stack: React 19, Vite 8, TypeScript 6, React Router 8, TanStack Query 5, OpenLayers 10. Needs Node.js 22.12 or later.
+Stack: React 19, Vite 8, TypeScript 6, MUI 9 (Material UI, with Emotion), React Router 8, TanStack Query 5, OpenLayers 10. Needs Node.js 22.12 or later.
 
 ## Running it
 
@@ -26,10 +26,11 @@ The engine must be running on port 8000 (`cd ../engine; pipenv run python manage
 
 ```
 src/
-├── main.tsx                 entry point, global CSS
+├── main.tsx                 entry point: MUI theme, CssBaseline, the Public Sans font
+├── theme.ts                 the MUI theme and the named colours (COLORS) used across screens
 ├── app/
-│   ├── App.tsx              routes and the TanStack Query client
-│   ├── Layout.tsx           top bar: navigation, sign in / sign out
+│   ├── App.tsx              routes (every page but the dashboard loaded on first visit) and the TanStack Query client
+│   ├── Layout.tsx           top bar: navigation, moderation badge, account menu; phone drawer
 │   └── RequireRole.tsx      guards pages by role (the API checks again)
 ├── api/
 │   ├── client.ts            fetch wrapper: /api/v1 prefix, session cookie, CSRF header
@@ -39,10 +40,19 @@ src/
 │   ├── auth/useMe.ts        who is signed in (GET /api/v1/me/), role checks, sign-in URLs
 │   ├── dashboard/           FR-11 to FR-14: map (EventMap.tsx), later epi curve, filters, CSV
 │   └── moderation/          FR-16 to FR-19: queue, clusters, event actions
-└── shared/                  components and styles used across features
+└── shared/                  used across features: ui.tsx (Page, PageHeader, Panel, Empty, DateField, Prose…),
+                             MultiSelect.tsx, format.ts, palette.ts (chart colours)
 ```
 
 New screens go in a new folder under `features/` with their own route in `app/App.tsx`.
+
+## Look and feel
+
+Built with MUI components and the theme in `src/theme.ts`: deep teal for the frame and actions, turmeric for what needs attention, red for deaths and rejections, white panels with hairline borders (`Panel` in `shared/ui.tsx`). The teal band at the top of the dashboard, with the headline figures, is the one strong element; keep the other screens quiet. Style with the `sx` prop and the theme's colours (`COLORS`), not new CSS files. The disease colours in charts come from `shared/palette.ts` (chosen for colour-blind readers) and stay as they are.
+
+The Django sign-in pages (`engine/config/templates/allauth/layouts/base.html`) copy the same colours by hand; change both together.
+
+Some elements keep a plain class name (`tile`, `data`, `clickable`, `article`, `duplicates`, `action-prompt`, `history`…) only so the end-to-end tests can find them. Keep those class names when you restyle a screen.
 
 ## Sign-in
 

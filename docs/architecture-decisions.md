@@ -18,7 +18,7 @@ One repository with two code folders plus deployment files at the root:
 | Path | What |
 |---|---|
 | `engine/` | Django 6 + DRF. All backend logic for all five parts (crawler, LLM, moderation, dashboard APIs, alert email) plus user management. Settings package is `engine/config/` (was `core/`). |
-| `console/` | React 19 + Vite 8 + TypeScript 6 + OpenLayers 10 + TanStack Query + React Router 8. Public dashboard and moderator screens. |
+| `console/` | React 19 + Vite 8 + TypeScript 6 + MUI 9 + OpenLayers 10 + TanStack Query + React Router 8. Public dashboard and moderator screens. |
 | `compose.yml`, `.env.example` | Docker Compose stack (services `rzdodb`, `migrate`, `engine`, `console`, plus `redis`, `celery-worker`, `celery-beat`, `llm-worker` behind profiles). `.env` at the root is for Docker; `engine/.env` is separate, for local `runserver`. |
 | `nginx/` | `console.conf` (nginx inside the console image) and `host-rzdo.conf` (the server's own nginx, HTTPS). |
 | `secrets/` | Not committed. `gcp-key.json` for Vertex AI. |
@@ -80,6 +80,14 @@ The M5 design's open questions were settled with its proposals:
 | LLM worker | items on the Redis stream | Gemini extraction (Vertex AI) |
 | nginx (`console`) | browser | serves the React build, proxies Django's paths |
 
+## Console UI: MUI (7 Dec 2026)
+
+The console moved from hand-written CSS to MUI (Material UI 9, styled with Emotion), at the developer's request, for a richer and more consistent interface. One theme (`console/src/theme.ts`) sets the colours, the type (Public Sans, bundled with the app so no font is fetched from outside) and the component defaults; screens style with the `sx` prop rather than CSS files. The Django sign-in pages copy the theme's colours by hand.
+
+- MUI and Emotion add about 130 KB (gzip) to what the browser downloads. To keep the landing page light, every page but the dashboard is loaded on first visit (`React.lazy` in `app/App.tsx`), and OpenLayers, MUI and React are built into separate files that browsers keep cached between releases (`vite.config.ts`).
+- The epidemic curve stays a hand-drawn SVG and the map stays OpenLayers; MUI provides the frame, forms, tables and menus around them.
+- Dropdowns are MUI menus rather than native `<select>` elements. End-to-end tests pick options by role (`combobox`, then `option`; helpers `choose` and `tick` in `console/e2e/helpers.ts`).
+
 ## Serving the console
 
 - **Development:** Vite dev server on port 5173, proxying `/api`, `/admin`, `/accounts`, `/crawl`, `/llm`, `/health`, `/static` and `/media` to Django on port 8000. Developers open only port 5173.
@@ -114,6 +122,6 @@ The M5 design's open questions were settled with its proposals:
 
 ## Versions (Nov 2026)
 
-Engine: Python 3.13 (SRS target 3.14), Django 6.1, DRF 3.18, django-allauth 65, Celery 5.7, redis-py 8, google-genai 3.6. Console: React 19.3, Vite 8.3, TypeScript 6.0, React Router 8.5, TanStack Query 5, OpenLayers 10.11, ESLint 10.
+Engine: Python 3.13 (SRS target 3.14), Django 6.1, DRF 3.18, django-allauth 65, Celery 5.7, redis-py 8, google-genai 3.6. Console: React 19.3, Vite 8.3, TypeScript 6.0, MUI 9.6 (Emotion 11), React Router 8.5, TanStack Query 5, OpenLayers 10.11, ESLint 10.
 
 TypeScript 7 is out, but typescript-eslint and openapi-typescript do not support it yet, so the console stays on 6.0. Python moves to 3.14 once it is on the development machines.

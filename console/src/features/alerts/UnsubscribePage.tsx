@@ -1,6 +1,11 @@
+import Button from '@mui/material/Button'
+import Link from '@mui/material/Link'
+import Stack from '@mui/material/Stack'
+import Typography from '@mui/material/Typography'
 import { useMutation } from '@tanstack/react-query'
-import { Link, useSearchParams } from 'react-router'
+import { Link as RouterLink, useSearchParams } from 'react-router'
 
+import { ErrorMessage, Page, PageHeader, Panel } from '../../shared/ui.tsx'
 import { unsubscribe } from './api.ts'
 
 const NAMES: Record<string, string> = { digest: 'the Daily Digest', newsletter: 'the newsletter', all: 'all emails' }
@@ -13,26 +18,31 @@ export function UnsubscribePage() {
   const action = useMutation({ mutationFn: () => unsubscribe(token, list) })
 
   return (
-    <section className="narrow">
-      <h1>Unsubscribe</h1>
-      {action.isSuccess ? (
-        <>
-          <p>
-            {action.data.email} will no longer receive {NAMES[list] ?? 'these emails'}.
-          </p>
-          <p>
-            <Link to="/account">Change your preferences</Link> at any time.
-          </p>
-        </>
-      ) : (
-        <>
-          <p>Stop receiving {NAMES[list] ?? 'these emails'} from RZDO-EWS?</p>
-          <button type="button" className="button" disabled={!token || action.isPending} onClick={() => action.mutate()}>
-            Unsubscribe
-          </button>
-          {action.error && <p className="error">{action.error.message}</p>}
-        </>
-      )}
-    </section>
+    <Page width="narrow">
+      <PageHeader title="Unsubscribe" />
+      <Panel>
+        {action.isSuccess ? (
+          <Stack spacing={1}>
+            <Typography>
+              {action.data.email} will no longer receive {NAMES[list] ?? 'these emails'}.
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              <Link component={RouterLink} to="/account">
+                Change your preferences
+              </Link>{' '}
+              at any time.
+            </Typography>
+          </Stack>
+        ) : (
+          <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
+            <Typography>Stop receiving {NAMES[list] ?? 'these emails'} from RZDO-EWS?</Typography>
+            <Button variant="contained" disabled={!token || action.isPending} onClick={() => action.mutate()}>
+              Unsubscribe
+            </Button>
+            {action.error && <ErrorMessage>{action.error.message}</ErrorMessage>}
+          </Stack>
+        )}
+      </Panel>
+    </Page>
   )
 }

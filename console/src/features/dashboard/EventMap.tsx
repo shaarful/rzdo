@@ -10,10 +10,15 @@ import { fromLonLat } from 'ol/proj'
 import OSM from 'ol/source/OSM'
 import VectorSource from 'ol/source/Vector'
 import { Circle, Fill, Stroke, Style } from 'ol/style'
+import CloseRounded from '@mui/icons-material/CloseRounded'
+import Box from '@mui/material/Box'
+import IconButton from '@mui/material/IconButton'
+import Typography from '@mui/material/Typography'
 import { useEffect, useRef, useState } from 'react'
 
 import { formatDate, formatNumber } from '../../shared/format.ts'
-import { PRIMARY } from '../../shared/palette.ts'
+import { PRIMARY, PRIMARY_DARK } from '../../shared/palette.ts'
+import { COLORS } from '../../theme.ts'
 import type { MapPoint } from './api.ts'
 
 // Roughly the centre of the South Asia Region.
@@ -29,7 +34,7 @@ const markerStyle = new Style({
 const hoverStyle = new Style({
   image: new Circle({
     radius: 8,
-    fill: new Fill({ color: '#1757ac' }),
+    fill: new Fill({ color: PRIMARY_DARK }),
     stroke: new Stroke({ color: '#ffffff', width: 2 }),
   }),
 })
@@ -90,27 +95,65 @@ export function EventMap({ points }: { points: MapPoint[] }) {
   }, [points])
 
   return (
-    <div className="map-wrap">
-      <div ref={target} className="event-map" />
-      <div ref={popup} className="map-popup" hidden={!selected}>
+    <Box className="map-wrap" sx={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <Box
+        ref={target}
+        className="event-map"
+        sx={{
+          flex: 1,
+          minHeight: { xs: 320, md: 420 },
+          borderRadius: 2,
+          overflow: 'hidden',
+          border: `1px solid ${COLORS.line}`,
+          '& .ol-zoom': { top: 10, left: 10 },
+          '& .ol-zoom button': { bgcolor: '#fff', color: COLORS.ink, borderRadius: 1.5, width: 30, height: 30 },
+          '& .ol-attribution': { fontSize: 11 },
+        }}
+      />
+      <Box
+        ref={popup}
+        className="map-popup"
+        hidden={!selected}
+        sx={{
+          bgcolor: COLORS.ink,
+          color: '#fff',
+          borderRadius: 2,
+          px: 1.75,
+          py: 1.25,
+          pr: 4.5,
+          minWidth: 200,
+          maxWidth: 280,
+          boxShadow: 6,
+          position: 'relative',
+          fontSize: '0.8125rem',
+          fontVariantNumeric: 'tabular-nums',
+        }}
+      >
         {selected && (
           <>
-            <button type="button" className="close" aria-label="Close" onClick={() => setSelected(null)}>
-              ×
-            </button>
-            <strong>{selected.title}</strong>
+            <IconButton
+              size="small"
+              aria-label="Close"
+              onClick={() => setSelected(null)}
+              sx={{ position: 'absolute', top: 4, right: 4, color: COLORS.bandMuted }}
+            >
+              <CloseRounded fontSize="small" />
+            </IconButton>
+            <Typography variant="body2" sx={{ fontWeight: 650, mb: 0.5 }}>
+              {selected.title}
+            </Typography>
             <div>{formatDate(selected.reference_date)}</div>
             <div>
-              {formatNumber(selected.confirmed_case_count)} cases · {formatNumber(selected.fatality_count)} deaths
+              {formatNumber(selected.confirmed_case_count)} cases, {formatNumber(selected.fatality_count)} deaths
             </div>
           </>
         )}
-      </div>
-      <p className="muted small map-note">
+      </Box>
+      <Typography variant="caption" color="text.secondary" component="p" className="map-note" sx={{ mt: 1 }}>
         {points.length === 0
           ? 'None of the events shown has coordinates in its article.'
-          : `${formatNumber(points.length)} events with coordinates. Counts by country and district are below.`}
-      </p>
-    </div>
+          : `${formatNumber(points.length)} events with coordinates. Counts by country and district are under By place.`}
+      </Typography>
+    </Box>
   )
 }

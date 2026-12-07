@@ -7,7 +7,7 @@ This repository holds the whole RZDO-EWS system described in the SRS, `RZDO_EWS_
 | Folder | What it is | Built as |
 |---|---|---|
 | `engine/` | Django 6 + DRF. All backend logic: crawler, LLM worker, moderation, analytics API, alerts, reports, users. One Django project, one app per module, run as separate processes (web, Celery worker, Celery beat, LLM worker). | `rzdo-engine` image |
-| `console/` | React 19 + Vite + TypeScript + OpenLayers. Public dashboard and moderator screens. Talks to the engine only through `/api/v1/`. See [`console/README.md`](console/README.md). | `rzdo-console` image (nginx serving the build, proxying Django's paths) |
+| `console/` | React 19 + Vite + TypeScript + MUI + OpenLayers. Public dashboard and moderator screens. Talks to the engine only through `/api/v1/`. See [`console/README.md`](console/README.md). | `rzdo-console` image (nginx serving the build, proxying Django's paths) |
 | `nginx/` | `console.conf` (nginx inside the console image) and `host-rzdo.conf` (the server's own nginx, HTTPS). | — |
 | `compose.yml`, `.env.example` | Docker Compose stack and its settings, run from the repository root. Copy `.env.example` to `.env` here. `secrets/` (not committed) holds `gcp-key.json`. | — |
 | `k8s/` | Later: Kubernetes manifests for the on-prem target. | — |
@@ -590,7 +590,7 @@ Staff still sign in to Django admin with a username at `/admin/login/`.
 | Web framework | Django 6.1 + Django REST Framework 3.18 |
 | Users and sign-in | django-allauth 65 (email sign-in, mandatory verification) |
 | API schema | drf-spectacular (OpenAPI 3, feeds the console's TypeScript types) |
-| Console | React 19, Vite 8, TypeScript 6, React Router 8, TanStack Query 5 |
+| Console | React 19, Vite 8, TypeScript 6, MUI 9, React Router 8, TanStack Query 5 |
 | Maps | OpenLayers 10 |
 | Web server | nginx (serves the console build, proxies the engine) + gunicorn |
 | Task queue | Celery 5.x with Redis broker |

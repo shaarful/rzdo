@@ -1,13 +1,27 @@
+import SaveRounded from '@mui/icons-material/SaveRounded'
+import UndoRounded from '@mui/icons-material/UndoRounded'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import MenuItem from '@mui/material/MenuItem'
+import Stack from '@mui/material/Stack'
+import TextField from '@mui/material/TextField'
+import Typography from '@mui/material/Typography'
 import { type FormEvent, useEffect, useMemo, useState } from 'react'
+
+import { Panel } from '../../shared/ui.tsx'
+import { COLORS } from '../../theme.ts'
 
 import { type EditableField, type EventDetail, type EventEdit, useDiseaseNames, useEditEvent } from './api.ts'
 import { FIELD_LABELS, LOCATION_TYPES, RECORD_KEYS } from './labels.ts'
 
 type Kind = 'text' | 'number' | 'decimal' | 'date' | 'textarea' | 'disease' | 'location'
 
+/** Fields that take the full width of the form; the rest sit two to a row. */
+const WIDE = new Set<EditableField>(['response_action', 'summary'])
+
 const LAYOUT: { title: string; fields: [EditableField, Kind][] }[] = [
   {
-    title: 'Disease',
+    title: 'Disease and host',
     fields: [
       ['disease', 'disease'],
       ['host', 'text'],
@@ -111,84 +125,122 @@ export function EventForm({ event, onDirtyChange }: { event: EventDetail; onDirt
   const diseaseOptions = diseases ?? []
 
   return (
-    <form className="panel event-form" onSubmit={save}>
-      {LAYOUT.map((group) => (
-        <fieldset key={group.title} disabled={!editable}>
-          <legend>{group.title}</legend>
-          {group.fields.map(([name, kind]) => {
-            const id = `field-${name}`
-            const wasEdited = event.edited_fields.includes(name)
-            const value = draft[name]
-            const set = (text: string) => setDraft({ ...draft, [name]: text })
-            let input
-            if (kind === 'disease') {
-              input = (
-                <select id={id} value={value} onChange={(e) => set(e.target.value)}>
-                  <option value="">— pick from the disease list —</option>
-                  {diseaseOptions.map((option) => (
-                    <option key={option}>{option}</option>
-                  ))}
-                </select>
-              )
-            } else if (kind === 'location') {
-              input = (
-                <select id={id} value={value} onChange={(e) => set(e.target.value)}>
-                  {LOCATION_TYPES.map(([option, label]) => (
-                    <option key={option} value={option}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              )
-            } else if (kind === 'textarea') {
-              input = <textarea id={id} value={value} rows={name === 'summary' ? 6 : 2} onChange={(e) => set(e.target.value)} />
-            } else {
-              input = (
-                <input
-                  id={id}
-                  type={kind === 'date' ? 'date' : 'text'}
-                  inputMode={kind === 'number' ? 'numeric' : kind === 'decimal' ? 'decimal' : undefined}
-                  value={value}
-                  onChange={(e) => set(e.target.value)}
-                />
-              )
-            }
-            return (
-              <div
-                key={name}
-                className={['field', changed.includes(name) ? 'changed' : '', invalid.includes(name) ? 'invalid' : '']
-                  .filter(Boolean)
-                  .join(' ')}
-              >
-                <label htmlFor={id}>{FIELD_LABELS[name]}</label>
-                {input}
-                {name === 'disease' && event.disease_as_extracted && (
-                  <div className="hint">The article says “{event.disease_as_extracted}”.</div>
-                )}
-                {wasEdited && name !== 'disease' && <div className="hint">LLM: {llmValue(event, name)}</div>}
-              </div>
-            )
-          })}
-        </fieldset>
-      ))}
+    <Panel component="form" onSubmit={save} className="event-form" title="Extracted fields">
+      <Stack spacing={3}>
+        {LAYOUT.map((group) => (
+          <Box component="section" key={group.title}>
+            <Typography variant="h3" sx={{ color: COLORS.teal, mb: 1.5 }}>
+              {group.title}
+            </Typography>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
+              {group.fields.map(([name, kind]) => {
+                const id = `field-${name}`
+                const wasEdited = event.edited_fields.includes(name)
+                const value = draft[name]
+                const set = (text: string) => setDraft({ ...draft, [name]: text })
+                const isChanged = changed.includes(name)
+                const isInvalid = invalid.includes(name)
+                let hint: string | undefined
+                if (name === 'disease' && event.disease_as_extracted) hint = `The article says “${event.disease_as_extracted}”.`
+                else if (wasEdited && name !== 'disease') hint = `LLM: ${llmValue(event, name)}`
+                if (isInvalid) hint = kind === 'number' ? 'Whole numbers only.' : 'A number, such as 23.81.'
+
+                const common = {
+                  id,
+                  label: FIELD_LABELS[name],
+                  value,
+                  disabled: !editable,
+                  error: isInvalid,
+                  helperText: hint,
+                  fullWidth: true,
+                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => set(e.target.value),
+                  sx: {
+                    gridColumn: WIDE.has(name) || kind === 'disease' ? '1 / -1' : undefined,
+                    '& .MuiOutlinedInput-root': isChanged
+                      ? { bgcolor: '#FFF8E8', '& .MuiOutlinedInput-notchedOutline': { borderColor: COLORS.turmeric } }
+                      : undefined,
+                  },
+                }
+                if (kind === 'disease') {
+                  return (
+                    <TextField key={name} select {...common} slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}>
+                      <MenuItem value="">
+                        <em>Pick from the disease list</em>
+                      </MenuItem>
+                      {diseaseOptions.map((option) => (
+                        <MenuItem key={option} value={option}>
+                          {option}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  )
+                }
+                if (kind === 'location') {
+                  return (
+                    <TextField key={name} select {...common} slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}>
+                      {LOCATION_TYPES.map(([option, label]) => (
+                        <MenuItem key={option} value={option}>
+                          {label}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  )
+                }
+                if (kind === 'textarea') {
+                  return <TextField key={name} multiline rows={name === 'summary' ? 6 : 2} {...common} />
+                }
+                return (
+                  <TextField
+                    key={name}
+                    type={kind === 'date' ? 'date' : 'text'}
+                    {...common}
+                    slotProps={{
+                      inputLabel: kind === 'date' ? { shrink: true } : undefined,
+                      htmlInput: { inputMode: kind === 'number' ? 'numeric' : kind === 'decimal' ? 'decimal' : undefined },
+                    }}
+                  />
+                )
+              })}
+            </Box>
+          </Box>
+        ))}
+      </Stack>
       {editable && (
-        <div className="form-actions">
-          <input
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={1}
+          sx={{ mt: 3, pt: 2, borderTop: `1px solid ${COLORS.line}`, alignItems: { sm: 'center' } }}
+        >
+          <TextField
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Why are you changing it? (optional)"
-            aria-label="Note"
+            slotProps={{ htmlInput: { 'aria-label': 'Note' } }}
+            sx={{ flex: 1 }}
           />
-          <button type="submit" className="button" disabled={!dirty || invalid.length > 0 || edit.isPending}>
+          <Button
+            type="submit"
+            variant="contained"
+            startIcon={<SaveRounded />}
+            disabled={!dirty || invalid.length > 0 || edit.isPending}
+          >
             Save changes
-          </button>
-          <button type="button" className="button secondary" disabled={!dirty} onClick={() => setDraft(original)}>
+          </Button>
+          <Button startIcon={<UndoRounded />} disabled={!dirty} onClick={() => setDraft(original)}>
             Undo
-          </button>
-        </div>
+          </Button>
+        </Stack>
       )}
-      {invalid.length > 0 && <p className="error">Check: {invalid.map((name) => FIELD_LABELS[name]).join(', ')}</p>}
-      {edit.error && <p className="error">{edit.error.message}</p>}
-    </form>
+      {dirty && (
+        <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 1 }}>
+          {changed.length} {changed.length === 1 ? 'field' : 'fields'} changed: {changed.map((name) => FIELD_LABELS[name]).join(', ')}.
+        </Typography>
+      )}
+      {edit.error && (
+        <Typography variant="body2" color="error" sx={{ mt: 1 }}>
+          {edit.error.message}
+        </Typography>
+      )}
+    </Panel>
   )
 }

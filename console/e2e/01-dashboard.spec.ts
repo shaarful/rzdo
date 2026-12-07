@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { tick } from './helpers.ts'
+
 // The public pages, as a visitor who is not signed in. The seed has 13 approved events.
 
 test('dashboard shows only approved events, with figures, curve, map and places', async ({ page }) => {
@@ -33,11 +35,9 @@ test('the epi curve has a tooltip and a table view', async ({ page }) => {
 
 test('filters change every part of the page and the export', async ({ page }) => {
   await page.goto('/')
-  await page.locator('summary', { hasText: 'All diseases' }).click()
-  // The box is ticked once the filter is in the address, a moment after the click.
-  await page.locator('.multi-menu').getByLabel('Rabies').click()
+  await tick(page, 'Diseases', 'Rabies')
   await expect(page).toHaveURL(/disease=Rabies/)
-  await expect(page.locator('.multi-menu').getByLabel('Rabies')).toBeChecked()
+  await expect(page.getByRole('combobox', { name: 'Diseases' })).toHaveText('Rabies')
   await expect(page.locator('.tile').filter({ hasText: 'Events' }).locator('.tile-value')).toHaveText('4')
   await expect(page.locator('table.data tbody tr.clickable')).toHaveCount(4)
   await expect(page.getByRole('link', { name: 'Download CSV' })).toHaveAttribute('href', /disease=Rabies/)

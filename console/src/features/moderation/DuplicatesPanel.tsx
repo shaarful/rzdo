@@ -1,5 +1,22 @@
+import CallMergeRounded from '@mui/icons-material/CallMergeRounded'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import Link from '@mui/material/Link'
+import Paper from '@mui/material/Paper'
+import Radio from '@mui/material/Radio'
+import Stack from '@mui/material/Stack'
+import Table from '@mui/material/Table'
+import TableBody from '@mui/material/TableBody'
+import TableCell from '@mui/material/TableCell'
+import TableHead from '@mui/material/TableHead'
+import TableRow from '@mui/material/TableRow'
+import Typography from '@mui/material/Typography'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link as RouterLink, useNavigate } from 'react-router'
+
+import { Panel } from '../../shared/ui.tsx'
+import { COLORS } from '../../theme.ts'
 
 import { type Duplicate, type EditableField, type EventDetail, type EventFields, useDismissDuplicate, useMerge } from './api.ts'
 import { FIELD_LABELS, STATUS_LABELS } from './labels.ts'
@@ -30,23 +47,31 @@ export function DuplicatesPanel({ event }: { event: EventDetail }) {
   if (event.duplicates.length === 0) return null
 
   return (
-    <div className="panel duplicates">
-      <h2>Possible duplicates</h2>
-      {open.length === 0 && <p className="muted">No open suggestions.</p>}
-      {open.map((duplicate) => (
-        <Candidate key={duplicate.id} event={event} duplicate={duplicate} />
-      ))}
+    <Panel className="duplicates" title="Possible duplicates">
+      {open.length === 0 && (
+        <Typography variant="body2" color="text.secondary">
+          No open suggestions.
+        </Typography>
+      )}
+      <Stack spacing={2}>
+        {open.map((duplicate) => (
+          <Candidate key={duplicate.id} event={event} duplicate={duplicate} />
+        ))}
+      </Stack>
       {decided.length > 0 && (
-        <p className="muted small">
+        <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 2 }}>
           Decided earlier:{' '}
           {decided.map((d) => (
             <span key={d.id}>
-              <Link to={`/moderation/events/${d.other.id}`}>event {d.other.id}</Link> ({d.status}){' '}
+              <Link component={RouterLink} to={`/moderation/events/${d.other.id}`}>
+                event {d.other.id}
+              </Link>{' '}
+              ({d.status}){' '}
             </span>
           ))}
-        </p>
+        </Typography>
       )}
-    </div>
+    </Panel>
   )
 }
 
@@ -64,6 +89,7 @@ function Candidate({ event, duplicate }: { event: EventDetail; duplicate: Duplic
   const kept = keep === 'this' ? event : other
   const removed = keep === 'this' ? other : event
   const canMerge = mergeable(removed) && ['pending', 'escalated', 'approved'].includes(kept.status)
+  const score = Math.round(duplicate.score * 100)
 
   function run() {
     const takeFields = differing.filter((name) => (chosen[name] ?? keep) !== keep)
@@ -73,76 +99,114 @@ function Candidate({ event, duplicate }: { event: EventDetail; duplicate: Duplic
     )
   }
 
+  const keepHeader = (which: 'this' | 'other') => (
+    <FormControlLabel
+      control={<Radio size="small" checked={keep === which} onChange={() => setKeep(which)} />}
+      label={which === 'this' ? 'Keep this event' : `Keep event ${other.id}`}
+      slotProps={{ typography: { sx: { fontWeight: 650, fontSize: '0.875rem', color: 'text.primary' } } }}
+    />
+  )
+
   return (
-    <div className="candidate">
-      <div className="candidate-head">
-        <span className="score">{Math.round(duplicate.score * 100)}% match</span>
-        <span className="muted">{duplicate.reasons.join(' · ')}</span>
-        <Link to={`/moderation/events/${other.id}`} className="small">
+    <Paper variant="outlined" className="candidate" sx={{ overflow: 'hidden' }}>
+      <Stack
+        direction="row"
+        spacing={1.5}
+        sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 1, px: 2, py: 1.5, bgcolor: '#FAFBFB', borderBottom: `1px solid ${COLORS.line}` }}
+      >
+        <Box
+          className="score"
+          sx={{
+            px: 1.25,
+            py: 0.25,
+            borderRadius: 999,
+            fontWeight: 700,
+            fontSize: '0.8125rem',
+            bgcolor: score >= 85 ? '#FBEFD3' : '#E8ECEE',
+            color: score >= 85 ? '#7A5000' : COLORS.muted,
+          }}
+        >
+          {score}% match
+        </Box>
+        <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
+          {duplicate.reasons.join(', ')}
+        </Typography>
+        <Link component={RouterLink} to={`/moderation/events/${other.id}`} variant="body2" sx={{ fontWeight: 600 }}>
           Open event {other.id} ({STATUS_LABELS[other.status]})
         </Link>
-      </div>
-      <table className="compare">
-        <thead>
-          <tr>
-            <th />
-            <th>
-              <label>
-                <input type="radio" checked={keep === 'this'} onChange={() => setKeep('this')} /> Keep this event
-              </label>
-            </th>
-            <th>
-              <label>
-                <input type="radio" checked={keep === 'other'} onChange={() => setKeep('other')} /> Keep event{' '}
-                {other.id}
-              </label>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {COMPARED.map((name) => {
-            const differs = differing.includes(name)
-            const side = chosen[name] ?? keep
-            return (
-              <tr key={name} className={differs ? 'differs' : undefined}>
-                <th>{FIELD_LABELS[name]}</th>
-                {(['this', 'other'] as const).map((which) => (
-                  <td key={which}>
-                    {differs ? (
-                      <label>
-                        <input
-                          type="radio"
-                          name={`${duplicate.id}-${name}`}
-                          checked={side === which}
-                          onChange={() => setChosen({ ...chosen, [name]: which })}
-                        />{' '}
-                        {text(which === 'this' ? event[name] : other[name])}
-                      </label>
-                    ) : (
-                      text(which === 'this' ? event[name] : other[name])
-                    )}
-                  </td>
-                ))}
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-      <div className="candidate-actions">
-        <button type="button" className="button" disabled={!canMerge || merge.isPending} onClick={run}>
-          Merge into {keep === 'this' ? 'this event' : `event ${other.id}`}
-        </button>
-        <button
-          type="button"
-          className="button secondary"
-          disabled={dismiss.isPending}
-          onClick={() => dismiss.mutate({ id: duplicate.id, note: '' })}
+      </Stack>
+      <Box sx={{ overflowX: 'auto' }}>
+        <Table size="small" className="compare">
+          <TableHead>
+            <TableRow>
+              <TableCell sx={{ width: '22%' }} />
+              <TableCell>{keepHeader('this')}</TableCell>
+              <TableCell>{keepHeader('other')}</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {COMPARED.map((name) => {
+              const differs = differing.includes(name)
+              const side = chosen[name] ?? keep
+              return (
+                <TableRow key={name} className={differs ? 'differs' : undefined} sx={differs ? { bgcolor: '#FFFBF1' } : undefined}>
+                  <TableCell component="th" scope="row" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+                    {FIELD_LABELS[name]}
+                  </TableCell>
+                  {(['this', 'other'] as const).map((which) => {
+                    const value = text(which === 'this' ? event[name] : other[name])
+                    return (
+                      <TableCell key={which}>
+                        {differs ? (
+                          <FormControlLabel
+                            control={
+                              <Radio
+                                size="small"
+                                name={`${duplicate.id}-${name}`}
+                                checked={side === which}
+                                onChange={() => setChosen({ ...chosen, [name]: which })}
+                              />
+                            }
+                            label={value}
+                            slotProps={{ typography: { sx: { fontSize: '0.875rem', fontWeight: side === which ? 650 : 400 } } }}
+                          />
+                        ) : (
+                          <Typography variant="body2" color="text.secondary">
+                            {value}
+                          </Typography>
+                        )}
+                      </TableCell>
+                    )
+                  })}
+                </TableRow>
+              )
+            })}
+          </TableBody>
+        </Table>
+      </Box>
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 1, p: 2 }}>
+        <Button
+          variant="contained"
+          startIcon={<CallMergeRounded />}
+          disabled={!canMerge || merge.isPending}
+          onClick={run}
         >
+          Merge into {keep === 'this' ? 'this event' : `event ${other.id}`}
+        </Button>
+        <Button variant="outlined" disabled={dismiss.isPending} onClick={() => dismiss.mutate({ id: duplicate.id, note: '' })}>
           Not a duplicate
-        </button>
-        {!canMerge && <span className="muted small">Only pending or escalated events can be merged away.</span>}
-        {(merge.error || dismiss.error) && <span className="error">{(merge.error ?? dismiss.error)?.message}</span>}
-      </div>
-    </div>
+        </Button>
+        {!canMerge && (
+          <Typography variant="caption" color="text.secondary">
+            Only pending or escalated events can be merged away.
+          </Typography>
+        )}
+        {(merge.error || dismiss.error) && (
+          <Typography variant="body2" color="error">
+            {(merge.error ?? dismiss.error)?.message}
+          </Typography>
+        )}
+      </Stack>
+    </Paper>
   )
 }

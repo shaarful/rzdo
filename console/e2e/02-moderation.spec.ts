@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { openEvent, signIn } from './helpers.ts'
+import { choose, openEvent, signIn } from './helpers.ts'
 
 // The moderator's work (FR-16 to FR-19). Tests run in order and build on each other.
 test.describe.configure({ mode: 'serial' })
@@ -12,14 +12,14 @@ test.beforeEach(async ({ page }) => {
 test('queue tabs, counts and the badge', async ({ page }) => {
   await expect(page.getByRole('link', { name: /Moderation/ }).locator('.badge')).toHaveText('9')
   const tabs = page.getByRole('navigation', { name: 'Queue' })
-  await expect(tabs.getByRole('button', { name: /Pending/ })).toContainText('8')
-  await expect(tabs.getByRole('button', { name: /Escalated/ })).toContainText('1')
-  await expect(tabs.getByRole('button', { name: /Flagged/ })).toContainText('6')
+  await expect(tabs.getByRole('tab', { name: /Pending/ })).toContainText('8')
+  await expect(tabs.getByRole('tab', { name: /Escalated/ })).toContainText('1')
+  await expect(tabs.getByRole('tab', { name: /Flagged/ })).toContainText('6')
   await expect(page.locator('table.data tbody tr')).toHaveCount(8)
 
-  await tabs.getByRole('button', { name: /Flagged/ }).click()
+  await tabs.getByRole('tab', { name: /Flagged/ }).click()
   await expect(page.locator('table.data tbody tr')).toHaveCount(6)
-  await page.getByLabel('Flag').selectOption('unknown_disease')
+  await choose(page, 'Flag', 'Unknown disease')
   await expect(page.locator('table.data tbody tr')).toHaveCount(1)
   await expect(page.locator('table.data')).toContainText('mystery fever')
 })
@@ -80,7 +80,7 @@ test('an unknown disease must be picked before approval', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Approve and next' })).toBeDisabled()
   await expect(page.getByText('The article says “mystery fever”.')).toBeVisible()
 
-  await page.getByLabel('Disease', { exact: true }).selectOption('Anthrax')
+  await choose(page, 'Disease', 'Anthrax')
   await page.getByRole('button', { name: 'Save changes' }).click()
   await expect(page.locator('.flag-list')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Approve and next' })).toBeEnabled()
@@ -115,7 +115,7 @@ test('keep two similar events apart', async ({ page }) => {
 test('the history lists every action and who took it', async ({ page }) => {
   await page.goto('/moderation?tab=all&q=Rangpur')
   await openEvent(page, 'Anthrax', 'Rangpur')
-  await page.getByRole('button', { name: 'History' }).click()
+  await page.getByRole('tab', { name: 'History' }).click()
   const history = page.locator('ol.history')
   await expect(history).toContainText('Created from LLM output')
   await expect(history).toContainText('Edited by moderator@example.org')

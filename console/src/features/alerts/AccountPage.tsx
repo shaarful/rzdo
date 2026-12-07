@@ -1,6 +1,20 @@
+import KeyRounded from '@mui/icons-material/KeyRounded'
+import LockResetRounded from '@mui/icons-material/LockResetRounded'
+import MailOutlineRounded from '@mui/icons-material/MailOutlineRounded'
+import MarkEmailReadOutlined from '@mui/icons-material/MarkEmailReadOutlined'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import Collapse from '@mui/material/Collapse'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import Stack from '@mui/material/Stack'
+import Switch from '@mui/material/Switch'
+import Typography from '@mui/material/Typography'
+import type { ReactElement } from 'react'
 import { useState } from 'react'
 
 import { MultiSelect } from '../../shared/MultiSelect.tsx'
+import { Empty, Loading, Page, PageHeader, Panel } from '../../shared/ui.tsx'
+import { COLORS } from '../../theme.ts'
 import { signInUrl, useMe } from '../auth/useMe.ts'
 import { useFilterOptions } from '../dashboard/api.ts'
 import { type Subscription, useSaveSubscription, useSubscription } from './api.ts'
@@ -14,32 +28,70 @@ export function AccountPage() {
   // "Saved." confirmation.
   const save = useSaveSubscription()
 
-  if (isPending) return <p className="muted">Loading…</p>
+  if (isPending) {
+    return (
+      <Page width="narrow">
+        <Loading />
+      </Page>
+    )
+  }
   if (!me?.authenticated) {
     return (
-      <section className="narrow">
-        <h1>Email alerts</h1>
-        <p>Sign in to receive the Daily Digest and the newsletter.</p>
-        <a className="button" href={signInUrl()}>
-          Sign in or create an account
-        </a>
-      </section>
+      <Page width="narrow">
+        <PageHeader title="Email alerts" />
+        <Empty
+          action={
+            <Button variant="contained" href={signInUrl()} startIcon={<MarkEmailReadOutlined />}>
+              Sign in or create an account
+            </Button>
+          }
+        >
+          Sign in to receive the Daily Digest of newly approved events and the newsletter.
+        </Empty>
+      </Page>
     )
   }
   return (
-    <section className="narrow">
-      <h1>Your account</h1>
-      <p className="muted">
-        Signed in as {me.email} ({me.role}). <a href="/accounts/password/change/">Change password</a> ·{' '}
-        <a href="/accounts/email/">Email addresses</a> · <a href="/accounts/2fa/">Two-factor sign-in</a>
-      </p>
-      {subscription ? (
-        <Preferences key={subscription.updated_at} subscription={subscription} save={save} />
-      ) : (
-        <p className="muted">Loading…</p>
-      )}
-      <PartnerAccess />
-    </section>
+    <Page width="narrow">
+      <PageHeader title="Your account" subtitle={`Signed in as ${me.email}, with the ${me.role} role.`} />
+      <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1, mb: 3 }}>
+        <Button size="small" variant="outlined" href="/accounts/password/change/" startIcon={<LockResetRounded />}>
+          Change password
+        </Button>
+        <Button size="small" variant="outlined" href="/accounts/email/" startIcon={<MailOutlineRounded />}>
+          Email addresses
+        </Button>
+        <Button size="small" variant="outlined" href="/accounts/2fa/" startIcon={<KeyRounded />}>
+          Two-factor sign-in
+        </Button>
+      </Stack>
+      <Stack spacing={3}>
+        {subscription ? (
+          <Preferences key={subscription.updated_at} subscription={subscription} save={save} />
+        ) : (
+          <Loading />
+        )}
+        <PartnerAccess />
+      </Stack>
+    </Page>
+  )
+}
+
+function Option({ title, description, control }: { title: string; description: string; control: ReactElement }) {
+  return (
+    <FormControlLabel
+      control={control}
+      labelPlacement="start"
+      sx={{ m: 0, width: '100%', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2 }}
+      label={
+        <Box>
+          <Typography sx={{ fontWeight: 650 }}>{title}</Typography>
+          <Typography variant="body2" color="text.secondary">
+            {description}
+          </Typography>
+        </Box>
+      }
+    />
   )
 }
 
@@ -55,8 +107,9 @@ function Preferences({
   const changed = JSON.stringify(draft) !== JSON.stringify(subscription)
 
   return (
-    <form
-      className="panel"
+    <Panel
+      component="form"
+      title="Email alerts"
       onSubmit={(e) => {
         e.preventDefault()
         save.mutate({
@@ -67,60 +120,68 @@ function Preferences({
         })
       }}
     >
-      <h2>Email alerts</h2>
-      <label className="check">
-        <input
-          type="checkbox"
-          checked={draft.digest_enabled}
-          onChange={(e) => setDraft({ ...draft, digest_enabled: e.target.checked })}
-        />
-        <span>
-          <strong>Daily Digest</strong>
-          <span className="muted small">
-            {' '}
-            Newly approved events, each with a short summary and the source link. Sent once a day when there is something
-            new.
-          </span>
-        </span>
-      </label>
-      <div className="indent">
-        <div className="field-row">
-          <span>Diseases</span>
-          <MultiSelect
-            label="Diseases"
-            options={(options?.diseases ?? []).map((d) => ({ value: d, label: d }))}
-            selected={draft.diseases ?? []}
-            onChange={(diseases) => setDraft({ ...draft, diseases })}
+      <Stack spacing={2.5}>
+        <Box>
+          <Option
+            title="Daily Digest"
+            description="Newly approved events, each with a short summary and the source link. Sent once a day when there is something new."
+            control={
+              <Switch
+                checked={draft.digest_enabled}
+                onChange={(e) => setDraft({ ...draft, digest_enabled: e.target.checked })}
+              />
+            }
           />
-        </div>
-        <div className="field-row">
-          <span>Countries</span>
-          <MultiSelect
-            label="Countries"
-            options={(options?.countries ?? []).map((c) => ({ value: c, label: c }))}
-            selected={draft.countries ?? []}
-            onChange={(countries) => setDraft({ ...draft, countries })}
-          />
-        </div>
-      </div>
-      <label className="check">
-        <input
-          type="checkbox"
-          checked={draft.newsletter_enabled}
-          onChange={(e) => setDraft({ ...draft, newsletter_enabled: e.target.checked })}
+          <Collapse in={draft.digest_enabled}>
+            <Box sx={{ mt: 2, p: 2, borderRadius: 2, bgcolor: '#F5F8F8', border: `1px solid ${COLORS.line}` }}>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+                Only send events about:
+              </Typography>
+              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+                <MultiSelect
+                  label="Diseases"
+                  options={(options?.diseases ?? []).map((d) => ({ value: d, label: d }))}
+                  selected={draft.diseases ?? []}
+                  onChange={(diseases) => setDraft({ ...draft, diseases })}
+                  sx={{ flex: 1, maxWidth: 'none' }}
+                />
+                <MultiSelect
+                  label="Countries"
+                  options={(options?.countries ?? []).map((c) => ({ value: c, label: c }))}
+                  selected={draft.countries ?? []}
+                  onChange={(countries) => setDraft({ ...draft, countries })}
+                  sx={{ flex: 1, maxWidth: 'none' }}
+                />
+              </Stack>
+            </Box>
+          </Collapse>
+        </Box>
+        <Option
+          title="Newsletter"
+          description="A periodic situation summary with charts and analysis by the observatory's epidemiologists."
+          control={
+            <Switch
+              checked={draft.newsletter_enabled}
+              onChange={(e) => setDraft({ ...draft, newsletter_enabled: e.target.checked })}
+            />
+          }
         />
-        <span>
-          <strong>Newsletter</strong>
-          <span className="muted small"> A periodic situation summary with charts and analysis.</span>
-        </span>
-      </label>
-      <div className="form-actions">
-        <button type="submit" className="button" disabled={!changed || save.isPending}>
+      </Stack>
+      <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mt: 3, pt: 2, borderTop: `1px solid ${COLORS.line}` }}>
+        <Button type="submit" variant="contained" disabled={!changed || save.isPending}>
           Save preferences
-        </button>
-        {save.isSuccess && !changed && <span className="muted">Saved.</span>}
-        {save.error && <span className="error">{save.error.message}</span>}
-      </div>
-    </form>
+        </Button>
+        {save.isSuccess && !changed && (
+          <Typography variant="body2" sx={{ color: COLORS.green, fontWeight: 600 }}>
+            Saved.
+          </Typography>
+        )}
+        {save.error && (
+          <Typography variant="body2" color="error">
+            {save.error.message}
+          </Typography>
+        )}
+      </Stack>
+    </Panel>
   )
 }
